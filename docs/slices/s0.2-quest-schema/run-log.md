@@ -43,3 +43,9 @@ Observations: "soldering iron" as a material yields both `materials.notAllowed` 
 ## 2026-12-04 17:05 — Backend fix for QA defect 1, QA re-check: PASS
 `QuestText.InstructionText` (everything except `safetyNotes`) now feeds `BlockedActivitiesRule`; adult steps are still scanned. Probe test unskipped; 3 rule-level tests added (79e33ea).
 Re-check by the Orchestrator: `dotnet test backend` → unit 151 passed, 0 skipped; integration 5 passed. Known gap, by design: a safety note that *tells* someone to do a blocked thing ("Heat it on the stove") is not caught by this rule; the S0.3 safety review is the backstop.
+
+## 2026-12-04 17:15 — Review round 1: CHANGES REQUESTED (1 blocking, routed to backend)
+Blocking 1 (backend): blocked-term scan misses plurals/inflections ("flames", "ovens", "burnt") and hyphenated phrases ("plug-in", "hot-water"). Fix: match simple suffixes or singularise both sides, treat `-`, `_`, `/` as spaces, add test cases.
+Also routed (cheap non-blocking): NFKC-normalise and strip format characters before matching; add terms glue gun, hot glue, heater, hair dryer, scald, burnt, poisonous; fix two test names.
+Left as follow-ups: quest-wide knife cover (S0.3 safety review), safety notes reviewed by S0.3, isiXhosa list needs a speaker, coarse food detection.
+Decision raised: [D-017 Shared Result shape](../../decisions/D-017-shared-result-shape.md) (Proposed, not blocking this PR per the Reviewer).
