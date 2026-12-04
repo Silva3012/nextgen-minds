@@ -14,3 +14,4 @@ Entry format:
 
 - <date> — setup — orchestration initialised: agents backend, frontend, qa, reviewer; decisions D-001 to D-009 and D-011 to D-013 accepted, D-010 proposed — [decisions](../decisions/README.md)
 - 2026-12-04 — docs — decisions split into one file each; slices get their own folders — [slices](../slices/README.md)
+- 2026-12-04 14:40 — S0.1 — slice started; M0 plan, dependencies and D-014 posted for approval — [S0.1](../slices/s0.1-walking-skeleton/run-log.md)

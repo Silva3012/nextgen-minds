@@ -3,12 +3,12 @@
 Updated by the Orchestrator after every step. Read this first in every new session.
 
 **Current milestone:** M0 — Walking skeleton and generator test
-**Milestone plan approved:** no
-**Slice in flight:** none
-**Last updated:** <date> by Orchestrator
+**Milestone plan approved:** pending (posted 2026-12-04)
+**Slice in flight:** S0.1 (blocked: waiting on plan, dependency and D-014 approval)
+**Last updated:** 2026-12-04 by Orchestrator
 
 ## Next action
-Post the M0 plan (slices below) to Ntsika for approval.
+Wait for Ntsika to approve the M0 plan, the S0.1 dependency list, D-014 and the S0.1/S0.1b split. Then start the S0.1 backend part.
 
 ## Slices
 
@@ -18,7 +18,8 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 
 | ID | Slice | Parts | Depends on | Status | Branch | PR | Folder | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S0.1 | Walking skeleton: health on staging | BE · FE · CI/infra | — | todo | | | | Needs Azure subscription + GitHub secrets |
+| S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | blocked | `feature/s0.1-walking-skeleton` | | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | Waiting on plan + dependency approval |
+| S0.1b | Staging deploy (proposed split) | infra · CI | S0.1 | todo | | | | Needs Azure subscription + GitHub OIDC secrets |
 | S0.2 | Quest schema and validator | BE | S0.1 | todo | | | | |
 | S0.3 | Generation pipeline | BE | S0.2 | blocked | | | | Needs D-010 (LLM provider) |
 | S0.4 | Eval runner + human ratings | BE · QA | S0.3 | todo | | | | Bar: ≥ 80% |
