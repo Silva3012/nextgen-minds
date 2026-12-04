@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NextGenMinds.Api/NextGenMinds.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NextGenMinds.IntegrationTests/NextGenMinds.IntegrationTests.csproj" />
+    <Project Path="tests/NextGenMinds.UnitTests/NextGenMinds.UnitTests.csproj" />
+  </Folder>
+</Solution>
