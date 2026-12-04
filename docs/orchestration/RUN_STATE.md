@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M0 — Walking skeleton and generator test
 **Milestone plan approved:** yes (2026-12-04)
-**Slice in flight:** S0.1 (backend)
+**Slice in flight:** S0.1 (frontend)
 **Last updated:** 2026-12-04 by Orchestrator
 
 ## Next action
-S0.1 backend part with @agent-backend.
+S0.1 frontend part with @agent-frontend.
 
 ## Slices
 
@@ -18,7 +18,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 
 | ID | Slice | Parts | Depends on | Status | Branch | PR | Folder | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | backend | `feature/s0.1-walking-skeleton` | | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
+| S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | frontend | `feature/s0.1-walking-skeleton` | | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
 | S0.1b | Staging deploy | infra · CI | S0.1 | todo | | | | Needs Azure subscription + GitHub OIDC secrets |
 | S0.2 | Quest schema and validator | BE | S0.1 | todo | | | | |
 | S0.3 | Generation pipeline | BE | S0.2 | blocked | | | | Needs D-010 (LLM provider) |
