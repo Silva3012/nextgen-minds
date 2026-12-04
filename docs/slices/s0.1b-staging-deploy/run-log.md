@@ -15,3 +15,34 @@ Entry format:
 
 ## 2026-12-04 15:35 — Slice started
 Ntsika approved starting S0.1b (phone-only setup via Azure Cloud Shell). Raised [D-016](../../decisions/D-016-staging-hosting.md) (Proposed) with cost estimate; building on its recommended option meanwhile.
+
+## 2026-12-04 15:26 — D-016 accepted
+Ntsika picked the recommended option on the decision card: South Africa North, public GHCR images.
+
+## 2026-12-04 15:50 — Backend handoff
+Infra, Dockerfiles, deploy workflow and phone setup script done; offline checks clean; live Azure unverifiable here.
+```
+HANDOFF feature/s0.1b-staging-deploy — backend
+Status: done (live Azure deploy unverifiable from here)
+What changed:
+- infra/setup-azure.sh: idempotent Cloud Shell script: providers, B1ms availability warning, RG, Key Vault
+  kv-ngm-stg-<6 hex of sha256(subscription id)> (access policies, template deployment) with a generated
+  postgres-admin-password (never printed), app registration + SP + federated credential github-staging
+  (repo:Silva3012/nextgen-minds:environment:staging), Contributor on the RG only; prints 3 values.
+- infra/main.bicep + modules/database.bicep + modules/apps.bicep: Log Analytics (0.15 GB/day cap), App Insights,
+  Storage, PG17 B1ms 32 GB (TLS required, Azure-services rule, db nextgenminds), Container Apps env, api (internal)
+  and web (external), both 0→1. Password via keyVault.getSecret into @secure() module params.
+- backend/Dockerfile (+ root .dockerignore, repo-root build context), frontend/Dockerfile (+ .dockerignore),
+  output: "standalone".
+- .github/workflows/deploy-staging.yml: images → GHCR (SHA tags), anonymous-pull check with fix instructions,
+  deploy (environment staging, OIDC), smoke test / and /api/health for up to 3 min, URL in job summary.
+- infra/README.md: phone steps, costs, stop/start, delete.
+Tests: dotnet build 0 warnings; dotnet test 3 unit + 5 integration pass; dotnet format clean; frontend format,
+lint, typecheck, test, build pass. bicep build + lint (0.49.2) clean; shellcheck + bash -n clean; actionlint clean.
+Docker: both images built; postgres:17 + api + web on one network: /api/health via web → 200 Healthy/Healthy; / → 200;
+both containers non-root.
+Notes: API build context is the repo root (root .editorconfig needed for analyzers). One bicep linter suppression
+(use-secure-value-for-secure-inputs) on the connection-string secret built from a @secure() param.
+Unverified: anything in Azure (az flags, ARM API versions at deploy time, getSecret access, app-name DNS, cold start).
+Decisions needed: none (D-016 now Accepted).
+```

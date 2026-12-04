@@ -1,6 +1,6 @@
 # D-016 — Staging hosting on Azure
 
-**Status:** Proposed · **Date:** 2026-12-04 · **Raised by:** Orchestrator · **Raised in:** S0.1b
+**Status:** Accepted · **Date:** 2026-12-04 · **Raised by:** Orchestrator · **Raised in:** S0.1b
 **Context:** D-012 puts staging on Azure, deployed on merge to `develop`. S0.1b needs concrete choices for region,
 container registry, how GitHub logs in to Azure, where the database password lives, and SKUs, at the lowest cost.
 Ntsika does the one-time setup from a phone, so it must be one Cloud Shell script plus three GitHub secrets.
@@ -21,7 +21,7 @@ Insights resource created (SDK wiring later); Storage Standard_LRS. Base images:
 **Estimated cost:** ~$16–20/month (≈ R300–370), nearly all PostgreSQL B1ms compute + storage. Container Apps,
 Log Analytics and App Insights should stay inside their free monthly grants at staging traffic. Estimate from list
 prices, not checked in the calculator; stopping the server drops it to storage only (~$4/month) for up to 7 days.
-**Decision:** <filled in when accepted>
+**Decision:** Accepted by Ntsika on 2026-12-04 as recommended: South Africa North, GHCR with public images, OIDC with Contributor on the resource group, DB password in Key Vault, the SKUs above.
 **Consequences:** Staging has a cold start of several seconds after idle (scale to zero). The API is reachable only
 inside the Container Apps environment; the public surface is the web app, which proxies `/api/*`. The database has a
 public endpoint limited to Azure IPs, protected by password + TLS; private networking is a later decision.
