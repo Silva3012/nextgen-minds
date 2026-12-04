@@ -113,3 +113,9 @@ Blocking item fixed; no new problems. Non-blocking notes (unused `AppDbContext` 
 
 ## 2026-12-04 16:30 — Write-up
 [writeup.md](writeup.md) added.
+
+## 2026-12-04 16:40 — PR opened
+[PR #4](https://github.com/Silva3012/nextgen-minds/pull/4) to `develop`, assigned to Ntsika.
+
+## 2026-12-04 16:50 — CI fix
+First GitHub run: `backend` failed on CA2026 (newer runner SDK than local 10.0.115) in a test file; fixed with `JsonElement.Parse` (00d6bcf). `actions/cache` bumped to v5 (v4 runs on deprecated Node 20).
