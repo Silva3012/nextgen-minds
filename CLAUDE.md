@@ -46,7 +46,7 @@ main session acting as Orchestrator. The playbook is `docs/orchestration/ORCHEST
 | Layer | Choice |
 | --- | --- |
 | Backend | .NET 10, ASP.NET Core **Minimal APIs**, modular monolith, EF Core 10 |
-| Database | Azure SQL (local: SQL Server 2022 in Docker) |
+| Database | PostgreSQL 17 via EF Core + Npgsql (Azure Database for PostgreSQL Flexible Server; local: `postgres:17` in Docker) |
 | Media | Azure Blob Storage (local: Azurite in Docker), direct upload via short-lived SAS URLs |
 | Background work | In-process `BackgroundService` + `System.Threading.Channels` (no queue service yet) |
 | AI | Behind `IQuestGenerator`, `ISafetyReviewer`, `ICoach` interfaces; provider chosen in config |
@@ -54,8 +54,8 @@ main session acting as Orchestrator. The playbook is `docs/orchestration/ORCHEST
 | Styling | Tailwind CSS with the design tokens below |
 | Server state | TanStack Query |
 | API contract | OpenAPI from ASP.NET Core → `openapi-typescript` + `openapi-fetch` typed client |
-| Tests | xUnit, Testcontainers (SQL Server), Playwright (one end-to-end flow) |
-| Hosting | Azure Container Apps (backend + frontend), Azure SQL serverless, Blob, Application Insights |
+| Tests | xUnit, Testcontainers (PostgreSQL), Playwright (one end-to-end flow) |
+| Hosting | Azure Container Apps (backend + frontend), Azure Database for PostgreSQL Flexible Server, Blob, Application Insights |
 | Branches / environments | `feature/<slice-id>-<short-name>` (backend + frontend + tests) → one PR → `develop` (default branch, deploys to **staging**); `main` = production, released by Ntsika |
 | CI/CD | GitHub Actions: build + test on every PR to `develop`; deploy to staging on merge to `develop`; infrastructure in Bicep |
 
@@ -89,10 +89,10 @@ frontend/
   components/                  shared UI only (buttons, layout)
   lib/api/                     generated OpenAPI client — never edit by hand
   e2e/                         Playwright tests
-infra/                         Bicep (Container Apps, Azure SQL, Storage, Key Vault, App Insights)
+infra/                         Bicep (Container Apps, PostgreSQL Flexible Server, Storage, Key Vault, App Insights)
 docs/                          plan, decisions, orchestration
 scripts/                       dev helpers (seed data, demo family)
-docker-compose.yaml            SQL Server + Azurite
+docker-compose.yaml            PostgreSQL + Azurite
 CLAUDE.md
 README.md
 ```
@@ -180,7 +180,7 @@ design that keeps these principles; if an abstraction doesn't remove a real depe
 ## Commands
 
 ```
-docker compose up -d                                          # SQL Server + Azurite
+docker compose up -d                                          # PostgreSQL + Azurite
 dotnet build backend && dotnet test backend                   # build + all .NET tests
 dotnet run --project backend/src/NextGenMinds.Api             # API on https://localhost:7100
 dotnet run --project backend/evals/NextGenMinds.Evals         # generator evals → backend/evals/reports/

@@ -18,7 +18,7 @@ Mission: train the next generation of builders and business people.
 | `docs/` | Plan, decisions, orchestration and design references |
 | `backend/` | .NET 10 Minimal API modular monolith (added in S0.1) |
 | `frontend/` | Next.js App Router, TypeScript, Tailwind (added in S0.1) |
-| `infra/` | Bicep for Azure Container Apps, SQL, Storage, Key Vault, App Insights (added in S0.1) |
+| `infra/` | Bicep for Azure Container Apps, PostgreSQL, Storage, Key Vault, App Insights (added in S0.1) |
 
 ## Docs
 
