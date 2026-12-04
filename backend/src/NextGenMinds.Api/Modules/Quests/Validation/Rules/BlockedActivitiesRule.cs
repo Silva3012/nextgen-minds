@@ -28,7 +28,7 @@ public sealed class BlockedActivitiesRule : IQuestRule
 
         foreach (var field in fields)
         {
-            var text = TextAnalysis.Normalise(field.Text);
+            var text = TextAnalysis.NormaliseForScan(field.Text);
             foreach (var (term, pattern) in _blocked.Where(b => b.Pattern.IsMatch(text)))
             {
                 errors.Add(new(
@@ -39,11 +39,11 @@ public sealed class BlockedActivitiesRule : IQuestRule
         }
 
         var adultCoversKnife = quest.AdultSteps
-            .Select(TextAnalysis.Normalise)
+            .Select(TextAnalysis.NormaliseForScan)
             .Any(step => _knifeCover.Any(c => c.IsMatch(step)));
         if (!adultCoversKnife)
         {
-            foreach (var field in fields.Where(f => _knife.Any(k => k.IsMatch(TextAnalysis.Normalise(f.Text)))))
+            foreach (var field in fields.Where(f => _knife.Any(k => k.IsMatch(TextAnalysis.NormaliseForScan(f.Text)))))
             {
                 errors.Add(new(
                     QuestErrorCodes.ActivityKnifeWithoutAdult,
@@ -57,7 +57,7 @@ public sealed class BlockedActivitiesRule : IQuestRule
 
     private static Regex WholeWord(string term) =>
         new(
-            @"(?<![\p{L}\p{N}])" + Regex.Escape(TextAnalysis.Normalise(term)).Replace(@"\ ", @"\s+", StringComparison.Ordinal) + @"(?![\p{L}\p{N}])",
+            @"(?<![\p{L}\p{N}])" + Regex.Escape(TextAnalysis.NormaliseForScan(term)).Replace(@"\ ", @"\s+", StringComparison.Ordinal) + @"(?:s|es|ed|ing)?(?![\p{L}\p{N}])",
             RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromSeconds(1));
 }

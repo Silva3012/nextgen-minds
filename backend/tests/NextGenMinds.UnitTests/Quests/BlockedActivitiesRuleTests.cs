@@ -20,6 +20,31 @@ public sealed class BlockedActivitiesRuleTests
     [InlineData("Buy online and wait for the parcel.")]
     [InlineData("Carry out an open flame test.")]
     [InlineData("Ask someone you don't know to taste it.")]
+    [InlineData("Watch the flames.")]
+    [InlineData("Put the tray in the ovens.")]
+    [InlineData("Light the fires.")]
+    [InlineData("Use the lighters.")]
+    [InlineData("Use the stoves.")]
+    [InlineData("Fill the kettles.")]
+    [InlineData("Find the sockets.")]
+    [InlineData("Use the microwaves.")]
+    [InlineData("Careful, it burns.")]
+    [InlineData("The toast is burnt.")]
+    [InlineData("The toast burned.")]
+    [InlineData("Add some acids.")]
+    [InlineData("It is poisonous.")]
+    [InlineData("Plug-in the lamp.")]
+    [InlineData("The lamp is plugged-in.")]
+    [InlineData("Use hot-water.")]
+    [InlineData("Use a hot-plate.")]
+    [InlineData("Find the power-point.")]
+    [InlineData("Use a glue gun.")]
+    [InlineData("Use hot glue.")]
+    [InlineData("Turn on the heater.")]
+    [InlineData("Use a hair dryer.")]
+    [InlineData("Mind the scald.")]
+    [InlineData("Heat the s­tove.")]
+    [InlineData("Heat the st​ove.")]
     public void Evaluate_BlockedTermInStep_ReturnsActivityBlockedAtThatStep(string step)
     {
         var quest = QuestFixtures.JuiceLab().WithMission(0, m => m with { Steps = [step] });
@@ -87,6 +112,18 @@ public sealed class BlockedActivitiesRuleTests
 
         Assert.Equal(QuestErrorCodes.ActivityKnifeWithoutAdult, error.Code);
         Assert.Equal("missions[0].steps[0]", error.Path);
+    }
+
+    [Theory]
+    [InlineData("Use the knives.")]
+    [InlineData("Use a Craft-knife.")]
+    public void Evaluate_KnifePluralOrHyphenatedWithoutAdult_ReturnsKnifeWithoutAdult(string step)
+    {
+        var quest = QuestFixtures.JuiceLab()
+            .WithMission(0, m => m with { Steps = [step] }) with
+        { AdultSteps = [] };
+
+        Assert.Contains(QuestErrorCodes.ActivityKnifeWithoutAdult, QuestFixtures.Codes(_rule.Evaluate(quest)));
     }
 
     [Fact]
