@@ -28,13 +28,14 @@ review is the last line of defence for child safety and architecture, where Opus
 | `docs/DECISIONS.md` | Every decision: Proposed → Accepted / Rejected / Superseded | Orchestrator drafts, **Ntsika accepts** |
 | `docs/orchestration/RUN_STATE.md` | Live board: each slice's stage, branch, PR, blockers, next action | Orchestrator, after every step |
 | `docs/orchestration/RUN_LOG.md` | Append-only history: briefs, handoffs, QA reports, verdicts, PRs | Orchestrator |
+| `docs/slices/<slice-id>-<short-name>.md` | Slice write-up: what was built, why, how it works, trade-offs (from `docs/slices/_TEMPLATE.md`) | Orchestrator, at the end of each slice |
 | Agent memory (`.claude/agent-memory/qa`, `/reviewer`) | Recurring defects and review findings | QA, Reviewer |
 
 Rules that keep the run honest:
 - **If it isn't in `RUN_STATE.md`, it isn't happening.** A new session starts by reading it.
 - **Only Accepted decisions can be relied on.** A Proposed decision blocks the slices that depend on it.
 - Agents never decide silently. Anything not covered by an Accepted decision comes back as "Decisions needed".
-- No PR is opened without QA PASS + Reviewer APPROVE + green build on a branch rebased on `develop`.
+- No PR is opened without QA PASS + Reviewer APPROVE + the slice write-up + green build on a branch rebased on `develop`.
 - **Agents never merge.** Only Ntsika merges PRs into `develop`; nothing touches `main` except Ntsika's releases.
 
 ## The slice loop
@@ -48,7 +49,8 @@ flowchart LR
   QA -->|FAIL| BE
   QA -->|PASS| RV[Reviewer:<br/>whole slice diff]
   RV -->|CHANGES| BE
-  RV -->|APPROVE| PR[Push, open PR<br/>to develop]
+  RV -->|APPROVE| WU[Slice write-up<br/>in docs/slices]
+  WU --> PR[Push, open PR<br/>to develop]
   PR --> N[Ntsika merges]
   N --> S[Staging deploys] --> P
   BE -.decision needed.-> DEC[Draft decision,<br/>ask Ntsika]
@@ -65,13 +67,17 @@ flowchart LR
    A contract gap goes back to Backend (step 3) — the frontend never works around it.
 5. **QA:** delegate on the slice branch. FAIL → send each defect to the agent that owns the file (step 3 or 4).
 6. **Review:** delegate on the slice branch. CHANGES REQUESTED → route each blocking item to its owner.
-7. **PR:** rebase on the latest `develop`, rerun the build and tests, `git push -u origin feature/<slice-id>-<short-name>`,
-   `gh pr create --base develop` with the brief, both handoffs, QA report and review verdict in the body.
+7. **Write-up:** copy `docs/slices/_TEMPLATE.md` to `docs/slices/<slice-id>-<short-name>.md` and fill it from the
+   brief, handoffs, QA report, review verdict and diff: what was built, why, how it works, trade-offs, limitations and
+   how to try it. Commit it on the slice branch (`docs: add the <slice-id> write-up`). Why after review: it then
+   describes what actually ships, and review fixes don't leave it stale.
+8. **PR:** rebase on the latest `develop`, rerun the build and tests, `git push -u origin feature/<slice-id>-<short-name>`,
+   `gh pr create --base develop` with the brief, both handoffs, QA report, review verdict and a link to the write-up in the body.
    Set the slice `pr-open`. **The Orchestrator never merges.**
-8. **Ntsika merges** → staging deploys. `/checkpoint` sees the merge, sets the slice `done`, logs it.
-   PR review comments from Ntsika become a follow-up brief on the same branch (status `changes`).
-9. **Decision needed** at any step: draft a `Proposed` entry in `DECISIONS.md`, set the slice `blocked`, ask Ntsika.
-10. **Loop limit:** if a slice goes back from QA or review 3 times, stop and ask Ntsika (the brief is probably wrong).
+9. **Ntsika merges** → staging deploys. `/checkpoint` sees the merge, sets the slice `done`, logs it.
+   PR review comments from Ntsika become a follow-up brief on the same branch (status `changes`); update the write-up if the fix changes what it says.
+10. **Decision needed** at any step: draft a `Proposed` entry in `DECISIONS.md`, set the slice `blocked`, ask Ntsika.
+11. **Loop limit:** if a slice goes back from QA or review 3 times, stop and ask Ntsika (the brief is probably wrong).
 
 ### One slice at a time
 Agents work in the primary checkout on the slice branch, one after another (Backend → Frontend → QA → Reviewer), so they

@@ -17,6 +17,7 @@ Slices: `docs/IMPLEMENTATION_PLAN.md`. UI reference: `docs/design/` (screens exp
 - Explain every non-obvious technical decision: what, why, and the trade-off. Keep it brief.
 - Do not add scope, features or screens that are not in the plan. Suggest them instead.
 - **Ask before adding any new dependency** (NuGet or npm), and say why it's needed.
+- **Every slice ends with a write-up** in `docs/slices/<slice-id>-<short-name>.md`, from `docs/slices/_TEMPLATE.md`: what was built, why, how it works, and the trade-offs. It is committed on the slice branch and ships in the slice's PR; a slice PR without it is not ready.
 - At the end of each milestone: run all tests, list what was built, what's left, and stop.
 - Small commits per step. Commit messages: a Conventional Commit type plus a plain sentence about what changed for the user, e.g. `feat: let a parent add a child`, `fix: stop the PIN pad accepting a fifth digit`. Never commit secrets.
 - **Git:** one `feature/<slice-id>-<short-name>` branch per slice (e.g. `feature/s1.1-parent-signup`), from `develop`, holding backend + frontend + tests; bug fixes outside a slice use `fix/<short-name>`. One PR per branch into `develop`. **Never merge a PR, never push to `develop` or `main`.** Ntsika merges.
