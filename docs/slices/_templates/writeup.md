@@ -1,7 +1,7 @@
 # <slice-id> — <short name>
 
-> Slice write-up. Copy this file to `docs/slices/<slice-id>-<short-name>.md` (e.g. `docs/slices/s1.1-parent-signup.md`)
-> and commit it on the slice branch, in the slice's PR. Write it after the Reviewer approves, so it describes what
+> Slice write-up. Copy this file to `docs/slices/<slice-id>-<short-name>/writeup.md`
+> (e.g. `docs/slices/s1.1-parent-signup/writeup.md`) and commit it on the slice branch, in the slice's PR. Write it after the Reviewer approves, so it describes what
 > actually shipped. Delete these quoted instructions and any section hint once filled in.
 
 | | |
@@ -9,7 +9,8 @@
 | Milestone | M<N> |
 | Branch / PR | `feature/<slice-id>-<short-name>` / #<n> |
 | User story | As a <parent/child>, I can <behaviour> so that <outcome>. |
-| Relevant decisions | D-00x, … |
+| Relevant decisions | [D-00x](../../decisions/D-00x-<name>.md), … |
+| Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
 | Depends on | <slice ids> |
 
 ## What was built

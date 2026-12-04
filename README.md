@@ -23,10 +23,10 @@ Mission: train the next generation of builders and business people.
 ## Docs
 
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md): milestones and vertical slices, in order
-- [Decisions](docs/DECISIONS.md): architecture decisions (rely only on Accepted entries)
+- [Decisions](docs/decisions/README.md): one file per decision, with an index (rely only on Accepted entries)
 - [Orchestration](docs/orchestration/ORCHESTRATION.md) and [run state](docs/orchestration/RUN_STATE.md)
 - [Design](docs/design/README.md): exported app screens
-- [Slice write-ups](docs/slices/): what each slice built, why, how it works and its trade-offs ([template](docs/slices/_TEMPLATE.md))
+- [Slices](docs/slices/README.md): one folder per slice with its brief, run log and write-up (what, why, how, trade-offs)
 
 ## Branches
 

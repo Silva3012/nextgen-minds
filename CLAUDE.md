@@ -17,7 +17,7 @@ Slices: `docs/IMPLEMENTATION_PLAN.md`. UI reference: `docs/design/` (screens exp
 - Explain every non-obvious technical decision: what, why, and the trade-off. Keep it brief.
 - Do not add scope, features or screens that are not in the plan. Suggest them instead.
 - **Ask before adding any new dependency** (NuGet or npm), and say why it's needed.
-- **Every slice ends with a write-up** in `docs/slices/<slice-id>-<short-name>.md`, from `docs/slices/_TEMPLATE.md`: what was built, why, how it works, and the trade-offs. It is committed on the slice branch and ships in the slice's PR; a slice PR without it is not ready.
+- **Every slice ends with a write-up** in `docs/slices/<slice-id>-<short-name>/writeup.md`, from `docs/slices/_templates/writeup.md`: what was built, why, how it works, and the trade-offs. It is committed on the slice branch and ships in the slice's PR; a slice PR without it is not ready.
 - At the end of each milestone: run all tests, list what was built, what's left, and stop.
 - Small commits per step. Commit messages: a Conventional Commit type plus a plain sentence about what changed for the user, e.g. `feat: let a parent add a child`, `fix: stop the PIN pad accepting a fifth digit`. Never commit secrets.
 - **Git:** one `feature/<slice-id>-<short-name>` branch per slice (e.g. `feature/s1.1-parent-signup`), from `develop`, holding backend + frontend + tests; bug fixes outside a slice use `fix/<short-name>`. One PR per branch into `develop`. **Never merge a PR, never push to `develop` or `main`.** Ntsika merges.
@@ -27,7 +27,8 @@ Slices: `docs/IMPLEMENTATION_PLAN.md`. UI reference: `docs/design/` (screens exp
 This repo is built by a team of subagents (`.claude/agents/`: backend, frontend, qa, reviewer) coordinated by the
 main session acting as Orchestrator. The playbook is `docs/orchestration/ORCHESTRATION.md`.
 - Start every session by reading `docs/orchestration/RUN_STATE.md`.
-- Rely only on **Accepted** entries in `docs/DECISIONS.md`.
+- Rely only on **Accepted** decisions in `docs/decisions/` (index: `docs/decisions/README.md`, one file per decision).
+- Each slice keeps its brief, run log and write-up in its own folder, `docs/slices/<slice-id>-<short-name>/`.
 - `/next-slice` runs the loop for the next slice; `/checkpoint` reconciles state and reports status.
 
 ## Domain rules (non-negotiable)
