@@ -4,7 +4,7 @@ public static class HealthEndpoints
 {
     public static IEndpointRouteBuilder MapHealthEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/health", async (IHealthService health, CancellationToken cancellationToken) =>
+        app.MapGet("/health", async (HealthService health, CancellationToken cancellationToken) =>
             {
                 var response = await health.CheckAsync(cancellationToken);
                 return Results.Json(

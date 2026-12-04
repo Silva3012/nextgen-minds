@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace NextGenMinds.Api.Shared.Health;
 
-public sealed class HealthService(IDatabaseProbe databaseProbe) : IHealthService
+public sealed class HealthService(IDatabaseProbe databaseProbe)
 {
     private static readonly string _version = ReadVersion();
 

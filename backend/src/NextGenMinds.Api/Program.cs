@@ -9,7 +9,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>((sp, options) =>
     options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Postgres")));
 builder.Services.AddScoped<IDatabaseProbe, DatabaseProbe>();
-builder.Services.AddScoped<IHealthService, HealthService>();
+builder.Services.AddScoped<HealthService>();
 
 var app = builder.Build();
 
