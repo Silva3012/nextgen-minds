@@ -26,6 +26,7 @@ Mission: train the next generation of builders and business people.
 - [Decisions](docs/DECISIONS.md): architecture decisions (rely only on Accepted entries)
 - [Orchestration](docs/orchestration/ORCHESTRATION.md) and [run state](docs/orchestration/RUN_STATE.md)
 - [Design](docs/design/README.md): exported app screens
+- [Slice write-ups](docs/slices/): what each slice built, why, how it works and its trade-offs ([template](docs/slices/_TEMPLATE.md))
 
 ## Branches
 
