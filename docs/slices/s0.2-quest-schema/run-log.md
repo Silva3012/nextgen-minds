@@ -49,3 +49,6 @@ Blocking 1 (backend): blocked-term scan misses plurals/inflections ("flames", "o
 Also routed (cheap non-blocking): NFKC-normalise and strip format characters before matching; add terms glue gun, hot glue, heater, hair dryer, scald, burnt, poisonous; fix two test names.
 Left as follow-ups: quest-wide knife cover (S0.3 safety review), safety notes reviewed by S0.3, isiXhosa list needs a speaker, coarse food detection.
 Decision raised: [D-017 Shared Result shape](../../decisions/D-017-shared-result-shape.md) (Proposed, not blocking this PR per the Reviewer).
+
+## 2026-12-04 17:25 — Backend review fixes
+Blocked-term regexes accept an optional s/es/ed/ing suffix (word boundaries kept: "firefly", "gaslight" still pass); `-`, `_`, `/` and dashes scan as spaces; text is NFKC-normalised with format characters stripped; 7 terms added; two tests renamed (3367424, aa0cebe). Orchestrator re-check: unit 178 passed, integration 5 passed, format clean. Known trade-off: some false positives ("fired", "heated").
