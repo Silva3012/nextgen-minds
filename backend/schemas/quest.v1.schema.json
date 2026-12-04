@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quest v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "drivingQuestion": {
+      "type": "string"
+    },
+    "ageBand": {
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "xh"
+      ]
+    },
+    "interests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sessions": {
+      "type": "integer"
+    },
+    "minutesPerSession": {
+      "type": "integer"
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "estimatedCostZar": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "item",
+          "estimatedCostZar"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "estimatedTotalCostZar": {
+      "type": "number"
+    },
+    "adultSteps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "safetyNotes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "pillar": {
+            "enum": [
+              "Create",
+              "Discover",
+              "Engineer",
+              "Build",
+              "Show"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidencePrompt": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "minutes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "order",
+          "pillar",
+          "title",
+          "steps",
+          "evidencePrompt",
+          "skills",
+          "minutes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "show": {
+      "type": "object",
+      "properties": {
+        "audience": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "audience",
+        "format"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "title",
+    "drivingQuestion",
+    "ageBand",
+    "language",
+    "interests",
+    "sessions",
+    "minutesPerSession",
+    "materials",
+    "estimatedTotalCostZar",
+    "adultSteps",
+    "safetyNotes",
+    "missions",
+    "show"
+  ],
+  "additionalProperties": false
+}

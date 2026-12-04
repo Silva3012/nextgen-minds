@@ -11,6 +11,9 @@
     <ProjectReference Include="../../src/NextGenMinds.Api/NextGenMinds.Api.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Quests/Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

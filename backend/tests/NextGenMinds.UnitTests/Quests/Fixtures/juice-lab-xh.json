@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "title": "Ilebhu yejusi: Inkundla entsha",
+  "drivingQuestion": "Unokwenza njani ijusi ababantu abafuna ukuyithenga?",
+  "ageBand": "9-12",
+  "language": "xh",
+  "interests": ["food"],
+  "sessions": 6,
+  "minutesPerSession": 45,
+  "materials": [{ "item": "fruit", "estimatedCostZar": 20 }],
+  "estimatedTotalCostZar": 20,
+  "adultSteps": ["Umntu omdala usika iziqhamo."],
+  "safetyNotes": ["Buza ngezifo ze-allergy phambi kokuba nabani na atye."],
+  "missions": [
+    {
+      "key": "m1",
+      "order": 1,
+      "pillar": "Discover",
+      "title": "Zama iziqhamo ezintathu",
+      "steps": ["Khetha iziqhamo ezintathu kwaye ubuze abantu abahlanu ukuba bathini."],
+      "evidencePrompt": "Thatha ifoto yetafile yakho.",
+      "skills": ["fair-testing"],
+      "minutes": 40
+    },
+    {
+      "key": "m2",
+      "order": 2,
+      "pillar": "Create",
+      "title": "Yenza ilebhile yakho",
+      "steps": ["Zoba ilebhile kwaye ubhale igama lejusi yakho."],
+      "evidencePrompt": "Thatha ifoto yelebhile yakho.",
+      "skills": ["design"],
+      "minutes": 40
+    },
+    {
+      "key": "m3",
+      "order": 3,
+      "pillar": "Engineer",
+      "title": "Yakha inkundla",
+      "steps": ["Yakha inkundla ngebhokisi kwaye ubeke iikomityi kuyo."],
+      "evidencePrompt": "Thatha ifoto yenkundla yakho.",
+      "skills": ["building"],
+      "minutes": 40
+    },
+    {
+      "key": "m4",
+      "order": 4,
+      "pillar": "Build",
+      "title": "Khetha ixabiso",
+      "steps": ["Bala ukuba iziqhamo zibiza malini kwaye ukhethe ixabiso."],
+      "evidencePrompt": "Thatha ifoto yeesamu zakho.",
+      "skills": ["pricing"],
+      "minutes": 40
+    },
+    {
+      "key": "m5",
+      "order": 5,
+      "pillar": "Show",
+      "title": "Vula inkundla yakho",
+      "steps": ["Misa inkundla yakho kwaye uxelele abantu ngejusi yakho."],
+      "evidencePrompt": "Thatha ifoto yenkundla yakho ngomhla wentengiso.",
+      "skills": ["selling"],
+      "minutes": 40
+    }
+  ],
+  "show": { "audience": "Usapho lwakho", "format": "Thengisa kwaye uchaze" }
+}
