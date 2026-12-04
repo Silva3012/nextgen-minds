@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pick interests</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EDEA3A;text-decoration:none}a:hover{color:#F7F59A}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #1C1B12; color: #F5F3E7; font-family: Inter, system-ui, sans-serif">
+<header style="border-bottom: 1px solid #3A3924"><div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; color: #F5F3E7">NextGen Minds</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto">
+<a href="Main.dc.html" style="padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 15px; color: #C9C5A8">Home</a>
+<a href="Explore.dc.html" aria-current="page" style="padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 15px; background: #2A2918; color: #F5F3E7">New project</a>
+<a href="Projects.dc.html" style="padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 15px; color: #C9C5A8">My projects</a>
+</nav>
+<a href="ChildLogin.dc.html" style="display: flex; align-items: center; gap: 10px; color: #F5F3E7; font-weight: 600; font-size: 14px"><span style="width: 36px; height: 36px; border-radius: 18px; background: #F28B6B; color: #1C1B12; display: flex; align-items: center; justify-content: center; font-weight: 700">L</span>Lwazi</a>
+</div></header>
+<main style="max-width: 1200px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; line-height: 1.1">What are you into?</h1>
+<p style="margin: 0; color: #C9C5A8; font-size: 17px">Pick up to 3. Every project uses all four pillars: Create, Discover, Engineer and Build.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 2 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px">
+<button type="button" aria-pressed="false" style="height: 88px; border-radius: 18px; border: 2px solid transparent; background: #2A2918; color: #F5F3E7; font-family: inherit; font-size: 17px; font-weight: 600; text-align: left; padding: 0 18px">Football</button>
+<button type="button" aria-pressed="true" style="height: 88px; border-radius: 18px; border: 2px solid #EDEA3A; background: #3A3818; color: #F5F3E7; font-family: inherit; font-size: 17px; font-weight: 700; text-align: left; padding: 0 18px; display: flex; align-items: center; justify-content: space-between">Music<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EDEA3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+<button type="button" aria-pressed="false" style="height: 88px; border-radius: 18px; border: 2px solid transparent; background: #2A2918; color: #F5F3E7; font-family: inherit; font-size: 17px; font-weight: 600; text-align: left; padding: 0 18px">Animals</button>
+<button type="button" aria-pressed="true" style="height: 88px; border-radius: 18px; border: 2px solid #EDEA3A; background: #3A3818; color: #F5F3E7; font-family: inherit; font-size: 17px; font-weight: 700; text-align: left; padding: 0 18px; display: flex; align-items: center; justify-content: space-between">Food<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EDEA3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+<button type="button" aria-pressed="false" style="height: 88px; border-radius: 18px; border: 2px solid transparent; background: #2A2918; color: #F5F3E7; font-family: inherit; font-size: 17px; font-weight: 600; text-align: left; padding: 0 18px">Fashion</button>
+<button type="button" aria-pressed="false" style="height: 88px; border-radius: 18px; border: 2px solid transparent; background: #2A2918; color: #F5F3E7; font-family: inherit; font-size: 17px; font-weight: 600; text-align: left; padding: 0 18px">Gaming</button>
+<button type="button" aria-pressed="false" style="height: 88px; border-radius: 18px; border: 2px solid transparent; background: #2A2918; color: #F5F3E7; font-family: inherit; font-size: 17px; font-weight: 600; text-align: left; padding: 0 18px">Space</button>
+<button type="button" aria-pressed="false" style="height: 88px; border-radius: 18px; border: 2px solid transparent; background: #2A2918; color: #F5F3E7; font-family: inherit; font-size: 17px; font-weight: 600; text-align: left; padding: 0 18px">Nature</button>
+</div>
+<aside style="flex: 1 1 320px; min-width: 0; background: #2A2918; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="noticed" style="font-size: 14px; font-weight: 600">Or something you noticed</label><input id="noticed" type="text" placeholder="e.g. Our classroom gets really hot" style="height: 48px; border-radius: 12px; border: 1px solid #4A4930; background: #1C1B12; color: #F5F3E7; padding: 0 14px; font-size: 15px; font-family: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600">Language</span>
+<div role="group" aria-label="Language" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #1C1B12; border-radius: 24px; padding: 4px">
+<button type="button" aria-pressed="true" style="height: 40px; border-radius: 20px; border: none; background: #EDEA3A; color: #1C1B12; font-family: inherit; font-size: 14px; font-weight: 700">English</button>
+<button type="button" aria-pressed="false" style="height: 40px; border-radius: 20px; border: none; background: transparent; color: #F5F3E7; font-family: inherit; font-size: 14px; font-weight: 600">isiXhosa</button>
+</div></div>
+<p style="margin: 0; font-size: 14px; color: #C9C5A8">6 sessions · about 45 minutes each · <a href="#time" style="font-weight: 600">Change</a></p>
+<a href="Quest.dc.html" style="height: 52px; border-radius: 26px; background: #EDEA3A; color: #1C1B12; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px">Generate my project</a>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":880}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

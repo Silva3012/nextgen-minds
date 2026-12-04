@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parent sign-up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EDEA3A;text-decoration:none}a:hover{color:#F7F59A}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #1C1B12; color: #F5F3E7; font-family: Inter, system-ui, sans-serif">
+<header style="border-bottom: 1px solid #3A3924"><div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">NextGen Minds</span>
+<a href="ChildLogin.dc.html" style="font-weight: 600; font-size: 15px">Sign in</a>
+</div></header>
+<main style="max-width: 1200px; margin: 0 auto; padding: 56px 24px 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
+<section style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<span style="align-self: flex-start; font-size: 13px; font-weight: 600; background: #3A3924; padding: 6px 12px; border-radius: 999px">For parents and guardians</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 48px; line-height: 1.08">Help your child turn curiosity into real projects</h1>
+<p style="margin: 0; color: #C9C5A8; font-size: 17px; line-height: 1.5; max-width: 520px">Your child picks what they love. NextGen Minds turns it into a hands-on project that uses art, science, technology and business. You approve every project before they start.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 520px">
+<li style="background: #2A2918; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700; color: #F28B6B">Create</span><span style="font-size: 14px; color: #E4E0C6">Design, story, sound</span></li>
+<li style="background: #2A2918; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700; color: #5CC8C2">Discover</span><span style="font-size: 14px; color: #E4E0C6">Test how things work</span></li>
+<li style="background: #2A2918; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700; color: #7DA9F5">Engineer</span><span style="font-size: 14px; color: #E4E0C6">Build it so it works</span></li>
+<li style="background: #2A2918; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700; color: #7BD88F">Build</span><span style="font-size: 14px; color: #E4E0C6">Price it, pitch it, sell it</span></li>
+</ul>
+</section>
+<form style="flex: 1 1 380px; max-width: 480px; min-width: 0; background: #2A2918; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Create your family account</h2>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="name" style="font-size: 14px; font-weight: 600">Your name</label><input id="name" type="text" placeholder="e.g. Nomsa Dlamini" style="height: 48px; border-radius: 12px; border: 1px solid #4A4930; background: #1C1B12; color: #F5F3E7; padding: 0 14px; font-size: 15px; font-family: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="email" style="font-size: 14px; font-weight: 600">Email</label><input id="email" type="email" placeholder="you@example.com" style="height: 48px; border-radius: 12px; border: 1px solid #4A4930; background: #1C1B12; color: #F5F3E7; padding: 0 14px; font-size: 15px; font-family: inherit"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pw" style="font-size: 14px; font-weight: 600">Password</label><input id="pw" type="password" placeholder="At least 10 characters" style="height: 48px; border-radius: 12px; border: 1px solid #4A4930; background: #1C1B12; color: #F5F3E7; padding: 0 14px; font-size: 15px; font-family: inherit"></div>
+<div style="display: flex; gap: 12px; align-items: flex-start"><input id="consent" type="checkbox" style="width: 22px; height: 22px; margin: 2px 0 0; accent-color: #EDEA3A; flex-shrink: 0"><label for="consent" style="font-size: 13px; line-height: 1.45; color: #E4E0C6">I am this child's parent or guardian, and I consent to NextGen Minds processing their information as set out in the <a href="#privacy" style="text-decoration: underline">privacy notice</a>.</label></div>
+<p style="margin: 0; font-size: 13px; color: #C9C5A8">We keep photos of the work, never of your child.</p>
+<a href="ChildLogin.dc.html" style="height: 52px; border-radius: 26px; background: #EDEA3A; color: #1C1B12; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px">Create account and add a child</a>
+</form>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":880}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
