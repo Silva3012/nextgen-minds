@@ -107,3 +107,9 @@ Decisions to record: none (OpenAPI public is allowed by D-008; note the trade-of
 
 ## 2026-12-04 16:15 — Review fixes
 Backend: removed `IHealthService` (HealthService sealed, registered directly); `DatabaseProbe` takes `IConfiguration`; unreachable test moved to `HealthEndpointResilienceTests`, shared `HealthTestFactory`. Frontend: `ErrorPage` rename (83efcad). Backend unit 3/3, integration 5/5; frontend all checks green.
+
+## 2026-12-04 16:25 — Review round 2: APPROVE
+Blocking item fixed; no new problems. Non-blocking notes (unused `AppDbContext` until S1.1, options + `ValidateOnStart` in S1.1, build-time `API_BASE_URL` and CI action versions for S0.1b) carried into the write-up. `IHealthService` in the backend handoff above was removed in the review fixes.
+
+## 2026-12-04 16:30 — Write-up
+[writeup.md](writeup.md) added.

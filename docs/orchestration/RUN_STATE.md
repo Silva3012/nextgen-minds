@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M0 — Walking skeleton and generator test
 **Milestone plan approved:** yes (2026-12-04)
-**Slice in flight:** S0.1 (review)
+**Slice in flight:** S0.1 (pr-open)
 **Last updated:** 2026-12-04 by Orchestrator
 
 ## Next action
-S0.1 review round 2 with `@agent-reviewer`.
+Ntsika reviews and merges the S0.1 PR; then S0.1b (needs Azure setup) or S0.2.
 
 ## Slices
 
@@ -18,7 +18,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 
 | ID | Slice | Parts | Depends on | Status | Branch | PR | Folder | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | review | `feature/s0.1-walking-skeleton` | | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
+| S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | pr-open | `feature/s0.1-walking-skeleton` | | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
 | S0.1b | Staging deploy | infra · CI | S0.1 | todo | | | | Needs Azure subscription + GitHub OIDC secrets |
 | S0.2 | Quest schema and validator | BE | S0.1 | todo | | | | |
 | S0.3 | Generation pipeline | BE | S0.2 | blocked | | | | Needs D-010 (LLM provider) |
