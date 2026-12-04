@@ -58,3 +58,6 @@ Blocking item 1 resolved; no regressions; unit 178 + integration 5 green. Non-bl
 
 ## 2026-12-04 17:40 — Write-up
 [writeup.md](writeup.md) added.
+
+## 2026-12-04 17:45 — PR opened
+[PR #6](https://github.com/Silva3012/nextgen-minds/pull/6) into `develop`, rebased on 6855bf5; build, format and 182 + 5 tests green.
