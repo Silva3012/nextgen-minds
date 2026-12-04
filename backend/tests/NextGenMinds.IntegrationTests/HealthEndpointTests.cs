@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Testcontainers.PostgreSql;
 
 namespace NextGenMinds.IntegrationTests;
@@ -18,7 +16,7 @@ public sealed class HealthEndpointTests : IAsyncLifetime
     [Fact]
     public async Task GetHealth_DatabaseUp_Returns200Healthy()
     {
-        using var factory = CreateFactory(_postgres.GetConnectionString());
+        using var factory = HealthTestFactory.Create(_postgres.GetConnectionString());
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync("/health", CancellationToken.None);
@@ -31,27 +29,9 @@ public sealed class HealthEndpointTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task GetHealth_DatabaseUnreachable_Returns503UnhealthyWithoutDetails()
-    {
-        // Port 1 is closed, so the connection is refused.
-        using var factory = CreateFactory("Host=127.0.0.1;Port=1;Database=x;Username=x;Password=secret-pw;Timeout=2");
-        using var client = factory.CreateClient();
-
-        var response = await client.GetAsync("/health", CancellationToken.None);
-
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        var raw = await response.Content.ReadAsStringAsync(CancellationToken.None);
-        var body = JsonDocument.Parse(raw).RootElement;
-        Assert.Equal("Unhealthy", body.GetProperty("status").GetString());
-        Assert.Equal("Unhealthy", body.GetProperty("database").GetString());
-        Assert.DoesNotContain("secret-pw", raw, StringComparison.Ordinal);
-        Assert.DoesNotContain("Npgsql", raw, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task GetOpenApiDocument_Always_DescribesHealthEndpoint()
     {
-        using var factory = CreateFactory(_postgres.GetConnectionString());
+        using var factory = HealthTestFactory.Create(_postgres.GetConnectionString());
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync("/openapi/v1.json", CancellationToken.None);
@@ -61,8 +41,4 @@ public sealed class HealthEndpointTests : IAsyncLifetime
         Assert.Contains("\"/health\"", raw, StringComparison.Ordinal);
         Assert.Contains("HealthResponse", raw, StringComparison.Ordinal);
     }
-
-    private static WebApplicationFactory<Program> CreateFactory(string connectionString) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseSetting("ConnectionStrings:Postgres", connectionString));
 }

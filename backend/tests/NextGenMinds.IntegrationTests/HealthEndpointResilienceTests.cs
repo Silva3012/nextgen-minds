@@ -2,8 +2,6 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace NextGenMinds.IntegrationTests;
 
@@ -18,7 +16,7 @@ public sealed class HealthEndpointResilienceTests
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        using var factory = CreateFactory($"Host=127.0.0.1;Port={port};Database=x;Username=x;Password=x;Timeout=30");
+        using var factory = HealthTestFactory.Create($"Host=127.0.0.1;Port={port};Database=x;Username=x;Password=x;Timeout=30");
         using var client = factory.CreateClient();
         var stopwatch = Stopwatch.StartNew();
 
@@ -32,7 +30,7 @@ public sealed class HealthEndpointResilienceTests
     [Fact]
     public async Task GetHealth_DatabaseUnreachable_BodyHasExactlyTheDocumentedShape()
     {
-        using var factory = CreateFactory("Host=127.0.0.1;Port=1;Database=x;Username=x;Password=x;Timeout=2");
+        using var factory = HealthTestFactory.Create("Host=127.0.0.1;Port=1;Database=x;Username=x;Password=x;Timeout=2");
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync("/health", CancellationToken.None);
@@ -44,7 +42,21 @@ public sealed class HealthEndpointResilienceTests
         Assert.Matches(@"^\d+\.\d+\.\d+", body.GetProperty("version").GetString());
     }
 
-    private static WebApplicationFactory<Program> CreateFactory(string connectionString) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseSetting("ConnectionStrings:Postgres", connectionString));
+    [Fact]
+    public async Task GetHealth_DatabaseUnreachable_Returns503UnhealthyWithoutDetails()
+    {
+        // Port 1 is closed, so the connection is refused.
+        using var factory = HealthTestFactory.Create("Host=127.0.0.1;Port=1;Database=x;Username=x;Password=secret-pw;Timeout=2");
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/health", CancellationToken.None);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        var raw = await response.Content.ReadAsStringAsync(CancellationToken.None);
+        var body = JsonDocument.Parse(raw).RootElement;
+        Assert.Equal("Unhealthy", body.GetProperty("status").GetString());
+        Assert.Equal("Unhealthy", body.GetProperty("database").GetString());
+        Assert.DoesNotContain("secret-pw", raw, StringComparison.Ordinal);
+        Assert.DoesNotContain("Npgsql", raw, StringComparison.Ordinal);
+    }
 }
