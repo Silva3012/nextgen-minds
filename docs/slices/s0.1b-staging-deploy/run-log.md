@@ -81,3 +81,6 @@ Note: earlier RUN_LOG times were approximate and out of order; left as written (
 ## 2026-12-04 16:20 — Review round 2: APPROVE
 Round-1 fix confirmed. Took one optional tidy-up (trap removes the temp password file on failure). Second note
 (recover goes to the original resource group if `RG=` is overridden) left as an edge case.
+
+## 2026-12-04 16:25 — PR opened
+[PR #5](https://github.com/Silva3012/nextgen-minds/pull/5) into develop.
