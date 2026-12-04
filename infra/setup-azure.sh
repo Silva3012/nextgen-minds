@@ -117,6 +117,7 @@ if [ -z "$EXISTING" ]; then
   # No symbols, so it can never break a connection string.
   # Written to a private temp file, not the command line, so it never shows in the process list.
   PW_FILE="$(mktemp)"
+  trap 'rm -f "$PW_FILE"' EXIT
   chmod 600 "$PW_FILE"
   printf 'Ngm1%s' "$(openssl rand -hex 24)" > "$PW_FILE"
   az keyvault secret set --vault-name "$KV_NAME" --name "$SECRET_NAME" \

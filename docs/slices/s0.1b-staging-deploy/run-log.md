@@ -77,3 +77,7 @@ unused App Insights env var removed; README lines on restricting the `staging` e
 a stopped DB before merging. Left for later: `SSL Mode=VerifyFull` and a least-privilege DB role (S1.1),
 excluding `appsettings.Development.json` from the image (local-only password, not loaded in Staging).
 Note: earlier RUN_LOG times were approximate and out of order; left as written (append-only).
+
+## 2026-12-04 16:20 — Review round 2: APPROVE
+Round-1 fix confirmed. Took one optional tidy-up (trap removes the temp password file on failure). Second note
+(recover goes to the original resource group if `RG=` is overridden) left as an edge case.
