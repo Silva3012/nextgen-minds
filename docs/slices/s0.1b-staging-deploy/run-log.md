@@ -66,3 +66,14 @@ Criteria:
 Domain rules checked: 5/6 (no child data involved); secrets not logged or printed.
 Results: as above. Defects: none open.
 ```
+
+## 2026-12-04 16:10 — Review round 1: CHANGES REQUESTED
+1 blocking: the GHCR visibility check used `curl -f`, so a private package (token endpoint 403) ended the step with a bare
+curl error before the make-it-public message. Fixed by the Orchestrator (one-line workflow change, tested with
+`bash -eo pipefail` against a missing package: reaches the message, checks both packages).
+Non-blocking items also taken: Key Vault soft-delete recovery on re-run; real error shown when the role assignment
+fails; password written via a 600 temp file instead of the command line; PostgreSQL API 2025-08-01 for version 17;
+unused App Insights env var removed; README lines on restricting the `staging` environment to `develop` and starting
+a stopped DB before merging. Left for later: `SSL Mode=VerifyFull` and a least-privilege DB role (S1.1),
+excluding `appsettings.Development.json` from the image (local-only password, not loaded in Staging).
+Note: earlier RUN_LOG times were approximate and out of order; left as written (append-only).
