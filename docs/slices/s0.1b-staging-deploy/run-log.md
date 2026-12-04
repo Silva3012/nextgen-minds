@@ -84,3 +84,6 @@ Round-1 fix confirmed. Took one optional tidy-up (trap removes the temp password
 
 ## 2026-12-04 16:25 — PR opened
 [PR #5](https://github.com/Silva3012/nextgen-minds/pull/5) into develop.
+
+## 2026-12-04 16:15 — Setup script fix from Ntsika's first run
+Cloud Shell failed at Key Vault create: "Timeout waiting for token from portal. Audience: https://graph.microsoft.com/" (the CLI looks up the signed-in user in Graph). Script now checks the Graph token first and prints the az logout / az login --scope fix before creating anything; Key Vault created with --no-self-perms and the user policy set from that id.
