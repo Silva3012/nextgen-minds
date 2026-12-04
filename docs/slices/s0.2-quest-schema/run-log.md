@@ -39,3 +39,7 @@ v1 data: allowlist 76 items (last word singularised); 63 blocked terms (whole wo
 All acceptance criteria pass; 146 unit (1 skipped defect probe) + 5 integration tests green; build and format clean. Added `QuestValidatorEndToEndTests.cs` (42 cases through the real DI).
 Defect 1 (backend): `BlockedActivitiesRule` scans `safetyNotes`, so a protective note such as "Keep the juice away from the stove." fails with `activity.blocked`. Fix: exclude `safetyNotes` from the scan (adult steps stay scanned: an adult boiling water is still a blocked activity). Unskip `Validate_StoveInProtectiveSafetyNote_Passes`.
 Observations: "soldering iron" as a material yields both `materials.notAllowed` and `activity.blocked` (correct, redundant); a 30-word step yields both reading codes (expected).
+
+## 2026-12-04 17:05 — Backend fix for QA defect 1, QA re-check: PASS
+`QuestText.InstructionText` (everything except `safetyNotes`) now feeds `BlockedActivitiesRule`; adult steps are still scanned. Probe test unskipped; 3 rule-level tests added (79e33ea).
+Re-check by the Orchestrator: `dotnet test backend` → unit 151 passed, 0 skipped; integration 5 passed. Known gap, by design: a safety note that *tells* someone to do a blocked thing ("Heat it on the stove") is not caught by this rule; the S0.3 safety review is the backstop.
