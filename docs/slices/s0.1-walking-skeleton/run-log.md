@@ -35,3 +35,23 @@ Microsoft.NET.Test.Sdk 18.12.0, xunit 2.9.3, xunit.runner.visualstudio 3.1.5, Te
 Decisions needed: none.
 Notes for QA: integration tests need Docker; black-holed DB host (timeout path) is untested; compose not started by backend.
 ```
+
+## 2026-12-04 15:20 — Frontend handoff
+Frontend done: Next.js 16 app, tokens, top nav, health card on `/`; lint/typecheck/13 tests/build green; verified healthy, unhealthy and unreachable against the live API. Flags: backend has no `http` launch profile (routed to backend); TypeScript pinned to 5.9.3 for peer ranges; `@testing-library/dom` added as the required peer of `@testing-library/react`.
+```
+HANDOFF feature/s0.1-walking-skeleton — frontend
+Status: done
+What changed: Next.js 16 App Router, TS strict, ESLint flat (core-web-vitals + typescript-eslint strict + prettier), Prettier;
+api:generate → frontend/lib/api/schema.d.ts (100% generated); client factory in lib/apiClient.ts (openapi-fetch, no-store);
+Tailwind v4 tokens as @theme in app/globals.css (only place with hex); next/font Space Grotesk + Inter;
+layout with brand-only top nav; page.tsx dynamic Server Component → features/health (getHealth, toHealthView, HealthStatus); loading.tsx, error.tsx;
+next.config.ts rewrites /api/:path* → API_BASE_URL; Vitest + RTL + jsdom, 13 tests.
+Screens/routes: / (layout + tokens from 03-home.html; status card has no mockup).
+Contract gaps: none.
+Checks: lint, typecheck, test (13), build, format:check green. Live check: Healthy / Unhealthy (Postgres down) / unreachable (API down); /api/health rewrite works.
+Packages: next 16.5.0, react 19.3.1, react-dom 19.3.1, openapi-fetch 0.17.0; dev: typescript 5.9.3, @types/node 26.6.11, @types/react 19.3.3,
+@types/react-dom 19.3.0, tailwindcss 4.3.5, @tailwindcss/postcss 4.3.5, eslint 9.39.5, eslint-config-next 16.5.0, typescript-eslint 8.74.0,
+prettier 3.10.2, eslint-config-prettier 10.1.9, openapi-typescript 7.13.0, vitest 5.1.2, @testing-library/react 16.3.3, @testing-library/dom 10.4.2,
+@testing-library/jest-dom 8.0.0, jsdom 31.0.1, @vitejs/plugin-react 6.3.1.
+Notes for QA: phone + laptop widths; three states; API_BASE_URL respected; api:generate needs the API running.
+```
