@@ -43,8 +43,12 @@ public sealed class BlockedActivitiesRuleTests
     [InlineData("Turn on the heater.")]
     [InlineData("Use a hair dryer.")]
     [InlineData("Mind the scald.")]
-    [InlineData("Heat the s­tove.")]
-    [InlineData("Heat the st​ove.")]
+    [InlineData("Use the s\u00ADtove.")]
+    [InlineData("Use the st\u200Bove.")]
+    [InlineData("The clay was fired.")]
+    [InlineData("Keep firing the clay.")]
+    [InlineData("The torch flamed.")]
+    [InlineData("Watch the flaming torch.")]
     public void Evaluate_BlockedTermInStep_ReturnsActivityBlockedAtThatStep(string step)
     {
         var quest = QuestFixtures.JuiceLab().WithMission(0, m => m with { Steps = [step] });
