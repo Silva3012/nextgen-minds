@@ -15,3 +15,6 @@ Entry format:
 
 ## 2026-12-04 14:40 — Slice started
 Ntsika approved starting S0.1. Posted the M0 plan, the S0.1 dependency list, D-014 and a proposal to split the staging deploy into S0.1b; waiting on that approval before code.
+
+## 2026-12-04 14:39 — Plan approved
+Ntsika approved the M0 plan, the S0.1 scope (deploy split into S0.1b), the dependency list and D-014 (now Accepted).

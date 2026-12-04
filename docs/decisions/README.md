@@ -23,5 +23,5 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-011 | [Branching strategy](D-011-branching-strategy.md) | Branching: `feature/*` → PR → `develop` (default); agents never merge | Accepted |
 | D-012 | [Environments](D-012-environments.md) | Azure environments: staging from `develop`, production from `main` | Accepted |
 | D-013 | [Vertical slices](D-013-vertical-slices.md) | Vertical slices: one branch + one PR per slice (backend + frontend + tests) in one repo; supersedes the per-task branch in D-011 | Accepted |
-| D-014 | [Engineering standards and frontend unit tests](D-014-engineering-standards-and-frontend-tests.md) | Engineering standards (SOLID, C#, React) in `CLAUDE.md`; Vitest + React Testing Library for frontend unit tests | **Proposed** |
+| D-014 | [Engineering standards and frontend unit tests](D-014-engineering-standards-and-frontend-tests.md) | Engineering standards (SOLID, C#, React) in `CLAUDE.md`; Vitest + React Testing Library for frontend unit tests | Accepted |
 | D-015 | [Database is PostgreSQL](D-015-postgresql.md) | Database is PostgreSQL (EF Core + Npgsql; Azure Database for PostgreSQL Flexible Server); supersedes the SQL Server part of D-009 | Accepted |
