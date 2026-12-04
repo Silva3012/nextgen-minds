@@ -25,4 +25,5 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-013 | [Vertical slices](D-013-vertical-slices.md) | Vertical slices: one branch + one PR per slice (backend + frontend + tests) in one repo; supersedes the per-task branch in D-011 | Accepted |
 | D-014 | [Engineering standards and frontend unit tests](D-014-engineering-standards-and-frontend-tests.md) | Engineering standards (SOLID, C#, React) in `CLAUDE.md`; Vitest + React Testing Library for frontend unit tests | Accepted |
 | D-015 | [Database is PostgreSQL](D-015-postgresql.md) | Database is PostgreSQL (EF Core + Npgsql; Azure Database for PostgreSQL Flexible Server); supersedes the SQL Server part of D-009 | Accepted |
+| D-016 | [Staging hosting on Azure](D-016-staging-hosting.md) | South Africa North; GHCR (public images); OIDC with Contributor on the resource group; DB password in Key Vault; B1ms PostgreSQL, Container Apps scale to zero | Accepted |
 | D-017 | [Shared Result shape](D-017-shared-result-shape.md) | Expected failures return `Shared.Outcomes.Result<TValue, TError>`; endpoints map `TError` to ProblemDetails | **Proposed** |

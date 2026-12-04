@@ -1,0 +1,16 @@
+# Used by backend/Dockerfile (build context = repo root). The frontend image has its own frontend/.dockerignore.
+**/bin/
+**/obj/
+**/node_modules/
+**/.git
+**/.vs/
+**/TestResults/
+.git
+.github
+.claude
+docs
+infra
+frontend
+scripts
+backend/tests
+backend/evals
