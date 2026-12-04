@@ -35,6 +35,23 @@ TENANT_ID="$(az account show --query tenantId -o tsv)"
 echo "Subscription: $(az account show --query name -o tsv)"
 echo "Subscription id: $SUBSCRIPTION_ID"
 
+# Several steps below need a Microsoft Graph sign-in token (Key Vault access,
+# app registration). Cloud Shell sometimes can't hand one out, so check it now,
+# before anything is created, and say exactly how to fix it.
+step "Checking your Microsoft Graph sign-in"
+if ! USER_OID="$(az ad signed-in-user show --query id -o tsv 2>/dev/null)" || [ -z "$USER_OID" ]; then
+  cat >&2 <<'FIX'
+Cloud Shell could not get a Microsoft Graph sign-in token. Nothing was created.
+Fix it by running these two lines, signing in when asked, then run the script again:
+
+  az logout
+  az login --scope "https://graph.microsoft.com//.default"
+
+FIX
+  exit 1
+fi
+echo "Signed in."
+
 # Key Vault names are global, 3-24 chars. Derive one from the subscription id so
 # re-runs find the same vault: kv-ngm-stg-<6 hex chars> (17 chars).
 KV_SUFFIX="$(printf '%s' "$SUBSCRIPTION_ID" | sha256sum | cut -c1-6)"
@@ -96,19 +113,18 @@ fi
 if [ -z "$(az keyvault list --resource-group "$RG" --query "[?name=='$KV_NAME'].name" -o tsv)" ]; then
   # Access policies (not RBAC) so you can write the secret straight away.
   # Template deployment access lets the Bicep deploy read the password.
+  # --no-self-perms: the access policy for you is set just below, with the id checked above.
   az keyvault create --name "$KV_NAME" --resource-group "$RG" --location "$LOCATION" \
-    --enable-rbac-authorization false --enabled-for-template-deployment true \
+    --enable-rbac-authorization false --enabled-for-template-deployment true --no-self-perms \
     --tags app=nextgenminds env=staging --output none
   echo "Key Vault created."
 else
   echo "Key Vault already exists."
 fi
 
-# Make sure the signed-in user can write secrets (no-op if already allowed).
-if USER_OID="$(az ad signed-in-user show --query id -o tsv 2>/dev/null)" && [ -n "$USER_OID" ]; then
-  az keyvault set-policy --name "$KV_NAME" --object-id "$USER_OID" \
-    --secret-permissions get list set --output none
-fi
+# Let you (the signed-in user) read and write secrets (no-op if already allowed).
+az keyvault set-policy --name "$KV_NAME" --object-id "$USER_OID" \
+  --secret-permissions get list set --output none
 
 step "Checking the database password secret"
 EXISTING="$(az keyvault secret list --vault-name "$KV_NAME" --query "[?name=='$SECRET_NAME'].name" -o tsv)"
