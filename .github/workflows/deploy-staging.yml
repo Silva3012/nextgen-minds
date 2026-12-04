@@ -1,0 +1,137 @@
+name: Deploy staging
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  # GHCR needs lowercase names.
+  API_IMAGE: ghcr.io/silva3012/nextgen-minds-api
+  WEB_IMAGE: ghcr.io/silva3012/nextgen-minds-web
+  RESOURCE_GROUP: rg-nextgenminds-staging
+  API_INTERNAL_URL: http://ca-ngm-api-staging
+
+jobs:
+  images:
+    name: Build and push images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Log in to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
+
+      - name: Build and push the API image
+        run: |
+          docker build -f backend/Dockerfile \
+            --label org.opencontainers.image.source=https://github.com/Silva3012/nextgen-minds \
+            -t "$API_IMAGE:$GITHUB_SHA" .
+          docker push "$API_IMAGE:$GITHUB_SHA"
+
+      - name: Build and push the web image
+        run: |
+          docker build -f frontend/Dockerfile \
+            --build-arg "API_BASE_URL=$API_INTERNAL_URL" \
+            --label org.opencontainers.image.source=https://github.com/Silva3012/nextgen-minds \
+            -t "$WEB_IMAGE:$GITHUB_SHA" frontend
+          docker push "$WEB_IMAGE:$GITHUB_SHA"
+
+      - name: Check the packages are public
+        run: |
+          failed=0
+          for pkg in nextgen-minds-api nextgen-minds-web; do
+            token="$(curl -fsS "https://ghcr.io/token?scope=repository:silva3012/${pkg}:pull" | jq -r '.token // empty')"
+            code="$(curl -s -o /dev/null -w '%{http_code}' -I \
+              -H "Authorization: Bearer ${token}" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
+              "https://ghcr.io/v2/silva3012/${pkg}/manifests/${GITHUB_SHA}")"
+            if [ "$code" != "200" ]; then
+              echo "::error::The package ${pkg} is not public yet (anonymous pull returned ${code}). Ntsika: open https://github.com/Silva3012?tab=packages, open ${pkg}, go to Package settings, Change visibility, choose Public. Then re-run this workflow."
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+  deploy:
+    name: Deploy to staging
+    needs: images
+    runs-on: ubuntu-latest
+    # The environment name is part of the OIDC subject the Azure credential trusts.
+    environment: staging
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Find the Key Vault
+        id: kv
+        run: |
+          name="$(az keyvault list --resource-group "$RESOURCE_GROUP" --query "[0].name" -o tsv)"
+          if [ -z "$name" ]; then
+            echo "::error::No Key Vault found in $RESOURCE_GROUP. Run infra/setup-azure.sh first."
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy the Bicep
+        id: deploy
+        env:
+          KV_NAME: ${{ steps.kv.outputs.name }}
+        run: |
+          url="$(az deployment group create \
+            --name "staging-${GITHUB_SHA::12}" \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/main.bicep \
+            --parameters \
+              apiImage="$API_IMAGE:$GITHUB_SHA" \
+              webImage="$WEB_IMAGE:$GITHUB_SHA" \
+              keyVaultName="$KV_NAME" \
+            --query properties.outputs.webUrl.value -o tsv)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        env:
+          WEB: ${{ steps.deploy.outputs.url }}
+        run: |
+          echo "Checking $WEB (the first request wakes the apps, so this can take a while)"
+          ok=false
+          for i in $(seq 1 18); do
+            home="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$WEB/" || true)"
+            health="$(curl -s --max-time 20 "$WEB/api/health" || true)"
+            api="$(jq -r '.status // empty' <<<"$health" 2>/dev/null || true)"
+            db="$(jq -r '.database // empty' <<<"$health" 2>/dev/null || true)"
+            echo "Try $i: / = ${home:-none}, api = ${api:-none}, database = ${db:-none}"
+            if [ "$home" = "200" ] && [ "$api" = "Healthy" ] && [ "$db" = "Healthy" ]; then
+              ok=true
+              break
+            fi
+            sleep 10
+          done
+          {
+            echo "### Staging"
+            echo "URL: $WEB"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ok" != "true" ]; then
+            echo "::error::Staging did not become healthy in time. Last health response: $health"
+            exit 1
+          fi
+          echo "Healthy: / returned 200, API and database are Healthy." | tee -a "$GITHUB_STEP_SUMMARY"
