@@ -36,7 +36,7 @@ public sealed class HealthEndpointResilienceTests
         var response = await client.GetAsync("/health", CancellationToken.None);
 
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
-        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(CancellationToken.None)).RootElement;
+        var body = JsonElement.Parse(await response.Content.ReadAsStringAsync(CancellationToken.None));
         var names = body.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(_expectedProperties, names);
         Assert.Matches(@"^\d+\.\d+\.\d+", body.GetProperty("version").GetString());
@@ -53,7 +53,7 @@ public sealed class HealthEndpointResilienceTests
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         var raw = await response.Content.ReadAsStringAsync(CancellationToken.None);
-        var body = JsonDocument.Parse(raw).RootElement;
+        var body = JsonElement.Parse(raw);
         Assert.Equal("Unhealthy", body.GetProperty("status").GetString());
         Assert.Equal("Unhealthy", body.GetProperty("database").GetString());
         Assert.DoesNotContain("secret-pw", raw, StringComparison.Ordinal);
