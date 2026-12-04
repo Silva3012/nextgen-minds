@@ -15,9 +15,9 @@ both exist. About 10 weeks part-time in total.
 ## M0 — Walking skeleton and generator test (weeks 1–2)
 
 ### S0.1 Walking skeleton
-- **Backend:** .NET 10 solution per `CLAUDE.md`, `Directory.Build.props` and `.editorconfig` enforcing the C# standards, `docker-compose.yaml` (SQL Server + Azurite), `GET /health` returning version + DB status.
+- **Backend:** .NET 10 solution per `CLAUDE.md`, `Directory.Build.props` and `.editorconfig` enforcing the C# standards, `docker-compose.yaml` (PostgreSQL + Azurite), `GET /health` returning version + DB status.
 - **Frontend:** Next.js app in `frontend/` (TypeScript strict, ESLint strict + Prettier, Vitest + React Testing Library once D-014 is accepted, `features/` structure) with Tailwind design tokens, the top-nav layout, and a home page that shows the API health.
-- **Tests / infra:** GitHub Actions on every PR to `develop`: build, test, `dotnet format --verify-no-changes`, `npm run lint`, `npm run typecheck`; deploy API + web to **staging** on merge to `develop` (Bicep for Container Apps, Azure SQL serverless, Storage, Key Vault, Application Insights). Branch protection on `develop` and `main`.
+- **Tests / infra:** GitHub Actions on every PR to `develop`: build, test, `dotnet format --verify-no-changes`, `npm run lint`, `npm run typecheck`; deploy API + web to **staging** on merge to `develop` (Bicep for Container Apps, Azure Database for PostgreSQL Flexible Server, Storage, Key Vault, Application Insights). Branch protection on `develop` and `main`.
 - **Done when:** the staging URL shows the home page reporting a healthy API and database.
 
 ### S0.2 Quest schema and validator

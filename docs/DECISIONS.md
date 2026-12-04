@@ -14,12 +14,13 @@ decision: add a new one that supersedes it.
 | D-006 | Four pillars (Create, Discover, Engineer, Build) + Show in every Quest | Accepted |
 | D-007 | Responsive website (phone → laptop), installable PWA; no mobile-app shell | Accepted |
 | D-008 | OpenAPI → `openapi-typescript` + `openapi-fetch` typed client | Accepted |
-| D-009 | Local dev with SQL Server and Azurite in Docker | Accepted |
+| D-009 | Local dev with SQL Server and Azurite in Docker | Superseded by D-015 |
 | D-010 | LLM provider for generation and safety review | **Proposed** |
 | D-011 | Branching: `feature/*` → PR → `develop` (default); agents never merge | Accepted |
 | D-012 | Azure environments: staging from `develop`, production from `main` | Accepted |
 | D-014 | Engineering standards (SOLID, C#, React) in `CLAUDE.md`; Vitest + React Testing Library for frontend unit tests | **Proposed** |
 | D-013 | Vertical slices: one branch + one PR per slice (backend + frontend + tests) in one repo; supersedes the per-task branch in D-011 | Accepted |
+| D-015 | Database is PostgreSQL (EF Core + Npgsql; Azure Database for PostgreSQL Flexible Server); supersedes the SQL Server part of D-009 | Accepted |
 
 ---
 
@@ -63,7 +64,7 @@ Children get a separate short-lived cookie (`ChildId` claim) issued by PIN only 
 **Decision:** The API publishes OpenAPI; `frontend/lib/api` is generated with `openapi-typescript` + `openapi-fetch` and never hand-edited.
 
 ## D-009 — Local development
-**Status:** Accepted · **Date:** 2026-11-24
+**Status:** Superseded by D-015 · **Date:** 2026-11-24
 **Decision:** `docker-compose.yaml` runs SQL Server 2022 and Azurite; integration tests use Testcontainers.
 
 ## D-010 — LLM provider
@@ -100,6 +101,16 @@ parallel within a slice. M0 is a walking skeleton + generator spike rather than 
 **Recommendation:** (a).
 **Decision:** _Ntsika to accept._ The standards themselves apply immediately; only the test tooling waits on this.
 **Consequences:** Two new dev dependencies (`vitest`, `@testing-library/react`); CI runs `npm test`.
+
+## D-015 — Database is PostgreSQL
+**Status:** Accepted · **Date:** 2026-12-04 · **Raised by:** Ntsika · **Supersedes:** the SQL Server part of D-009 and Azure SQL in the stack
+**Decision:** The database is PostgreSQL 17. The API uses EF Core 10 with the Npgsql provider
+(`Npgsql.EntityFrameworkCore.PostgreSQL`). Local dev: `docker-compose.yaml` runs `postgres:17` and Azurite.
+Integration tests use Testcontainers (`Testcontainers.PostgreSql`). Azure: Azure Database for PostgreSQL Flexible Server (Burstable tier for staging).
+One `DbContext` with one schema per module (`families`, `quests`, …) is unchanged; PostgreSQL supports schemas natively.
+**Consequences:** No vendor lock-in to SQL Server and a cheaper local image. Flexible Server has no serverless auto-pause like
+Azure SQL serverless, so staging pays for a small always-on server (it can be stopped by hand). Raw SQL, if ever needed,
+is PostgreSQL dialect; still only through parameterised `FromSql`. The NuGet packages are added in S0.1 when the code is written.
 
 ---
 
