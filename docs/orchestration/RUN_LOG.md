@@ -18,3 +18,5 @@ Entry format:
 - 2026-12-04 14:39 — M0 — milestone plan approved; S0.1 split, staging deploy becomes S0.1b; S0.1 dependencies approved — [S0.1](../slices/s0.1-walking-skeleton/run-log.md)
 - 2026-12-04 14:39 — D-014 — accepted (Vitest + React Testing Library) — [D-014](../decisions/D-014-engineering-standards-and-frontend-tests.md)
 - 2026-12-04 16:40 — S0.1 — PR opened — [PR #4](https://github.com/Silva3012/nextgen-minds/pull/4)
+- 2026-12-04 15:35 — S0.1 — merged into develop (PR #4) — [S0.1](../slices/s0.1-walking-skeleton/run-log.md)
+- 2026-12-04 15:35 — S0.1b — slice started; D-016 (staging hosting) proposed — [S0.1b](../slices/s0.1b-staging-deploy/run-log.md)
