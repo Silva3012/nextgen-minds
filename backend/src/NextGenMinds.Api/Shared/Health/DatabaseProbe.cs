@@ -1,17 +1,15 @@
 using System.Net.Sockets;
-using Microsoft.EntityFrameworkCore;
-using NextGenMinds.Api.Shared.Persistence;
 using Npgsql;
 
 namespace NextGenMinds.Api.Shared.Health;
 
-public sealed class DatabaseProbe(AppDbContext db) : IDatabaseProbe
+public sealed class DatabaseProbe(IConfiguration configuration) : IDatabaseProbe
 {
     private const int _timeoutSeconds = 3;
 
     public async Task<bool> IsReachableAsync(CancellationToken cancellationToken)
     {
-        var connectionString = db.Database.GetConnectionString();
+        var connectionString = configuration.GetConnectionString("Postgres");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             return false;
