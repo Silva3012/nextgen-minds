@@ -84,3 +84,9 @@ Tests added: backend/tests/NextGenMinds.IntegrationTests/HealthEndpointResilienc
 Results: unit 3/3; integration 4 pass + 1 skipped (defect); frontend all green.
 Defects: 1. backend (minor): DatabaseProbe timeout ineffective during the Npgsql handshake; enforce it outside the driver (WaitAsync) or set a low connection Timeout for the probe.
 ```
+
+## 2026-12-04 15:55 — Backend fix for QA defect 1
+`DatabaseProbe` now opens its own unpooled `NpgsqlConnection` with `Timeout=3`, so the driver aborts a hung handshake itself (no abandoned background task). Client-disconnect cancellation still propagates. QA's hang test un-skipped.
+
+## 2026-12-04 15:57 — QA round 2: PASS
+Re-ran the defect check: `dotnet test backend` unit 3/3, integration 5/5 (0 skipped, hang test passes in ~3 s); `dotnet format --verify-no-changes` clean. Frontend unchanged since round 1 PASS.
