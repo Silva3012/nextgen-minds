@@ -4,6 +4,9 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Modules/Quests/Validation/Data/*.json" LogicalName="QuestData/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="NextGenMinds.UnitTests" />
     <InternalsVisibleTo Include="NextGenMinds.IntegrationTests" />
   </ItemGroup>

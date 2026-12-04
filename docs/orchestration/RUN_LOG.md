@@ -22,3 +22,6 @@ Entry format:
 - 2026-12-04 15:35 — S0.1b — slice started; D-016 (staging hosting) proposed — [S0.1b](../slices/s0.1b-staging-deploy/run-log.md)
 - 2026-12-04 15:26 — D-016 — accepted (SA North, public GHCR images, OIDC, Key Vault, B1ms) — [D-016](../decisions/D-016-staging-hosting.md)
 - 2026-12-04 16:25 — S0.1b — PR opened — [PR #5](https://github.com/Silva3012/nextgen-minds/pull/5)
+- 2026-12-04 16:30 — S0.2 — slice started (backend only) while S0.1b waits on Azure setup — [S0.2](../slices/s0.2-quest-schema/run-log.md)
+- 2026-12-04 17:45 — S0.2 — PR opened; D-017 (shared Result shape) proposed — [PR #6](https://github.com/Silva3012/nextgen-minds/pull/6)
+- 2026-12-04 16:50 — S0.2 — merged into develop (PR #6) — [S0.2](../slices/s0.2-quest-schema/run-log.md)
