@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-04 by Orchestrator
 
 ## Next action
-S0.1 review with @agent-reviewer.
+S0.1 review round 2 with `@agent-reviewer`.
 
 ## Slices
 

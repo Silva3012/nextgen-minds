@@ -13,7 +13,7 @@ Entry format:
 
 ---
 
-## 2026-12-04 14:40 — Slice started
+## 2026-12-04 14:30 — Slice started
 Ntsika approved starting S0.1. Posted the M0 plan, the S0.1 dependency list, D-014 and a proposal to split the staging deploy into S0.1b; waiting on that approval before code.
 
 ## 2026-12-04 14:39 — Plan approved
@@ -90,3 +90,20 @@ Defects: 1. backend (minor): DatabaseProbe timeout ineffective during the Npgsql
 
 ## 2026-12-04 15:57 — QA round 2: PASS
 Re-ran the defect check: `dotnet test backend` unit 3/3, integration 5/5 (0 skipped, hang test passes in ~3 s); `dotnet format --verify-no-changes` clean. Frontend unchanged since round 1 PASS.
+
+## 2026-12-04 16:05 — Review round 1: CHANGES REQUESTED
+One blocking item: `IHealthService` had one implementation and no test seam (CLAUDE.md "Don't over-apply it"). Non-blocking items 2, 4 and 6 applied as well; 3, 5 and 7 carried into the write-up and S0.1b. No decisions to record. `@testing-library/dom` judged covered as a required peer; named in the PR.
+Note: the backend handoff above says `CanConnectAsync`; the 15:55 fix replaced that with a direct `NpgsqlConnection` (`Timeout=3`).
+```
+REVIEW feature/s0.1-walking-skeleton
+Verdict: CHANGES REQUESTED
+Blocking: 1. backend — Shared/Health/IHealthService.cs — interface with one implementation, no test seam — delete it, register HealthService directly.
+Non-blocking: 1. @testing-library/dom covered (required peer); name it in the PR. 2. DatabaseProbe should take IConfiguration, not AppDbContext.
+3. Options + ValidateOnStart for the connection string when S1.1 adds data access. 4. Move the unreachable test out of the Testcontainers class; share CreateFactory.
+5. next.config rewrites bake API_BASE_URL at build time; handle in S0.1b. 6. Rename error.tsx component Error → ErrorPage.
+7. Action versions unproven until the first PR run; confirm check names before the ruleset. 8. Docs fixes (timestamps, handoff note, backticks). 9. Write-up after APPROVE.
+Decisions to record: none (OpenAPI public is allowed by D-008; note the trade-off).
+```
+
+## 2026-12-04 16:15 — Review fixes
+Backend: removed `IHealthService` (HealthService sealed, registered directly); `DatabaseProbe` takes `IConfiguration`; unreachable test moved to `HealthEndpointResilienceTests`, shared `HealthTestFactory`. Frontend: `ErrorPage` rename (83efcad). Backend unit 3/3, integration 5/5; frontend all checks green.
