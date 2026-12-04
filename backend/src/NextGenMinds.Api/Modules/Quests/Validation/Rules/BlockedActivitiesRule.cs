@@ -23,7 +23,8 @@ public sealed class BlockedActivitiesRule : IQuestRule
     public IReadOnlyList<QuestValidationError> Evaluate(Quest quest)
     {
         var errors = new List<QuestValidationError>();
-        var fields = QuestText.All(quest);
+        // safetyNotes are protective ("keep juice away from the stove"), so they are not scanned.
+        var fields = QuestText.InstructionText(quest);
 
         foreach (var field in fields)
         {

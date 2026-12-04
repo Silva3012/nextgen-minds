@@ -352,7 +352,7 @@ public sealed class QuestValidatorEndToEndTests : IDisposable
         Assert.True(_validator.Validate(Text(quest)).IsSuccess);
     }
 
-    [Theory(Skip = "DEFECT (backend): protective safetyNotes such as 'Keep the juice away from the stove.' fail with activity.blocked. Unskip when BlockedActivitiesRule stops scanning safetyNotes (or ignores protective wording).")]
+    [Theory]
     [InlineData("Never use a STOVE.")]
     [InlineData("Keep the juice away from the stove.")]
     public void Validate_StoveInProtectiveSafetyNote_Passes(string note)

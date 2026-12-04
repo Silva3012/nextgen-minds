@@ -9,7 +9,15 @@ internal readonly record struct TextField(string Path, string Text);
 internal static class QuestText
 {
     /// <summary>All free text in the Quest, for scanning (blocked terms, food).</summary>
-    public static IReadOnlyList<TextField> All(Quest quest)
+    public static IReadOnlyList<TextField> All(Quest quest) => Collect(quest, includeSafetyNotes: true);
+
+    /// <summary>
+    /// Text that tells someone what to do (everything except safetyNotes, which describe what to avoid).
+    /// Includes adultSteps: an adult doing a blocked activity is still blocked.
+    /// </summary>
+    public static IReadOnlyList<TextField> InstructionText(Quest quest) => Collect(quest, includeSafetyNotes: false);
+
+    private static List<TextField> Collect(Quest quest, bool includeSafetyNotes)
     {
         var fields = new List<TextField>(ChildFacing(quest))
         {
@@ -17,7 +25,11 @@ internal static class QuestText
         };
         Add(fields, "interests", quest.Interests);
         Add(fields, "adultSteps", quest.AdultSteps);
-        Add(fields, "safetyNotes", quest.SafetyNotes);
+        if (includeSafetyNotes)
+        {
+            Add(fields, "safetyNotes", quest.SafetyNotes);
+        }
+
         for (var i = 0; i < quest.Materials.Count; i++)
         {
             fields.Add(new TextField($"materials[{i}].item", quest.Materials[i].Item));

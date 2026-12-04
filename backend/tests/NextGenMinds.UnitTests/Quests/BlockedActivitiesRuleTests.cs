@@ -100,4 +100,26 @@ public sealed class BlockedActivitiesRuleTests
 
         Assert.Equal([QuestErrorCodes.ActivityKnifeWithoutAdult], QuestFixtures.Codes(_rule.Evaluate(quest)));
     }
+
+    [Theory]
+    [InlineData("Keep the juice away from the stove.")]
+    [InlineData("Never use a stove or an open flame.")]
+    public void Evaluate_BlockedTermOnlyInSafetyNote_ReturnsNoErrors(string note)
+    {
+        var quest = QuestFixtures.JuiceLab() with { SafetyNotes = [note] };
+
+        Assert.Empty(_rule.Evaluate(quest));
+    }
+
+    [Fact]
+    public void Evaluate_KnifeOnlyInSafetyNote_ReturnsNoErrors()
+    {
+        var quest = QuestFixtures.JuiceLab() with
+        {
+            SafetyNotes = ["Keep the knife out of reach."],
+            AdultSteps = ["An adult helps with the table."],
+        };
+
+        Assert.Empty(_rule.Evaluate(quest));
+    }
 }
