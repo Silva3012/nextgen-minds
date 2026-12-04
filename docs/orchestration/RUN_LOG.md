@@ -18,3 +18,4 @@ Entry format:
 - 2026-12-04 14:39 — M0 — milestone plan approved; S0.1 split, staging deploy becomes S0.1b; S0.1 dependencies approved — [S0.1](../slices/s0.1-walking-skeleton/run-log.md)
 - 2026-12-04 14:39 — D-014 — accepted (Vitest + React Testing Library) — [D-014](../decisions/D-014-engineering-standards-and-frontend-tests.md)
 - 2026-12-04 16:40 — S0.1 — PR opened — [PR #4](https://github.com/Silva3012/nextgen-minds/pull/4)
+- 2026-12-04 16:30 — S0.2 — slice started (backend only) while S0.1b waits on Azure setup — [S0.2](../slices/s0.2-quest-schema/run-log.md)

@@ -20,7 +20,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | pr-open | `feature/s0.1-walking-skeleton` | [#4](https://github.com/Silva3012/nextgen-minds/pull/4) | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
 | S0.1b | Staging deploy | infra · CI | S0.1 | todo | | | | Needs Azure subscription + GitHub OIDC secrets |
-| S0.2 | Quest schema and validator | BE | S0.1 | todo | | | | |
+| S0.2 | Quest schema and validator | BE | S0.1 | backend | `feature/s0.2-quest-schema` | | [s0.2-quest-schema](../slices/s0.2-quest-schema/) | Runs while S0.1b waits on Azure |
 | S0.3 | Generation pipeline | BE | S0.2 | blocked | | | | Needs D-010 (LLM provider) |
 | S0.4 | Eval runner + human ratings | BE · QA | S0.3 | todo | | | | Bar: ≥ 80% |
 | S1.1 | Parent signs up with consent | BE · FE | M0 done | todo | | | | Design screen 1 |
