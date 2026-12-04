@@ -1,0 +1,27 @@
+# Decisions
+
+Every technical and product decision, one file each. Agents may rely only on **Accepted** entries.
+The Orchestrator drafts a new decision as **Proposed** from [`_TEMPLATE.md`](_TEMPLATE.md) and adds a row here;
+Ntsika accepts or rejects it. Never edit an accepted decision: add a new one that supersedes it, and mark the old one
+`Superseded by D-0xx` (here and in its file).
+
+File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised during a slice names that slice in
+**Raised in**, and the slice's `run-log.md` links to it.
+
+| ID | Decision | Summary | Status |
+| --- | --- | --- | --- |
+| D-001 | [Modular monolith on .NET 10](D-001-modular-monolith.md) | Modular monolith on .NET 10 | Accepted |
+| D-002 | [Minimal APIs](D-002-minimal-apis.md) | ASP.NET Core Minimal APIs, endpoints mapped per module | Accepted |
+| D-003 | [Authentication](D-003-authentication.md) | Adult cookie auth (ASP.NET Core Identity); Next.js proxies `/api` for same-origin cookies; separate short-lived child session | Accepted |
+| D-004 | [Background generation](D-004-background-generation.md) | Quest generation as an in-process background job (`Channel<T>` + `BackgroundService`), client polls | Accepted |
+| D-005 | [AI output handling](D-005-ai-output-handling.md) | AI output via structured JSON output, then deterministic C# validation, retries with reasons (max 3), safety review | Accepted |
+| D-006 | [Four pillars](D-006-four-pillars.md) | Four pillars (Create, Discover, Engineer, Build) + Show in every Quest | Accepted |
+| D-007 | [Responsive website](D-007-responsive-website.md) | Responsive website (phone → laptop), installable PWA; no mobile-app shell | Accepted |
+| D-008 | [API contract](D-008-api-contract.md) | OpenAPI → `openapi-typescript` + `openapi-fetch` typed client | Accepted |
+| D-009 | [Local development](D-009-local-development.md) | Local dev with SQL Server and Azurite in Docker | Superseded by D-015 |
+| D-010 | [LLM provider](D-010-llm-provider.md) | LLM provider for generation and safety review | **Proposed** |
+| D-011 | [Branching strategy](D-011-branching-strategy.md) | Branching: `feature/*` → PR → `develop` (default); agents never merge | Accepted |
+| D-012 | [Environments](D-012-environments.md) | Azure environments: staging from `develop`, production from `main` | Accepted |
+| D-013 | [Vertical slices](D-013-vertical-slices.md) | Vertical slices: one branch + one PR per slice (backend + frontend + tests) in one repo; supersedes the per-task branch in D-011 | Accepted |
+| D-014 | [Engineering standards and frontend unit tests](D-014-engineering-standards-and-frontend-tests.md) | Engineering standards (SOLID, C#, React) in `CLAUDE.md`; Vitest + React Testing Library for frontend unit tests | **Proposed** |
+| D-015 | [Database is PostgreSQL](D-015-postgresql.md) | Database is PostgreSQL (EF Core + Npgsql; Azure Database for PostgreSQL Flexible Server); supersedes the SQL Server part of D-009 | Accepted |

@@ -11,7 +11,7 @@ feature branch** and **one PR into `develop`**. Backend and frontend live in the
 | Role | Who | Owns | Can change | Model |
 | --- | --- | --- | --- | --- |
 | **Lead** | Ntsika | Direction, approvals, decisions, **merging PRs**, releases | Anything | — |
-| **Orchestrator** | Main session | Slice briefs, `RUN_STATE.md`, `RUN_LOG.md`, `DECISIONS.md`, slice branches, PRs | `docs/`, branches, PRs (never merges) | your session model |
+| **Orchestrator** | Main session | Slice folders (brief, run log, write-up), `RUN_STATE.md`, `RUN_LOG.md`, `docs/decisions/`, slice branches, PRs | `docs/`, branches, PRs (never merges) | your session model |
 | **Backend** | `@agent-backend` | API, data, AI pipeline, prompts, evals | `backend/` (incl. `backend/prompts/`, `backend/evals/`), `infra/` | sonnet |
 | **Frontend** | `@agent-frontend` | Next.js web app | `frontend/` (not the generated client) | sonnet |
 | **QA** | `@agent-qa` | Verifying the slice end to end | tests only | sonnet |
@@ -25,10 +25,10 @@ review is the last line of defence for child safety and architecture, where Opus
 | File | What it holds | Who writes it |
 | --- | --- | --- |
 | `docs/IMPLEMENTATION_PLAN.md` | Milestones and slices with acceptance criteria | Ntsika (Orchestrator proposes edits) |
-| `docs/DECISIONS.md` | Every decision: Proposed → Accepted / Rejected / Superseded | Orchestrator drafts, **Ntsika accepts** |
-| `docs/orchestration/RUN_STATE.md` | Live board: each slice's stage, branch, PR, blockers, next action | Orchestrator, after every step |
-| `docs/orchestration/RUN_LOG.md` | Append-only history: briefs, handoffs, QA reports, verdicts, PRs | Orchestrator |
-| `docs/slices/<slice-id>-<short-name>.md` | Slice write-up: what was built, why, how it works, trade-offs (from `docs/slices/_TEMPLATE.md`) | Orchestrator, at the end of each slice |
+| `docs/decisions/` | One file per decision (`D-<nnn>-<short-name>.md`), index in `README.md`: Proposed → Accepted / Rejected / Superseded | Orchestrator drafts, **Ntsika accepts** |
+| `docs/orchestration/RUN_STATE.md` | Live board: each slice's stage, branch, PR, folder, blockers, next action | Orchestrator, after every step |
+| `docs/orchestration/RUN_LOG.md` | Project-level events, one line each with a link (slice started, PR opened, merged, decision accepted, milestone sign-off) | Orchestrator |
+| `docs/slices/<slice-id>-<short-name>/` | One folder per slice: `brief.md`, `run-log.md` (handoffs, QA reports, verdicts, PR events) and `writeup.md` (what, why, how, trade-offs). Templates in `docs/slices/_templates/` | Orchestrator |
 | Agent memory (`.claude/agent-memory/qa`, `/reviewer`) | Recurring defects and review findings | QA, Reviewer |
 
 Rules that keep the run honest:
@@ -58,8 +58,10 @@ flowchart LR
 ```
 
 1. **Pick** the next `todo` slice whose dependencies are merged and whose decisions are Accepted.
-2. **Brief + branch:** write the slice brief (format below), then
-   `git fetch origin && git checkout -b feature/<slice-id>-<short-name> origin/develop`. Set the slice `backend`.
+2. **Brief + branch:** `git fetch origin && git checkout -b feature/<slice-id>-<short-name> origin/develop`. Create
+   `docs/slices/<slice-id>-<short-name>/` with `brief.md` and `run-log.md` from `docs/slices/_templates/`, fill the brief,
+   link the folder in `RUN_STATE.md`, and add one line to `RUN_LOG.md`. Set the slice `backend`.
+   From here, every handoff, QA report and verdict is pasted into the slice's `run-log.md`.
 3. **Backend** (skip if the slice has no backend part): delegate with the brief. The agent defines the contract
    (DTOs + OpenAPI) first, implements it, adds unit tests, commits on the slice branch, returns a HANDOFF.
 4. **Frontend** (skip if no frontend part): delegate with the brief + backend handoff. The agent regenerates the typed
@@ -67,7 +69,7 @@ flowchart LR
    A contract gap goes back to Backend (step 3) — the frontend never works around it.
 5. **QA:** delegate on the slice branch. FAIL → send each defect to the agent that owns the file (step 3 or 4).
 6. **Review:** delegate on the slice branch. CHANGES REQUESTED → route each blocking item to its owner.
-7. **Write-up:** copy `docs/slices/_TEMPLATE.md` to `docs/slices/<slice-id>-<short-name>.md` and fill it from the
+7. **Write-up:** copy `docs/slices/_templates/writeup.md` to `docs/slices/<slice-id>-<short-name>/writeup.md` and fill it from the
    brief, handoffs, QA report, review verdict and diff: what was built, why, how it works, trade-offs, limitations and
    how to try it. Commit it on the slice branch (`docs: add the <slice-id> write-up`). Why after review: it then
    describes what actually ships, and review fixes don't leave it stale.
@@ -76,7 +78,9 @@ flowchart LR
    Set the slice `pr-open`. **The Orchestrator never merges.**
 9. **Ntsika merges** → staging deploys. `/checkpoint` sees the merge, sets the slice `done`, logs it.
    PR review comments from Ntsika become a follow-up brief on the same branch (status `changes`); update the write-up if the fix changes what it says.
-10. **Decision needed** at any step: draft a `Proposed` entry in `DECISIONS.md`, set the slice `blocked`, ask Ntsika.
+10. **Decision needed** at any step: draft `docs/decisions/D-<nnn>-<short-name>.md` from `docs/decisions/_TEMPLATE.md`
+   as `Proposed` (with **Raised in** set to the slice), add its row to `docs/decisions/README.md`, link it from the slice's
+   `run-log.md`, set the slice `blocked`, ask Ntsika.
 11. **Loop limit:** if a slice goes back from QA or review 3 times, stop and ask Ntsika (the brief is probably wrong).
 
 ### One slice at a time
@@ -91,7 +95,7 @@ If you want a second slice running, the Orchestrator can create a separate workt
 | Gate | When |
 | --- | --- |
 | Milestone plan | Before the first slice of a milestone |
-| Decisions | Any `Proposed` entry in `DECISIONS.md` |
+| Decisions | Any `Proposed` decision in `docs/decisions/` |
 | New dependency | Any NuGet/npm package |
 | Loop limit | A slice fails QA/review 3 times |
 | Merge PR | Every slice PR into `develop` (this deploys to staging) |
@@ -111,21 +115,8 @@ Protect `develop` and `main` on GitHub (require a PR, require CI to pass) so eve
 
 ## Slice brief format
 
-```
-BRIEF feature/<slice-id>-<short-name>
-Milestone: M<N>
-User story: As a <parent/child>, I can <behaviour> so that <outcome>.
-Acceptance criteria:
-- <testable criterion>
-Backend part: <endpoints, entities, rules — or "none">
-Contract: <request/response shapes the frontend will use>
-Frontend part: <routes/components — or "none">
-Design screen: <file in docs/design/screens/, or n/a>
-Tests: <what QA must prove, incl. domain rules touched>
-Relevant decisions: <D-00x, ...>
-Out of scope: <explicit list>
-Depends on: <slice ids that must be merged first>
-```
+Use [`docs/slices/_templates/brief.md`](../slices/_templates/brief.md), saved as `docs/slices/<slice-id>-<short-name>/brief.md`.
+The brief is also what the Orchestrator passes to each agent.
 
 Slice size: something you can review in one sitting and demo on staging, about one to three days of work. Split anything bigger.
 
