@@ -3,7 +3,6 @@
 param location string
 param tags object
 param logAnalyticsName string
-param appInsightsConnectionString string
 param apiImage string
 param webImage string
 param postgresHost string
@@ -82,7 +81,6 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
             { name: 'ConnectionStrings__Postgres', secretRef: 'postgres-connection' }
             { name: 'ASPNETCORE_ENVIRONMENT', value: 'Staging' }
             { name: 'ASPNETCORE_HTTP_PORTS', value: '8080' }
-            { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsightsConnectionString }
           ]
         }
       ]

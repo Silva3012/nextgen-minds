@@ -18,7 +18,8 @@ You set it up once, from a phone, with one script and three GitHub secrets.
 7. Copy the three values it prints at the end.
 8. Open https://github.com/Silva3012/nextgen-minds/settings/secrets/actions
 9. Add three repository secrets with exactly these names: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`.
-10. Merge the PR into `develop`. This starts the **Deploy staging** workflow, and GitHub creates the `staging` environment by itself. You can also start the workflow by hand from the Actions tab.
+10. Recommended: in Settings, Environments, `staging`, limit deployment branches to `develop`, so only `develop` can deploy (the environment appears after the first run).
+11. Merge the PR into `develop`. This starts the **Deploy staging** workflow, and GitHub creates the `staging` environment by itself. You can also start the workflow by hand from the Actions tab.
 
 ## First deploy: make the two packages public
 
@@ -49,12 +50,13 @@ az postgres flexible-server start -g rg-nextgenminds-staging -n <name from the l
 ```
 
 While it is stopped, staging shows the home page but `/api/health` reports the database as unhealthy.
+Start the server before you merge into `develop`: a deploy fails while it is stopped.
 
 ## Delete everything
 
 1. In Cloud Shell: `az group delete --name rg-nextgenminds-staging --yes`
 2. Delete the app registration: `az ad app delete --id $(az ad app list --display-name gh-nextgenminds-staging --query "[0].appId" -o tsv)`
-3. If you want the Key Vault name back right away: `az keyvault purge --name <vault name>` (otherwise it stays in soft-delete for 90 days).
+3. The Key Vault stays in soft-delete for 90 days. That is fine: running the setup script again recovers it, password and all.
 
 ## How it fits together
 

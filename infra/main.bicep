@@ -37,6 +37,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   }
 }
 
+// Created now (D-016); the API sends telemetry once the SDK decision lands.
 resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
   name: 'appi-ngm-staging'
   location: location
@@ -85,7 +86,6 @@ module apps 'modules/apps.bicep' = {
     location: location
     tags: tags
     logAnalyticsName: logAnalytics.name
-    appInsightsConnectionString: appInsights.properties.ConnectionString
     apiImage: apiImage
     webImage: webImage
     postgresHost: database.outputs.fqdn

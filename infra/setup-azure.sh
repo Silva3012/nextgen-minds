@@ -87,6 +87,12 @@ RG_ID="$(az group show --name "$RG" --query id -o tsv)"
 echo "Resource group ready."
 
 step "Creating Key Vault $KV_NAME"
+if [ -n "$(az keyvault list-deleted --query "[?name=='$KV_NAME'].name" -o tsv 2>/dev/null)" ]; then
+  # A vault from an earlier, deleted staging is in soft-delete; bring it back
+  # (with its password) instead of failing on the name.
+  echo "Recovering the soft-deleted Key Vault $KV_NAME."
+  az keyvault recover --name "$KV_NAME" --output none
+fi
 if [ -z "$(az keyvault list --resource-group "$RG" --query "[?name=='$KV_NAME'].name" -o tsv)" ]; then
   # Access policies (not RBAC) so you can write the secret straight away.
   # Template deployment access lets the Bicep deploy read the password.
@@ -109,10 +115,13 @@ EXISTING="$(az keyvault secret list --vault-name "$KV_NAME" --query "[?name=='$S
 if [ -z "$EXISTING" ]; then
   # "Ngm1" guarantees upper, lower and digit; hex adds 192 bits of randomness.
   # No symbols, so it can never break a connection string.
-  PG_PASSWORD="Ngm1$(openssl rand -hex 24)"
+  # Written to a private temp file, not the command line, so it never shows in the process list.
+  PW_FILE="$(mktemp)"
+  chmod 600 "$PW_FILE"
+  printf 'Ngm1%s' "$(openssl rand -hex 24)" > "$PW_FILE"
   az keyvault secret set --vault-name "$KV_NAME" --name "$SECRET_NAME" \
-    --value "$PG_PASSWORD" --output none
-  unset PG_PASSWORD
+    --file "$PW_FILE" --encoding utf-8 --output none
+  rm -f "$PW_FILE"
   echo "Password generated and stored in Key Vault (not shown)."
 else
   echo "Password already stored. Left unchanged."
@@ -155,8 +164,8 @@ if [ -z "$(az role assignment list --assignee "$SP_OID" --role Contributor --sco
   # A new service principal can take a minute to appear everywhere, so retry.
   assigned=false
   for _ in $(seq 1 12); do
-    if az role assignment create --assignee-object-id "$SP_OID" --assignee-principal-type ServicePrincipal \
-      --role Contributor --scope "$RG_ID" --output none 2>/dev/null; then
+    if last_error="$(az role assignment create --assignee-object-id "$SP_OID" --assignee-principal-type ServicePrincipal \
+      --role Contributor --scope "$RG_ID" --output none 2>&1)"; then
       assigned=true
       break
     fi
@@ -164,7 +173,9 @@ if [ -z "$(az role assignment list --assignee "$SP_OID" --role Contributor --sco
     sleep 10
   done
   if [ "$assigned" != "true" ]; then
-    echo "Could not assign the role. Run this script again in a minute." >&2
+    echo "Could not assign the role. Azure said:" >&2
+    echo "$last_error" >&2
+    echo "You need Owner (or User Access Administrator) on the subscription. If you have it, run this again in a minute." >&2
     exit 1
   fi
   echo "Role assigned."

@@ -52,13 +52,15 @@ jobs:
         run: |
           failed=0
           for pkg in nextgen-minds-api nextgen-minds-web; do
-            token="$(curl -fsS "https://ghcr.io/token?scope=repository:silva3012/${pkg}:pull" | jq -r '.token // empty')"
-            code="$(curl -s -o /dev/null -w '%{http_code}' -I \
+            # GHCR answers 403 here for a private package, so this must not end the step.
+            token="$(curl -sS "https://ghcr.io/token?scope=repository:silva3012/${pkg}:pull" | jq -r '.token // empty' 2>/dev/null || true)"
+            code="none"
+            [ -n "$token" ] && code="$(curl -s -o /dev/null -w '%{http_code}' -I \
               -H "Authorization: Bearer ${token}" \
               -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
-              "https://ghcr.io/v2/silva3012/${pkg}/manifests/${GITHUB_SHA}")"
+              "https://ghcr.io/v2/silva3012/${pkg}/manifests/${GITHUB_SHA}" || true)"
             if [ "$code" != "200" ]; then
-              echo "::error::The package ${pkg} is not public yet (anonymous pull returned ${code}). Ntsika: open https://github.com/Silva3012?tab=packages, open ${pkg}, go to Package settings, Change visibility, choose Public. Then re-run this workflow."
+              echo "::error::The package ${pkg} is not public yet (anonymous pull: ${code}). Ntsika: open https://github.com/Silva3012?tab=packages, open ${pkg}, go to Package settings, Change visibility, choose Public. Then re-run this workflow."
               failed=1
             fi
           done
