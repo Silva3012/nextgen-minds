@@ -52,7 +52,7 @@ public sealed class TimeRuleTests
     }
 
     [Fact]
-    public void Evaluate_PackingFollowsMissionOrderNotListOrder()
+    public void Evaluate_MissionsOutOfListOrder_PacksInMissionOrder()
     {
         // Order 1..6 with minutes 40,10,40,10,40,10: packed in order needs 6 sessions, never fewer.
         var quest = QuestFixtures.JuiceLab() with { Sessions = 5 };

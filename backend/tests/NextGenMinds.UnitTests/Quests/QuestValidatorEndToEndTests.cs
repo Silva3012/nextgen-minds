@@ -57,7 +57,7 @@ public sealed class QuestValidatorEndToEndTests : IDisposable
     }
 
     [Fact]
-    public void Validate_DiRegistersAllEightRules()
+    public void Validate_ServicesResolvedFromDi_RegistersAllEightRules()
     {
         Assert.Equal(8, _provider.GetServices<IQuestRule>().Count());
     }
