@@ -55,3 +55,18 @@ prettier 3.10.2, eslint-config-prettier 10.1.9, openapi-typescript 7.13.0, vites
 @testing-library/jest-dom 8.0.0, jsdom 31.0.1, @vitejs/plugin-react 6.3.1.
 Notes for QA: phone + laptop widths; three states; API_BASE_URL respected; api:generate needs the API running.
 ```
+
+## 2026-12-04 15:30 — Backend follow-up handoff (CI + launch profile)
+Added the `http` launch profile and `.github/workflows/ci.yml` with jobs `backend`, `frontend`, `api-client`; each job's commands pass locally. Action versions (checkout@v5, setup-dotnet@v5, setup-node@v5, cache@v4) are only proven by the first run on GitHub.
+```
+HANDOFF feature/s0.1-walking-skeleton — backend
+Status: done
+What changed: launchSettings `http` profile (http://localhost:5100, Development);
+ci.yml on pull_request → develop + workflow_dispatch, contents: read, per-PR concurrency;
+backend: setup-dotnet 10.0.x, NuGet cache, restore, build, format --verify-no-changes, test (Testcontainers on runner Docker);
+frontend: node 22, npm ci, format:check, lint, typecheck, test, build;
+api-client: start API without DB, api:generate, git diff --exit-code frontend/lib/api.
+Checks for the ruleset: CI / backend, CI / frontend, CI / api-client.
+Tests: all job commands run locally and pass; generator output deterministic.
+Decisions needed: none.
+```
