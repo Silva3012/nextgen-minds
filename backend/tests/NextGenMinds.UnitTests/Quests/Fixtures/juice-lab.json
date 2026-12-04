@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "title": "Juice Lab: The Fresh Stall",
+  "drivingQuestion": "How can you make a juice that people want to buy?",
+  "ageBand": "9-12",
+  "language": "en",
+  "interests": ["music", "food"],
+  "sessions": 6,
+  "minutesPerSession": 45,
+  "materials": [
+    { "item": "cardboard box", "estimatedCostZar": 0 },
+    { "item": "paper", "estimatedCostZar": 5 },
+    { "item": "fruit", "estimatedCostZar": 30 },
+    { "item": "plastic cups", "estimatedCostZar": 10 }
+  ],
+  "estimatedTotalCostZar": 45,
+  "adultSteps": ["An adult cuts the fruit with a knife."],
+  "safetyNotes": ["Ask about fruit allergies before anyone tastes anything."],
+  "missions": [
+    {
+      "key": "m1",
+      "order": 1,
+      "pillar": "Discover",
+      "title": "Taste-test 3 fruits",
+      "steps": [
+        "Pick three fruits from your kitchen.",
+        "Ask five people to taste each fruit and score it from 1 to 5.",
+        "Write the scores in a table."
+      ],
+      "evidencePrompt": "Take a photo of your score table.",
+      "skills": ["fair-testing"],
+      "minutes": 40
+    },
+    {
+      "key": "m2",
+      "order": 2,
+      "pillar": "Create",
+      "title": "Design your juice label",
+      "steps": [
+        "Think of a name for your juice.",
+        "Draw a label on paper with colours that match the fruit.",
+        "Add a short line that tells people why it is the best."
+      ],
+      "evidencePrompt": "Take a photo of your label.",
+      "skills": ["design", "colour"],
+      "minutes": 40
+    },
+    {
+      "key": "m3",
+      "order": 3,
+      "pillar": "Engineer",
+      "title": "Build a stall from a box",
+      "steps": [
+        "Turn the cardboard box on its side to make a counter.",
+        "Make a place for the cups so they will not fall over.",
+        "Test your stall by putting the cups on it."
+      ],
+      "evidencePrompt": "Take a photo of your stall with the cups on it.",
+      "skills": ["building", "testing"],
+      "minutes": 40
+    },
+    {
+      "key": "m4",
+      "order": 4,
+      "pillar": "Build",
+      "title": "Work out your price",
+      "steps": [
+        "Add up what the fruit and the cups cost.",
+        "Decide how many cups of juice you can make.",
+        "Choose a price for one cup so that you make a small profit."
+      ],
+      "evidencePrompt": "Take a photo of your price sums.",
+      "skills": ["pricing", "profit"],
+      "minutes": 40
+    },
+    {
+      "key": "m5",
+      "order": 5,
+      "pillar": "Build",
+      "title": "Practise your pitch",
+      "steps": [
+        "Write three reasons why people should buy your juice.",
+        "Say them out loud to a friend or a family member.",
+        "Ask what you could say better."
+      ],
+      "evidencePrompt": "Take a photo of your three reasons.",
+      "skills": ["selling", "speaking"],
+      "minutes": 35
+    },
+    {
+      "key": "m6",
+      "order": 6,
+      "pillar": "Show",
+      "title": "Open your stall",
+      "steps": [
+        "Set up your stall where your family can see it.",
+        "Pour the juice and tell people about it.",
+        "Count how many cups you sold and how much money you made."
+      ],
+      "evidencePrompt": "Take a photo of your stall on market day.",
+      "skills": ["presenting", "selling"],
+      "minutes": 40
+    }
+  ],
+  "show": { "audience": "Family market day", "format": "Sell and pitch" }
+}
