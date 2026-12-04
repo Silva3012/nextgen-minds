@@ -9,14 +9,16 @@ You set it up once, from a phone, with one script and three GitHub secrets.
 2. Choose **Bash** if it asks.
 3. Check the right subscription is active with `az account show`.
 4. Read the script first: https://github.com/Silva3012/nextgen-minds/blob/develop/infra/setup-azure.sh
-5. Paste this one line into Cloud Shell and press Enter (use the branch name `feature/s0.1b-staging-deploy` instead of `develop` until this is merged):
-   `curl -fsSL https://raw.githubusercontent.com/Silva3012/nextgen-minds/develop/infra/setup-azure.sh | bash`
-6. Wait for it to finish. It takes a few minutes. It is safe to run again.
+5. Paste these two lines into Cloud Shell and press Enter. Until the PR is merged, use `feature/s0.1b-staging-deploy` in place of `develop`.
+   ```
+   curl -fsSLo setup-azure.sh https://raw.githubusercontent.com/Silva3012/nextgen-minds/develop/infra/setup-azure.sh
+   bash setup-azure.sh
+   ```
+6. Wait a few minutes for it to finish. You can run it again safely.
 7. Copy the three values it prints at the end.
 8. Open https://github.com/Silva3012/nextgen-minds/settings/secrets/actions
 9. Add three repository secrets with exactly these names: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`.
-10. Create a GitHub environment called `staging` (Settings, Environments, New environment) if it does not exist yet. The deploy job uses it to log in.
-11. Merge the PR into `develop`. This starts the **Deploy staging** workflow. You can also start it by hand from the Actions tab.
+10. Merge the PR into `develop`. This starts the **Deploy staging** workflow, and GitHub creates the `staging` environment by itself. You can also start the workflow by hand from the Actions tab.
 
 ## First deploy: make the two packages public
 
