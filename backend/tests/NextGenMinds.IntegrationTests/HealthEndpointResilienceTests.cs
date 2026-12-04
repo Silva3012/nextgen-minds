@@ -11,7 +11,7 @@ public sealed class HealthEndpointResilienceTests
 {
     private static readonly string[] _expectedProperties = ["database", "status", "version"];
 
-    [Fact(Skip = "QA defect: the 3 s probe timeout is not honoured when the host accepts but never answers; Npgsql's own Timeout (default 15 s) decides. Remove Skip once backend fixes DatabaseProbe.")]
+    [Fact]
     public async Task GetHealth_DatabaseAcceptsConnectionButNeverAnswers_Returns503WithinProbeTimeout()
     {
         // A listener that accepts the TCP connection and never replies stands in for a black-holed host.
