@@ -34,3 +34,8 @@ Decisions needed: none. To confirm: two-parameter Result; CA1000 pragma on stati
 Codes: schema.invalid, schema.unsupportedVersion, schema.duplicateMissionKey, schema.orderInvalid, schema.notPositive, schema.negativeCost, schema.emptyList, schema.blankText, schema.unsupportedAgeBand, pillars.missing, show.notExactlyOne, show.notLast, materials.notAllowed, cost.overLimit, activity.blocked, activity.knifeWithoutAdult, food.missingAllergyNote, time.missionTooLong, time.sessionsExceeded, reading.stepTooLong, reading.sentenceTooLong, language.mismatch.
 v1 data: allowlist 76 items (last word singularised); 63 blocked terms (whole word/phrase); knife allowed only if an adultSteps entry mentions knife/cut/slice/chop; 52 food terms, allergy note = safety note containing "allerg"; limits R50, 25 words/step, 15 words/sentence; language = function-word share (en ≥ 0.15, xh ≥ 0.05, and must beat the other). isiXhosa list and fixture need review by a speaker.
 ```
+
+## 2026-12-04 17:00 — QA round 1: FAIL (1 defect, routed to backend)
+All acceptance criteria pass; 146 unit (1 skipped defect probe) + 5 integration tests green; build and format clean. Added `QuestValidatorEndToEndTests.cs` (42 cases through the real DI).
+Defect 1 (backend): `BlockedActivitiesRule` scans `safetyNotes`, so a protective note such as "Keep the juice away from the stove." fails with `activity.blocked`. Fix: exclude `safetyNotes` from the scan (adult steps stay scanned: an adult boiling water is still a blocked activity). Unskip `Validate_StoveInProtectiveSafetyNote_Passes`.
+Observations: "soldering iron" as a material yields both `materials.notAllowed` and `activity.blocked` (correct, redundant); a 30-word step yields both reading codes (expected).
