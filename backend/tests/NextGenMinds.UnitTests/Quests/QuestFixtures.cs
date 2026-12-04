@@ -1,7 +1,7 @@
+using Microsoft.Extensions.Options;
 using NextGenMinds.Api.Modules.Quests.Model;
 using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Modules.Quests.Validation.Rules;
-using Microsoft.Extensions.Options;
 
 namespace NextGenMinds.UnitTests.Quests;
 

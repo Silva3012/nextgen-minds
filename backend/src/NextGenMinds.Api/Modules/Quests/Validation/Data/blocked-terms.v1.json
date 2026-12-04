@@ -83,6 +83,10 @@
     "slice",
     "slicing",
     "chop",
-    "chopping"
+    "chopping",
+    "slices",
+    "sliced",
+    "chops",
+    "chopped"
   ]
 }
