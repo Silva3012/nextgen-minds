@@ -2,7 +2,7 @@
 
 type ErrorProps = { reset: () => void };
 
-export default function Error({ reset }: ErrorProps) {
+export default function ErrorPage({ reset }: ErrorProps) {
     return (
         <section className="flex flex-col items-start gap-3 rounded-card bg-surface p-7">
             <h1 className="font-heading text-2xl">Oops, something broke</h1>
