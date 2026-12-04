@@ -46,3 +46,23 @@ Notes: API build context is the repo root (root .editorconfig needed for analyze
 Unverified: anything in Azure (az flags, ARM API versions at deploy time, getSecret access, app-name DNS, cold start).
 Decisions needed: none (D-016 now Accepted).
 ```
+
+## 2026-12-04 16:00 — QA: PASS (Orchestrator)
+This slice has no app code or tests to add, and the backend handoff already ran the full container check (postgres + API + web).
+The Orchestrator did QA by reading the script, Bicep and workflow against each criterion instead of a separate QA run.
+```
+QA feature/s0.1b-staging-deploy
+Verdict: PASS
+Criteria:
+1 setup script → pass: read line by line; each create guarded by an existence check; password never echoed;
+  Contributor scoped to the RG id; prints exactly 3 values. shellcheck + bash -n clean. Live az run: unverified.
+2 Bicep → pass: every resource and SKU as briefed; getSecret into @secure() module params; bicep build + lint clean.
+3 API Dockerfile → pass: non-root (uid 1654), 8080, /health 200 Healthy against postgres:17.
+4 Web Dockerfile → pass: standalone, non-root, / 200, /api/health proxied to the API container.
+5 Workflow → pass: actionlint clean; OIDC via environment staging; GHCR anonymous-pull check; smoke test. Live run: unverified.
+6 README → pass after one fix: download the script then run it (a piped `curl | bash` lets any command that reads stdin
+  eat the rest of the script); the environment step dropped because GitHub creates it on first use.
+7 No NuGet/npm added; dotnet build/test/format and frontend checks green (backend handoff).
+Domain rules checked: 5/6 (no child data involved); secrets not logged or printed.
+Results: as above. Defects: none open.
+```
