@@ -4,7 +4,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M0 — Walking skeleton and generator test
 **Milestone plan approved:** yes (2026-12-04)
-**Slice in flight:** S0.1b (backend)
+**Slice in flight:** S0.1b (pr-open)
 **Last updated:** 2026-12-04 by Orchestrator
 
 ## Next action
