@@ -70,3 +70,17 @@ Checks for the ruleset: CI / backend, CI / frontend, CI / api-client.
 Tests: all job commands run locally and pass; generator output deterministic.
 Decisions needed: none.
 ```
+
+## 2026-12-04 15:45 — QA round 1: FAIL
+All criteria pass except one minor backend defect: the 3 s health probe timeout is not honoured when the DB host accepts TCP but never answers (Npgsql's 15 s connect timeout wins). QA added `HealthEndpointResilienceTests.cs` (503 body shape passes; never-answers test committed with Skip). Routed to backend.
+```
+QA feature/s0.1-walking-skeleton
+Verdict: FAIL
+Criteria: compose up (postgres healthy, azurite up) pass; build/format pass; /health 200 pass; /health 503 refused-connection pass, black-holed host FAIL (30.5 s with Timeout=30);
+OpenAPI + api:generate pass (diff clean); frontend lint/typecheck/test 13/13/build pass; home page nav, card, tokens pass in all three states;
+/api rewrite pass; CI workflow pass by inspection (action versions unproven until first run); responsive at 390 px and 1280 px, no overflow.
+Domain rules checked: none touched; no secrets in 503 body; tokens only; generated client current.
+Tests added: backend/tests/NextGenMinds.IntegrationTests/HealthEndpointResilienceTests.cs (d135790).
+Results: unit 3/3; integration 4 pass + 1 skipped (defect); frontend all green.
+Defects: 1. backend (minor): DatabaseProbe timeout ineffective during the Npgsql handshake; enforce it outside the driver (WaitAsync) or set a low connection Timeout for the probe.
+```
