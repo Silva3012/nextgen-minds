@@ -15,3 +15,22 @@ Entry format:
 
 ## 2026-12-04 16:30 — Slice started
 Ntsika asked to move on while S0.1b (PR #5) waits on Azure setup. Branch `feature/s0.2-quest-schema` from `develop` (6855bf5). Backend-only slice; no new packages planned.
+
+## 2026-12-04 16:45 — Backend handoff
+Done: Quest v1 records, strict parser, 8 `IQuestRule`s, schema export + drift test, 105 unit tests. Integration tests not run by the agent (Docker was down); the Orchestrator started Docker for QA.
+
+```
+HANDOFF feature/s0.2-quest-schema — backend
+Status: done
+What changed:
+- Quest v1 records in Modules/Quests/Model (Quest, Mission, Material, ShowPlan, Pillar, QuestLanguage "en"/"xh").
+- QuestParser: strict System.Text.Json (unknown/duplicate properties rejected, required + nullable enforced, enums as strings only), schemaVersion must be 1. QuestValidator parses first; on parse failure returns only schema errors, otherwise runs all IQuestRules and returns every error.
+- 8 IQuestRule classes registered by AddQuestsModule(configuration): SchemaStructure, PillarCoverage, Materials, BlockedActivities, FoodAllergy, Time, ReadingLevel, Language. Rule data in embedded *.v1.json files; limits in QuestRulesOptions (Quests:Rules, ValidateOnStart).
+- Shared Result<TValue, TError> in Shared/Outcomes (namespace Shared.Results would hide ASP.NET's Results).
+- Schema exported with JsonSchemaExporter to backend/schemas/quest.v1.schema.json; drift test regenerates and fails with instructions.
+Contract: IQuestValidator.Validate(string json) → Result<Quest, IReadOnlyList<QuestValidationError(Code, Message, Path)>>; no endpoints.
+Tests: 105 unit tests pass; build 0 warnings; format clean.
+Decisions needed: none. To confirm: two-parameter Result; CA1000 pragma on static factories; blocked terms scan all text incl. adultSteps and safetyNotes.
+Codes: schema.invalid, schema.unsupportedVersion, schema.duplicateMissionKey, schema.orderInvalid, schema.notPositive, schema.negativeCost, schema.emptyList, schema.blankText, schema.unsupportedAgeBand, pillars.missing, show.notExactlyOne, show.notLast, materials.notAllowed, cost.overLimit, activity.blocked, activity.knifeWithoutAdult, food.missingAllergyNote, time.missionTooLong, time.sessionsExceeded, reading.stepTooLong, reading.sentenceTooLong, language.mismatch.
+v1 data: allowlist 76 items (last word singularised); 63 blocked terms (whole word/phrase); knife allowed only if an adultSteps entry mentions knife/cut/slice/chop; 52 food terms, allergy note = safety note containing "allerg"; limits R50, 25 words/step, 15 words/sentence; language = function-word share (en ≥ 0.15, xh ≥ 0.05, and must beat the other). isiXhosa list and fixture need review by a speaker.
+```
