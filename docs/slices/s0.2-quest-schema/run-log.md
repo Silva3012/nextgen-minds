@@ -52,3 +52,9 @@ Decision raised: [D-017 Shared Result shape](../../decisions/D-017-shared-result
 
 ## 2026-12-04 17:25 — Backend review fixes
 Blocked-term regexes accept an optional s/es/ed/ing suffix (word boundaries kept: "firefly", "gaslight" still pass); `-`, `_`, `/` and dashes scan as spaces; text is NFKC-normalised with format characters stripped; 7 terms added; two tests renamed (3367424, aa0cebe). Orchestrator re-check: unit 178 passed, integration 5 passed, format clean. Known trade-off: some false positives ("fired", "heated").
+
+## 2026-12-04 17:35 — Review round 2: APPROVE
+Blocking item 1 resolved; no regressions; unit 178 + integration 5 green. Non-blocking: vacuous soft-hyphen test cases, and "fired"/"firing"/"flamed"/"flaming" slipped past the suffix rule (correction to the 17:25 entry: those were false negatives, not false positives). Both fixed in 52c9533 (182 unit tests). NFKC change to `Normalise` noted in the write-up.
+
+## 2026-12-04 17:40 — Write-up
+[writeup.md](writeup.md) added.
