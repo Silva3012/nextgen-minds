@@ -4,6 +4,16 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      postgres_sku:
+        description: "PostgreSQL size (only matters when the server is first created)"
+        type: choice
+        options: [Standard_B1ms, Standard_B1s]
+        default: Standard_B1ms
+      postgres_zone:
+        description: "PostgreSQL availability zone: blank = Azure picks, or 1, 2, 3 (only when first created)"
+        type: string
+        default: ""
 
 concurrency:
   group: deploy-staging
@@ -98,7 +108,17 @@ jobs:
         id: deploy
         env:
           KV_NAME: ${{ steps.kv.outputs.name }}
+          # Push runs use the defaults; a manual run can pick another size or zone.
+          PG_SKU: ${{ inputs.postgres_sku || 'Standard_B1ms' }}
+          PG_ZONE: ${{ inputs.postgres_zone || '' }}
         run: |
+          # Once the server exists, keep its size and zone, so a later push never tries to move or resize it.
+          existing="$(az postgres flexible-server list --resource-group "$RESOURCE_GROUP" --query "[0].{sku:sku.name,zone:availabilityZone}" -o json)"
+          if [ -n "$existing" ] && [ "$existing" != "null" ]; then
+            PG_SKU="$(jq -r '.sku' <<<"$existing")"
+            PG_ZONE="$(jq -r '.zone // ""' <<<"$existing")"
+            echo "Keeping the existing database: $PG_SKU, zone '${PG_ZONE}'"
+          fi
           url="$(az deployment group create \
             --name "staging-${GITHUB_SHA::12}" \
             --resource-group "$RESOURCE_GROUP" \
@@ -107,6 +127,8 @@ jobs:
               apiImage="$API_IMAGE:$GITHUB_SHA" \
               webImage="$WEB_IMAGE:$GITHUB_SHA" \
               keyVaultName="$KV_NAME" \
+              postgresSku="$PG_SKU" \
+              postgresZone="$PG_ZONE" \
             --query properties.outputs.webUrl.value -o tsv)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
 

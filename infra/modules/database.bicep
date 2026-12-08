@@ -4,6 +4,16 @@ param location string
 param tags object
 param serverName string
 
+@description('Burstable size. B1ms is the D-016 default; B1s is the smaller fallback when a region has no B1ms capacity.')
+@allowed([
+  'Standard_B1ms'
+  'Standard_B1s'
+])
+param skuName string = 'Standard_B1ms'
+
+@description('Availability zone (1, 2 or 3), or empty to let Azure pick. A zone with spare capacity can get past RegionalAllocationFailed. Fixed once the server exists.')
+param availabilityZone string = ''
+
 @description('Fixed admin login.')
 param adminLogin string = 'ngmadmin'
 
@@ -17,11 +27,12 @@ resource server 'Microsoft.DBforPostgreSQL/flexibleServers@2025-08-01' = {
   location: location
   tags: tags
   sku: {
-    name: 'Standard_B1ms'
+    name: skuName
     tier: 'Burstable'
   }
   properties: {
     version: '17'
+    availabilityZone: empty(availabilityZone) ? null : availabilityZone
     administratorLogin: adminLogin
     administratorLoginPassword: postgresAdminPassword
     storage: {
