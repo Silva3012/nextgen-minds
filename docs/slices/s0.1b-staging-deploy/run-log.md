@@ -97,3 +97,6 @@ Ntsika is on Windows now. Added `infra/setup-azure.ps1` (same steps, same Key Va
 
 ## 2026-12-08 14:30 — Deploy: RegionalAllocationFailed for PostgreSQL B1ms in South Africa North
 OIDC fix worked (login passed). Bicep failed creating the server: "We do not have sufficient capacity for the requested compute size in this region". Added (on fix/oidc-subject, PR 7) manual-run inputs for the PostgreSQL zone and a Standard_B1s fallback; later runs keep the existing server size and zone. Region unchanged (D-016).
+
+## 2026-12-08 14:55 — No PostgreSQL capacity in South Africa North
+Manual runs: B1ms zone 1, 2, 3 → RegionalAllocationFailed; B1s → SkuNotAvailable. Raised [D-018](../../decisions/D-018-staging-database-region.md) (Proposed); built the recommended option (database in North Europe) on `fix/postgres-region`.

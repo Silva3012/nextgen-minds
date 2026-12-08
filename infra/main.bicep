@@ -15,6 +15,9 @@ param webImage string
 @description('Name of the existing Key Vault that holds the secret postgres-admin-password.')
 param keyVaultName string
 
+@description('Region for PostgreSQL only. Empty = same as everything else. Used when the main region has no capacity for the small size (D-018).')
+param postgresLocation string = ''
+
 @description('PostgreSQL size: Standard_B1ms (default) or Standard_B1s.')
 param postgresSku string = 'Standard_B1ms'
 
@@ -79,7 +82,7 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
 module database 'modules/database.bicep' = {
   name: 'database'
   params: {
-    location: location
+    location: empty(postgresLocation) ? location : postgresLocation
     tags: tags
     serverName: 'pg-ngm-staging-${suffix}'
     skuName: postgresSku

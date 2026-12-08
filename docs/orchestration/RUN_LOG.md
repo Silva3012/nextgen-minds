@@ -25,3 +25,4 @@ Entry format:
 - 2026-12-04 16:30 — S0.2 — slice started (backend only) while S0.1b waits on Azure setup — [S0.2](../slices/s0.2-quest-schema/run-log.md)
 - 2026-12-04 17:45 — S0.2 — PR opened; D-017 (shared Result shape) proposed — [PR #6](https://github.com/Silva3012/nextgen-minds/pull/6)
 - 2026-12-04 16:50 — S0.2 — merged into develop (PR #6) — [S0.2](../slices/s0.2-quest-schema/run-log.md)
+- 2026-12-08 14:53 — D-018 — accepted (staging database in North Europe) — [D-018](../decisions/D-018-staging-database-region.md)
