@@ -21,6 +21,21 @@ You set it up once, from a phone, with one script and three GitHub secrets.
 10. Recommended: in Settings, Environments, `staging`, limit deployment branches to `develop`, so only `develop` can deploy (the environment appears after the first run).
 11. Merge the PR into `develop`. This starts the **Deploy staging** workflow, and GitHub creates the `staging` environment by itself. You can also start the workflow by hand from the Actions tab.
 
+### On a Windows computer instead (PowerShell)
+
+Use `setup-azure.ps1` in place of steps 1 to 6. It does the same thing and is just as safe to run again.
+
+1. Install the Azure CLI if `az --version` doesn't work: `winget install --exact --id Microsoft.AzureCLI`, then open a new PowerShell window.
+2. Sign in: `az login` (pick your subscription if it asks).
+3. Download and run the script (use `develop` in place of the branch name once the PR is merged):
+   ```
+   cd $HOME
+   Invoke-WebRequest https://raw.githubusercontent.com/Silva3012/nextgen-minds/feature/s0.1b-staging-deploy/infra/setup-azure.ps1 -OutFile setup-azure.ps1
+   powershell -ExecutionPolicy Bypass -File .\setup-azure.ps1
+   ```
+   `-ExecutionPolicy Bypass` applies to this one run only; it changes no setting on your computer.
+4. Carry on from step 7 above.
+
 ## First deploy: make the two packages public
 
 The first run builds the images, then stops with a clear error because GitHub makes new packages private.
