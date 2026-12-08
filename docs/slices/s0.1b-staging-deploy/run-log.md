@@ -87,3 +87,6 @@ Round-1 fix confirmed. Took one optional tidy-up (trap removes the temp password
 
 ## 2026-12-04 16:15 — Setup script fix from Ntsika's first run
 Cloud Shell failed at Key Vault create: "Timeout waiting for token from portal. Audience: https://graph.microsoft.com/" (the CLI looks up the signed-in user in Graph). Script now checks the Graph token first and prints the az logout / az login --scope fix before creating anything; Key Vault created with --no-self-perms and the user policy set from that id.
+
+## 2026-12-08 13:40 — PowerShell setup script
+Ntsika is on Windows now. Added `infra/setup-azure.ps1` (same steps, same Key Vault name, Graph check first, re-runnable). Tested with pwsh 7.5 on Linux against a mock `az`: full run, re-run (all "already exists"), and the Graph-failure path (exits before creating anything). Not tested on Windows PowerShell 5.1 or real Azure.
