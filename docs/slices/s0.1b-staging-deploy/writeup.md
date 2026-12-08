@@ -101,6 +101,7 @@ Azure's price API was blocked from the build environment. Stopping the database 
 
 ## Known limitations and follow-ups
 
+- **OIDC subject:** GitHub now sends an id-based subject (`repo:Silva3012@111587675/nextgen-minds@1483557480:...`); the setup scripts register it alongside the name-based one (fix after the first deploy).
 - **Not yet run against Azure.** No one could run Azure from the build environment, so the script and the deploy were
   checked by linters, a local container run, and two reviews. The first real run may surface CLI or API-version issues.
 - The first deploy stops on purpose with "make the packages public"; after that it is automatic.
