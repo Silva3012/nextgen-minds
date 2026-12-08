@@ -15,6 +15,12 @@ param webImage string
 @description('Name of the existing Key Vault that holds the secret postgres-admin-password.')
 param keyVaultName string
 
+@description('PostgreSQL size: Standard_B1ms (default) or Standard_B1s.')
+param postgresSku string = 'Standard_B1ms'
+
+@description('PostgreSQL availability zone (1, 2 or 3), or empty to let Azure pick.')
+param postgresZone string = ''
+
 var tags = {
   app: 'nextgenminds'
   env: 'staging'
@@ -76,6 +82,8 @@ module database 'modules/database.bicep' = {
     location: location
     tags: tags
     serverName: 'pg-ngm-staging-${suffix}'
+    skuName: postgresSku
+    availabilityZone: postgresZone
     postgresAdminPassword: keyVault.getSecret('postgres-admin-password')
   }
 }
