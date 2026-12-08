@@ -100,3 +100,6 @@ OIDC fix worked (login passed). Bicep failed creating the server: "We do not hav
 
 ## 2026-12-08 14:55 — No PostgreSQL capacity in South Africa North
 Manual runs: B1ms zone 1, 2, 3 → RegionalAllocationFailed; B1s → SkuNotAvailable. Raised [D-018](../../decisions/D-018-staging-database-region.md) (Proposed); built the recommended option (database in North Europe) on `fix/postgres-region`.
+
+## 2026-12-08 15:05 — North Europe deploy blocked by the failed SA server name
+`InvalidResourceLocation`: the failed SA North attempts left `pg-ngm-staging-4zio7rrflmvmw` registered in southafricanorth, so that name cannot be used in northeurope. Server name now includes the region (`uniqueString(rg id, region)`).

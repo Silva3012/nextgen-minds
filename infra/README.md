@@ -100,3 +100,6 @@ Size and zone only matter when the server is first created. After that, every de
 On 2026-12-08 South Africa North had no capacity for the B1ms database in any zone, and B1s isn't offered there.
 The staging database therefore runs in North Europe (`POSTGRES_LOCATION` in the deploy workflow); everything else stays in South Africa North.
 To move it back later, delete the server, set `POSTGRES_LOCATION` to blank, and redeploy.
+
+The failed South Africa North attempts left an empty server record (`pg-ngm-staging-4zio7rrflmvmw`) that `az postgres flexible-server list` does not show.
+It costs nothing. To remove it: `az resource delete -g rg-nextgenminds-staging -n pg-ngm-staging-4zio7rrflmvmw --resource-type Microsoft.DBforPostgreSQL/flexibleServers`.
