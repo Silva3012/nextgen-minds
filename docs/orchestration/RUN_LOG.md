@@ -26,3 +26,4 @@ Entry format:
 - 2026-12-04 17:45 — S0.2 — PR opened; D-017 (shared Result shape) proposed — [PR #6](https://github.com/Silva3012/nextgen-minds/pull/6)
 - 2026-12-04 16:50 — S0.2 — merged into develop (PR #6) — [S0.2](../slices/s0.2-quest-schema/run-log.md)
 - 2026-12-08 14:53 — D-018 — accepted (staging database in North Europe) — [D-018](../decisions/D-018-staging-database-region.md)
+- 2026-12-08 15:25 — S0.1b — done: staging live and healthy after fixes #7–#10 (OIDC subject, DB capacity, DB region, DB name) — [S0.1b](../slices/s0.1b-staging-deploy/run-log.md)

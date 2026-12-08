@@ -102,8 +102,10 @@ Azure's price API was blocked from the build environment. Stopping the database 
 ## Known limitations and follow-ups
 
 - **OIDC subject:** GitHub now sends an id-based subject (`repo:Silva3012@111587675/nextgen-minds@1483557480:...`); the setup scripts register it alongside the name-based one (fix after the first deploy).
-- **Not yet run against Azure.** No one could run Azure from the build environment, so the script and the deploy were
-  checked by linters, a local container run, and two reviews. The first real run may surface CLI or API-version issues.
+- **First real deploy (2026-12-08) needed four fixes:** the id-based OIDC subject (#7); no B1ms capacity in South Africa
+  North in any zone, and no B1s there (#8, #9); the database therefore runs in North Europe while the apps stay in South
+  Africa North ([D-018](../../decisions/D-018-staging-database-region.md)), named per region so the failed SA attempt
+  doesn't block it (#10). Revisit the region before production.
 - The first deploy stops on purpose with "make the packages public"; after that it is automatic.
 - Application Insights exists but the API sends no telemetry until an SDK decision (new NuGet package).
 - The API connects as the server admin with `SSL Mode=Require` (encrypts, does not verify the certificate). Suggest a
