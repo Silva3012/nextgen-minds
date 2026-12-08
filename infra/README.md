@@ -94,3 +94,9 @@ Azure sometimes has no spare capacity for the small B1ms size in South Africa No
 3. If no zone works, run it again with the size `Standard_B1s` (smaller and cheaper, enough for staging).
 
 Size and zone only matter when the server is first created. After that, every deploy keeps whatever the server already has.
+
+## Database region (D-018)
+
+On 2026-12-08 South Africa North had no capacity for the B1ms database in any zone, and B1s isn't offered there.
+The staging database therefore runs in North Europe (`POSTGRES_LOCATION` in the deploy workflow); everything else stays in South Africa North.
+To move it back later, delete the server, set `POSTGRES_LOCATION` to blank, and redeploy.

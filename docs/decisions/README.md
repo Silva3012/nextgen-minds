@@ -27,3 +27,4 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-015 | [Database is PostgreSQL](D-015-postgresql.md) | Database is PostgreSQL (EF Core + Npgsql; Azure Database for PostgreSQL Flexible Server); supersedes the SQL Server part of D-009 | Accepted |
 | D-016 | [Staging hosting on Azure](D-016-staging-hosting.md) | South Africa North; GHCR (public images); OIDC with Contributor on the resource group; DB password in Key Vault; B1ms PostgreSQL, Container Apps scale to zero | Accepted |
 | D-017 | [Shared Result shape](D-017-shared-result-shape.md) | Expected failures return `Shared.Outcomes.Result<TValue, TError>`; endpoints map `TError` to ProblemDetails | **Proposed** |
+| D-018 | [Staging database region](D-018-staging-database-region.md) | South Africa North has no small PostgreSQL capacity; staging database in North Europe, apps stay in SA | **Proposed** |

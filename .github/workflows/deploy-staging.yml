@@ -26,6 +26,8 @@ env:
   WEB_IMAGE: ghcr.io/silva3012/nextgen-minds-web
   RESOURCE_GROUP: rg-nextgenminds-staging
   API_INTERNAL_URL: http://ca-ngm-api-staging
+  # South Africa North has no small PostgreSQL capacity (2026-12-08), so the database runs here (D-018).
+  POSTGRES_LOCATION: northeurope
 
 jobs:
   images:
@@ -129,6 +131,7 @@ jobs:
               keyVaultName="$KV_NAME" \
               postgresSku="$PG_SKU" \
               postgresZone="$PG_ZONE" \
+              postgresLocation="$POSTGRES_LOCATION" \
             --query properties.outputs.webUrl.value -o tsv)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
