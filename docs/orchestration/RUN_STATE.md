@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M0 — Walking skeleton and generator test
 **Milestone plan approved:** yes (2026-12-04)
-**Slice in flight:** S0.1 (pr-open)
+**Slice in flight:** S0.1b (pr-open)
 **Last updated:** 2026-12-04 by Orchestrator
 
 ## Next action
-Ntsika reviews and merges the S0.1 PR; then S0.1b (needs Azure setup) or S0.2.
+Ntsika runs `infra/setup-azure.sh` (phone, Cloud Shell), adds three GitHub secrets, merges PR #5, makes the 2 GHCR packages public and re-runs the deploy.
 
 ## Slices
 
@@ -18,9 +18,9 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 
 | ID | Slice | Parts | Depends on | Status | Branch | PR | Folder | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | pr-open | `feature/s0.1-walking-skeleton` | [#4](https://github.com/Silva3012/nextgen-minds/pull/4) | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
-| S0.1b | Staging deploy | infra · CI | S0.1 | todo | | | | Needs Azure subscription + GitHub OIDC secrets |
-| S0.2 | Quest schema and validator | BE | S0.1 | pr-open | `feature/s0.2-quest-schema` | [#6](https://github.com/Silva3012/nextgen-minds/pull/6) | [s0.2-quest-schema](../slices/s0.2-quest-schema/) | Runs while S0.1b waits on Azure |
+| S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | done | `feature/s0.1-walking-skeleton` | [#4](https://github.com/Silva3012/nextgen-minds/pull/4) | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
+| S0.1b | Staging deploy | infra · CI | S0.1 | pr-open | `feature/s0.1b-staging-deploy` | [#5](https://github.com/Silva3012/nextgen-minds/pull/5) | [s0.1b-staging-deploy](../slices/s0.1b-staging-deploy/) | Needs the Azure setup script run by Ntsika |
+| S0.2 | Quest schema and validator | BE | S0.1 | done | `feature/s0.2-quest-schema` | [#6](https://github.com/Silva3012/nextgen-minds/pull/6) | [s0.2-quest-schema](../slices/s0.2-quest-schema/) | Merged |
 | S0.3 | Generation pipeline | BE | S0.2 | blocked | | | | Needs D-010 (LLM provider) |
 | S0.4 | Eval runner + human ratings | BE · QA | S0.3 | todo | | | | Bar: ≥ 80% |
 | S1.1 | Parent signs up with consent | BE · FE | M0 done | todo | | | | Design screen 1 |
