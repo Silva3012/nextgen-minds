@@ -30,7 +30,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 (Slices for M2–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
 ## Blockers
-- S0.3 waits on decision D-010 (LLM provider).
+- S0.3 waits on decision D-010 (LLM provider). Spike in progress on `claude/project-thread-1cav86`: [findings](../spikes/d010-llm-provider/findings.md).
 
 ## Decisions pending (Proposed)
 - [D-010](../decisions/D-010-llm-provider.md) LLM provider for the generator and safety review.

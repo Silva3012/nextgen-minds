@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Throwaway spike for decision D-010 (LLM provider). Not in NextGenMinds.slnx, so CI does not build it.
+       No new NuGet packages: both providers are called with HttpClient so the comparison is like for like. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/NextGenMinds.Api/NextGenMinds.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="requests.json;providers.json;../../schemas/quest.v1.schema.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tests/NextGenMinds.UnitTests/Quests/Fixtures/juice-lab*.json" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
