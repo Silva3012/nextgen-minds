@@ -67,7 +67,7 @@ resolves inside the environment. The API is not reachable from the internet.
 
 | File | Role |
 | --- | --- |
-| `infra/setup-azure.sh` | One-time, idempotent setup run by a human in Cloud Shell |
+| `infra/setup-azure.sh` / `infra/setup-azure.ps1` | One-time, idempotent setup run by a human: bash in Cloud Shell, or PowerShell on Windows (same steps, same Key Vault name) |
 | `infra/main.bicep` | Monitoring, storage, reads the DB password from Key Vault, calls the modules |
 | `infra/modules/database.bicep` | PostgreSQL 17 B1ms, database `nextgenminds`, Azure-services firewall rule, TLS required |
 | `infra/modules/apps.bicep` | Container Apps environment, the internal API and the public web app, both scaling 0→1 |
