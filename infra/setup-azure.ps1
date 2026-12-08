@@ -21,12 +21,14 @@ param(
     [string]$ResourceGroup = 'rg-nextgenminds-staging',
     [string]$AppName = 'gh-nextgenminds-staging',
     [string]$Repo = 'Silva3012/nextgen-minds',
-    [string]$GitHubEnvironment = 'staging'
+    [string]$GitHubEnvironment = 'staging',
+    # GitHub now puts immutable ids in the OIDC subject: repo:<owner>@<owner id>/<repo>@<repo id>:...
+    # These are the ids of Silva3012 and nextgen-minds (they never change, even on rename).
+    [string]$RepoIdSubject = 'Silva3012@111587675/nextgen-minds@1483557480'
 )
 
 $ErrorActionPreference = 'Stop'
 
-$CredName = 'github-staging'
 $SecretName = 'postgres-admin-password'
 $PgSku = 'Standard_B1ms'
 
@@ -214,17 +216,27 @@ if ($spJson) {
     Write-Host 'Service principal created.'
 }
 
-Write-Step "Creating the federated credential $CredName"
-$Subject = "repo:${Repo}:environment:${GitHubEnvironment}"
+Write-Step 'Creating the federated credentials'
+# Two subjects: the id-based one GitHub sends now, and the classic name-based one,
+# in case the repository's OIDC subject format is switched back.
+$wanted = [ordered]@{
+    'github-staging'     = "repo:${Repo}:environment:${GitHubEnvironment}"
+    'github-staging-ids' = "repo:${RepoIdSubject}:environment:${GitHubEnvironment}"
+}
 $creds = @(Invoke-AzJson ad app federated-credential list --id $AppId)
-if (@($creds | Where-Object { $_.name -eq $CredName }).Count -eq 0) {
+foreach ($credName in $wanted.Keys) {
+    $subject = $wanted[$credName]
+    if (@($creds | Where-Object { $_.name -eq $credName }).Count -gt 0) {
+        Write-Host "Credential $credName already exists."
+        continue
+    }
     # Passed as a file: JSON on a Windows command line loses its quotes.
     $credFile = [System.IO.Path]::GetTempFileName()
     try {
         $credBody = @{
-            name      = $CredName
+            name      = $credName
             issuer    = 'https://token.actions.githubusercontent.com'
-            subject   = $Subject
+            subject   = $subject
             audiences = @('api://AzureADTokenExchange')
         } | ConvertTo-Json
         [System.IO.File]::WriteAllText($credFile, $credBody)
@@ -232,9 +244,7 @@ if (@($creds | Where-Object { $_.name -eq $CredName }).Count -eq 0) {
     } finally {
         Remove-Item -LiteralPath $credFile -Force -ErrorAction SilentlyContinue
     }
-    Write-Host "Credential created for $Subject"
-} else {
-    Write-Host 'Credential already exists.'
+    Write-Host "Credential $credName created for $subject"
 }
 
 Write-Step "Giving the app Contributor on $ResourceGroup only"

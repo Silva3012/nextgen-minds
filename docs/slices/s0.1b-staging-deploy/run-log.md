@@ -90,3 +90,7 @@ Cloud Shell failed at Key Vault create: "Timeout waiting for token from portal. 
 
 ## 2026-12-08 13:40 — PowerShell setup script
 Ntsika is on Windows now. Added `infra/setup-azure.ps1` (same steps, same Key Vault name, Graph check first, re-runnable). Tested with pwsh 7.5 on Linux against a mock `az`: full run, re-run (all "already exists"), and the Graph-failure path (exits before creating anything). Not tested on Windows PowerShell 5.1 or real Azure.
+
+## 2026-12-08 14:15 — First staging deploy: two failures
+1. Web image push got `denied` from GHCR on the first run (API pushed fine, new packages created back to back). One re-run of failed jobs pushed both and the public check passed.
+2. Azure login failed: AADSTS700213, GitHub sent the id-based OIDC subject `repo:Silva3012@111587675/nextgen-minds@1483557480:environment:staging`, not the name-based one the script registered. Fix on `fix/oidc-subject`: both setup scripts now register both subjects (`github-staging`, `github-staging-ids`).

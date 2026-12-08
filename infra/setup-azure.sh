@@ -18,7 +18,9 @@ RG="${RG:-rg-nextgenminds-staging}"
 APP_NAME="${APP_NAME:-gh-nextgenminds-staging}"
 REPO="${REPO:-Silva3012/nextgen-minds}"
 GH_ENV="${GH_ENV:-staging}"
-CRED_NAME="github-staging"
+# GitHub now puts immutable ids in the OIDC subject: repo:<owner>@<owner id>/<repo>@<repo id>:...
+# These are the ids of Silva3012 and nextgen-minds (they never change, even on rename).
+REPO_ID_SUBJECT="${REPO_ID_SUBJECT:-Silva3012@111587675/nextgen-minds@1483557480}"
 SECRET_NAME="postgres-admin-password"
 PG_SKU="Standard_B1ms"
 # -----------------------------------------------------------------------------
@@ -162,19 +164,26 @@ else
   echo "Service principal already exists."
 fi
 
-step "Creating the federated credential $CRED_NAME"
-SUBJECT="repo:${REPO}:environment:${GH_ENV}"
-if [ -z "$(az ad app federated-credential list --id "$APP_ID" --query "[?name=='$CRED_NAME'].name" -o tsv)" ]; then
+step "Creating the federated credentials"
+# Two subjects: the id-based one GitHub sends now, and the classic name-based one,
+# in case the repository's OIDC subject format is switched back.
+EXISTING_CREDS="$(az ad app federated-credential list --id "$APP_ID" --query "[].name" -o tsv)"
+for pair in "github-staging|repo:${REPO}:environment:${GH_ENV}" \
+            "github-staging-ids|repo:${REPO_ID_SUBJECT}:environment:${GH_ENV}"; do
+  cred_name="${pair%%|*}"
+  subject="${pair#*|}"
+  if grep -qx "$cred_name" <<<"$EXISTING_CREDS"; then
+    echo "Credential $cred_name already exists."
+    continue
+  fi
   az ad app federated-credential create --id "$APP_ID" --parameters "{
-    \"name\": \"$CRED_NAME\",
+    \"name\": \"$cred_name\",
     \"issuer\": \"https://token.actions.githubusercontent.com\",
-    \"subject\": \"$SUBJECT\",
+    \"subject\": \"$subject\",
     \"audiences\": [\"api://AzureADTokenExchange\"]
   }" --output none
-  echo "Credential created for $SUBJECT"
-else
-  echo "Credential already exists."
-fi
+  echo "Credential $cred_name created for $subject"
+done
 
 step "Giving the app Contributor on $RG only"
 if [ -z "$(az role assignment list --assignee "$SP_OID" --role Contributor --scope "$RG_ID" --query "[0].id" -o tsv)" ]; then
