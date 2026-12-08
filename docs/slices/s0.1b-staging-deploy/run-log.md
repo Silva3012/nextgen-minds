@@ -94,3 +94,6 @@ Ntsika is on Windows now. Added `infra/setup-azure.ps1` (same steps, same Key Va
 ## 2026-12-08 14:15 — First staging deploy: two failures
 1. Web image push got `denied` from GHCR on the first run (API pushed fine, new packages created back to back). One re-run of failed jobs pushed both and the public check passed.
 2. Azure login failed: AADSTS700213, GitHub sent the id-based OIDC subject `repo:Silva3012@111587675/nextgen-minds@1483557480:environment:staging`, not the name-based one the script registered. Fix on `fix/oidc-subject`: both setup scripts now register both subjects (`github-staging`, `github-staging-ids`).
+
+## 2026-12-08 14:30 — Deploy: RegionalAllocationFailed for PostgreSQL B1ms in South Africa North
+OIDC fix worked (login passed). Bicep failed creating the server: "We do not have sufficient capacity for the requested compute size in this region". Added (on fix/oidc-subject, PR 7) manual-run inputs for the PostgreSQL zone and a Standard_B1s fallback; later runs keep the existing server size and zone. Region unchanged (D-016).
