@@ -5,7 +5,7 @@
 | Decision | [D-010](../../decisions/D-010-llm-provider.md) (Proposed) |
 | Options compared | (a) Anthropic API (Claude) · (b) Azure OpenAI · and a variant found on the way: (c) Claude through Microsoft Foundry |
 | Code | [`backend/spikes/D010.ProviderSpike`](../../../backend/spikes/D010.ProviderSpike/README.md) (throwaway, not in the solution) |
-| Status | Desk research done 2026-12-08. Measured results: pending the spike run. |
+| Status | Desk research done 2026-12-08. Ntsika chose to run Claude only (Azure OpenAI not measured). Measured results: pending the run. |
 
 Facts are marked with a source. Estimates and judgements say so.
 
