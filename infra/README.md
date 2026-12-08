@@ -80,3 +80,17 @@ Start the server before you merge into `develop`: a deploy fails while it is sto
 - The workflow `.github/workflows/deploy-staging.yml` builds the two images, pushes them to GHCR tagged with the commit SHA, deploys the Bicep, then checks `/` and `/api/health`.
 - Only the web app is public. It forwards `/api/*` to the API inside the Container Apps environment.
 - Staging wakes up slowly (several seconds) after it has been idle, because both apps scale to zero.
+
+## If the database can't be created ("RegionalAllocationFailed")
+
+Azure sometimes has no spare capacity for the small B1ms size in South Africa North.
+
+1. Remove the half-made server, if there is one (Cloud Shell or PowerShell with `az`):
+   ```
+   az postgres flexible-server list -g rg-nextgenminds-staging -o table
+   az postgres flexible-server delete -g rg-nextgenminds-staging -n <name from the list> --yes
+   ```
+2. In GitHub, open Actions, then **Deploy staging**, then **Run workflow**. Set the zone to `1` (then `2`, then `3` if it still fails). Keep the size `Standard_B1ms`.
+3. If no zone works, run it again with the size `Standard_B1s` (smaller and cheaper, enough for staging).
+
+Size and zone only matter when the server is first created. After that, every deploy keeps whatever the server already has.
