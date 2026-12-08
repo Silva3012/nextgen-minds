@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M0 — Walking skeleton and generator test
 **Milestone plan approved:** yes (2026-12-04)
-**Slice in flight:** S0.1b (pr-open)
-**Last updated:** 2026-12-04 by Orchestrator
+**Slice in flight:** none
+**Last updated:** 2026-12-08 by Orchestrator
 
 ## Next action
-Ntsika runs `infra/setup-azure.sh` (phone, Cloud Shell), adds three GitHub secrets, merges PR #5, makes the 2 GHCR packages public and re-runs the deploy.
+S0.1b done: staging is live at https://ca-ngm-web-staging.blacktree-4019bbac.southafricanorth.azurecontainerapps.io. Next M0 slice: S0.3 (needs D-010) / S0.4.
 
 ## Slices
 
@@ -19,7 +19,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | ID | Slice | Parts | Depends on | Status | Branch | PR | Folder | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | done | `feature/s0.1-walking-skeleton` | [#4](https://github.com/Silva3012/nextgen-minds/pull/4) | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
-| S0.1b | Staging deploy | infra · CI | S0.1 | pr-open | `feature/s0.1b-staging-deploy` | [#5](https://github.com/Silva3012/nextgen-minds/pull/5) | [s0.1b-staging-deploy](../slices/s0.1b-staging-deploy/) | Needs the Azure setup script run by Ntsika |
+| S0.1b | Staging deploy | infra · CI | S0.1 | done | `feature/s0.1b-staging-deploy` | [#5](https://github.com/Silva3012/nextgen-minds/pull/5) (+ fixes #7–#10) | [s0.1b-staging-deploy](../slices/s0.1b-staging-deploy/) | Staging live; DB in North Europe (D-018) |
 | S0.2 | Quest schema and validator | BE | S0.1 | done | `feature/s0.2-quest-schema` | [#6](https://github.com/Silva3012/nextgen-minds/pull/6) | [s0.2-quest-schema](../slices/s0.2-quest-schema/) | Merged |
 | S0.3 | Generation pipeline | BE | S0.2 | blocked | | | | Needs D-010 (LLM provider) |
 | S0.4 | Eval runner + human ratings | BE · QA | S0.3 | todo | | | | Bar: ≥ 80% |
@@ -38,7 +38,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 
 ## Milestone exit check
 - [ ] All slices `done` (PRs merged into `develop`)
-- [ ] CI green; staging deployment healthy
+- [x] CI green; staging deployment healthy (2026-12-08)
 - [ ] Eval pass rate ≥ 80%
 - [ ] Human ratings collected and meet the bar
 - [ ] Ntsika sign-off → tag `m0-done` on `develop`

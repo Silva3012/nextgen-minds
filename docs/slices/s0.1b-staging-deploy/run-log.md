@@ -103,3 +103,6 @@ Manual runs: B1ms zone 1, 2, 3 → RegionalAllocationFailed; B1s → SkuNotAvail
 
 ## 2026-12-08 15:05 — North Europe deploy blocked by the failed SA server name
 `InvalidResourceLocation`: the failed SA North attempts left `pg-ngm-staging-4zio7rrflmvmw` registered in southafricanorth, so that name cannot be used in northeurope. Server name now includes the region (`uniqueString(rg id, region)`).
+
+## 2026-12-08 15:25 — Done
+PRs #7 (OIDC subject), #8 (zone/size inputs), #9 (DB in North Europe, D-018), #10 (DB name per region) merged. Automatic deploy from develop green: / 200, API and database Healthy. Staging: https://ca-ngm-web-staging.blacktree-4019bbac.southafricanorth.azurecontainerapps.io
