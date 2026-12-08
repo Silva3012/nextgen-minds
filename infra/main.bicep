@@ -29,6 +29,9 @@ var tags = {
   env: 'staging'
 }
 var suffix = uniqueString(resourceGroup().id)
+var postgresRegion = empty(postgresLocation) ? location : postgresLocation
+// The region is part of the name: Azure won't reuse a name in a different region, even for a server that failed to create.
+var postgresServerName = 'pg-ngm-staging-${uniqueString(resourceGroup().id, postgresRegion)}'
 
 // ---- Monitoring -------------------------------------------------------------
 resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
@@ -82,9 +85,9 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
 module database 'modules/database.bicep' = {
   name: 'database'
   params: {
-    location: empty(postgresLocation) ? location : postgresLocation
+    location: postgresRegion
     tags: tags
-    serverName: 'pg-ngm-staging-${suffix}'
+    serverName: postgresServerName
     skuName: postgresSku
     availabilityZone: postgresZone
     postgresAdminPassword: keyVault.getSecret('postgres-admin-password')
