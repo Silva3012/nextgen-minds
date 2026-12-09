@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-09 by Orchestrator
 
 ## Next action
-S1.1 re-review.
+S1.1 PR open: Ntsika reviews and merges; then S1.2 (parent adds a child).
 
 ## Slices
 
@@ -23,7 +23,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S0.2 | Quest schema and validator | BE | S0.1 | done | `feature/s0.2-quest-schema` | [#6](https://github.com/Silva3012/nextgen-minds/pull/6) | [s0.2-quest-schema](../slices/s0.2-quest-schema/) | Merged |
 | S0.3 | Generation pipeline | BE | S0.2 | done | `feature/s0.3-generation-pipeline` | [#13](https://github.com/Silva3012/nextgen-minds/pull/13) | [s0.3-generation-pipeline](../slices/s0.3-generation-pipeline/) | D-010 accepted: Anthropic API, Haiku 5.5 |
 | S0.4 | Eval runner + human ratings | BE · QA | S0.3 | done | `feature/s0.4-eval-runner` | [#14](https://github.com/Silva3012/nextgen-minds/pull/14) | [s0.4-eval-runner](../slices/s0.4-eval-runner/) | Bar: ≥ 80%; adds request-fidelity check |
-| S1.1 | Parent signs up with consent | BE · FE | M0 done | review | `feature/s1.1-parent-signup` | | [s1.1-parent-signup](../slices/s1.1-parent-signup/) | Design screen 1; D-019, D-020 |
+| S1.1 | Parent signs up with consent | BE · FE | M0 done | pr-open | `feature/s1.1-parent-signup` | | [s1.1-parent-signup](../slices/s1.1-parent-signup/) | Design screen 1; D-019, D-020 |
 | S1.2 | Parent adds a child | BE · FE | S1.1 | todo | | | | |
 | S1.3 | Child logs in with a PIN | BE · FE | S1.2 | todo | | | | Design screen 2 |
 
@@ -41,4 +41,4 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 - [ ] CI green; staging deployment healthy
 - [ ] Ntsika sign-off → tag `m1-done` on `develop`
 
-M0 closed 2026-12-09: eval 17/20 = 85% (bar 80%); human ratings waived by Ntsika.
+M0 closed 2026-12-09: eval 17/20 = 85% (bar 80%); human ratings waived by Ntsika; PR #16 (generator v2) merged. Tag `m0-done` waits for Ntsika.

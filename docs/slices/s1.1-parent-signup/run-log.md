@@ -38,3 +38,9 @@ Left for later (in the write-up): sign-in timing/423 enumeration and lockout-DoS
 Backend: `SignUpFailureKind` in its own file; any email characters allowed as user names (`o'brien@…` signs up, tested); `SecurityStampValidator` wired and sign-out rotates the stamp, so a copied cookie stops working (tested with a zero interval; default interval 30 min, and sign-out ends the adult's sessions on every device); `TryAddSingleton(TimeProvider.System)`. 341 unit + 39 integration green.
 Frontend: touch targets measured at 390 px (nav links 44, consent label 79, privacy link 47, buttons ≥ 44); `/signin` and `/signup` send a signed-in parent to `/parent`; `ParentWelcome` reuses `PrimaryButton`. Lint/typecheck/27 tests/build green.
 Orchestrator: `getCurrentAdult` skips the API call when there is no `ngm.adult` cookie, so public pages don't fail while the API is down or asleep.
+
+## 2026-12-09 13:30 — re-review: APPROVE
+Blocking item fixed; fixes checked (stamp validator wiring, TwoFactorRememberMe scheme, redirects, cookie short-circuit, touch targets). Non-blocking notes carried into the write-up.
+
+## 2026-12-09 13:40 — write-up and PR
+Rebased on `develop` (PR #16 merged). Build clean; 348 unit + 39 integration tests, frontend lint/typecheck/27 tests/format green. [writeup.md](writeup.md).
