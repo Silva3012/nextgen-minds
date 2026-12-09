@@ -10,6 +10,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="requests.json;providers.json;../../schemas/quest.v1.schema.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../tests/NextGenMinds.UnitTests/Quests/Fixtures/juice-lab*.json" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tests/NextGenMinds.UnitTests/Quests/Fixtures/juice-lab.json" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -3,8 +3,8 @@
   { "id": "en-2", "language": "en", "interests": ["animals"], "sessions": 4, "minutesPerSession": 40 },
   { "id": "en-3", "language": "en", "interests": ["cooking", "money"], "sessions": 5, "minutesPerSession": 45 },
   { "id": "en-4", "language": "en", "interests": ["something I noticed: the taxi rank near school is very noisy"], "sessions": 6, "minutesPerSession": 30 },
-  { "id": "xh-1", "language": "xh", "interests": ["football", "music"], "sessions": 6, "minutesPerSession": 45 },
-  { "id": "xh-2", "language": "xh", "interests": ["animals"], "sessions": 4, "minutesPerSession": 40 },
-  { "id": "xh-3", "language": "xh", "interests": ["cooking", "money"], "sessions": 5, "minutesPerSession": 45 },
-  { "id": "xh-4", "language": "xh", "interests": ["something I noticed: our garden has no water in summer"], "sessions": 6, "minutesPerSession": 30 }
+  { "id": "en-5", "language": "en", "interests": ["fashion", "drawing"], "sessions": 5, "minutesPerSession": 40 },
+  { "id": "en-6", "language": "en", "interests": ["something I noticed: our garden has no water in summer"], "sessions": 6, "minutesPerSession": 30 },
+  { "id": "en-7", "language": "en", "interests": ["games", "robots"], "sessions": 6, "minutesPerSession": 45 },
+  { "id": "en-8", "language": "en", "interests": ["plants", "selling"], "sessions": 4, "minutesPerSession": 45 }
 ]

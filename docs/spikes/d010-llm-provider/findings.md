@@ -27,7 +27,6 @@ Sources: Anthropic model table (claude-api reference, cached 2026-11-03); [GPT-6
 | --- | --- | --- | --- |
 | Structured output | JSON-schema output (`output_config.format`), strict; supports `enum`/`const`, needs `additionalProperties:false` (our schema already has it) | JSON-schema `response_format` with `strict: true`; same schema works once `const` is written as a one-value `enum` | Same as (a) |
 | Rules beyond the schema (allowlist, minutes, reading level, language) | **Measured by the spike** | **Measured by the spike** | Same model as (a) |
-| isiXhosa quality | **Needs a fluent human reader** (blind sheet in the spike output). The validator's function-word check is only a proxy. | Same | Same as (a) |
 | Cost per Quest (estimate) | ~2.5k tokens in, ~2.5k out → Sonnet ≈ US$0.03, Opus ≈ $0.06, Haiku ≈ $0.002 per attempt. **Spike measures the real figure incl. retries.** | Sol ≈ $0.03, Luna ≈ $0.002 per attempt (same list prices) | Anthropic list prices, billed through Azure |
 | Training on our data | No: Commercial Terms bar training on customer content | No: not shared with OpenAI, not used for training ([Microsoft data privacy](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy)) | Anthropic is the processor ([Azure blog](https://azure.microsoft.com/en-us/blog/claude-in-microsoft-foundry-is-now-generally-available/)) |
 | Retention | Deleted within 30 days; up to 2 years if flagged for a Usage Policy breach; zero retention by agreement ([Anthropic privacy](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-commercial-api-data)) | Stateless for chat; flagged content may be stored for abuse review; opt-out ("modified abuse monitoring") by application, being phased out for models released after 2026-11-01 (same source) | ZDR available ([Azure blog](https://azure.microsoft.com/en-us/blog/claude-in-microsoft-foundry-is-now-generally-available/)) |
@@ -46,13 +45,12 @@ POPIA residency for real child data is a production decision either way: neither
 
 ## 2. Spike method
 
-- 8 fixed requests (`requests.json`): the same 4 interest sets in English and isiXhosa, 4–6 sessions of 30–45 minutes, one "something I noticed".
+- 8 fixed English requests (`requests.json`): mixed interests, 4–6 sessions of 30–45 minutes, two "something I noticed".
 - Same system prompt (v0, built from the validator's own word lists) and the same JSON schema for every model.
 - Each answer goes through the real S0.2 `QuestValidator`; failures are fed back for up to 3 attempts (D-005).
 - Effort `medium` for every model (Claude `output_config.effort`, OpenAI `reasoning_effort`).
 - Logged per call: tokens, list-price cost, latency (last HTTP attempt only).
-- isiXhosa Quests are written to a blind sheet (`xh-blind/`) for a fluent reader to score 1–5.
-- Not covered: the safety-review call, prompt tuning, more than 8 requests (S0.4 runs ~20 with ratings).
+- Not covered: isiXhosa (out of scope, Ntsika 2026-12-09; ignore any `xh-*` rows from a run made before that), the safety-review call, prompt tuning, more than 8 requests (S0.4 runs ~20 with ratings).
 
 ## 3. Results
 

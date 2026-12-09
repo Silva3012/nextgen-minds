@@ -1,6 +1,6 @@
 # D-010 provider spike (throwaway)
 
-Generates the same 8 Quests (4 English, 4 isiXhosa) with each model in `providers.json`, validates every
+Generates the same 8 English Quests with each model in `providers.json`, validates every
 answer with the real S0.2 `QuestValidator`, retries up to 3 times with the rule failures, and writes a report.
 It is not in `NextGenMinds.slnx`, so CI does not build it. No new packages: both APIs are called with `HttpClient`.
 
@@ -28,10 +28,10 @@ git push
 az group delete -n rg-nextgenminds-spike --yes --no-wait
 ```
 
-Options: `--dry-run` (fake provider, checks the harness), `--only sonnet` (one provider), `--requests en-1,xh-1`.
+Options: `--dry-run` (fake provider, checks the harness), `--only sonnet` (one provider), `--requests en-1,en-2`.
 
 ## Output (`results/<time>/`)
 
-- `report.md`: pass rates (first try and within 3), en vs xh, cost per request, tokens, latency, rule failures.
+- `report.md`: pass rates (first try and within 3), cost per request, tokens, latency, rule failures.
 - `quests/<provider>/<id>.md|json`: every final Quest, readable.
-- `xh-blind/`: the isiXhosa Quests under codes X01… with `ratings.csv` for a fluent reader. `xh-blind-key.csv` says which model wrote which; don't open it until the ratings are done.
+- isiXhosa is out of scope (Ntsika, 2026-12-09). Results from an earlier run that include `xh-*` Quests: ignore those rows.
