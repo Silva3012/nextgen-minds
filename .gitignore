@@ -100,3 +100,8 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 *.lnk
+
+# ---------- Eval runner ----------
+# Reports are generated; commit one on purpose with `git add -f`. See backend/evals/reports/README.md.
+backend/evals/reports/*
+!backend/evals/reports/README.md
