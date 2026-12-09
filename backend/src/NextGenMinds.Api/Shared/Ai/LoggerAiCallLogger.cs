@@ -1,0 +1,31 @@
+using Microsoft.Extensions.Logging;
+
+namespace NextGenMinds.Api.Shared.Ai;
+
+/// <summary>v1 <see cref="IAiCallLogger"/>: one structured log entry per call.</summary>
+public sealed partial class LoggerAiCallLogger(ILogger<LoggerAiCallLogger> logger) : IAiCallLogger
+{
+    public void Log(AiCallRecord call) =>
+        LogCall(
+            call.Purpose,
+            call.PromptVersion,
+            call.Model,
+            call.InputTokens,
+            call.OutputTokens,
+            call.CostUsd,
+            (long)call.Latency.TotalMilliseconds,
+            call.Outcome);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "AI call {Purpose} prompt {PromptVersion} model {Model} tokens in {InputTokens} out {OutputTokens} cost USD {CostUsd} latency {LatencyMs} ms outcome {Outcome}")]
+    private partial void LogCall(
+        string purpose,
+        string promptVersion,
+        string model,
+        long inputTokens,
+        long outputTokens,
+        decimal costUsd,
+        long latencyMs,
+        string outcome);
+}
