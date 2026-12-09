@@ -1,6 +1,33 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Families.Model;
+using NextGenMinds.Api.Modules.Families.Persistence;
+using NextGenMinds.Api.Shared.Tenancy;
 
 namespace NextGenMinds.Api.Shared.Persistence;
 
 /// <summary>The single application DbContext. Modules add their entities and schemas to it.</summary>
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options);
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser currentUser)
+    : IdentityUserContext<Adult, Guid>(options), IDataProtectionKeyContext, ITenantScope
+{
+    public const string PlatformSchema = "platform";
+
+    public DbSet<Family> Families => Set<Family>();
+
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    /// <inheritdoc />
+    public Guid? CurrentFamilyId => currentUser.FamilyId;
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.ApplyFamiliesModel();
+        builder.Entity<DataProtectionKey>().ToTable("DataProtectionKeys", PlatformSchema);
+
+        // Last, so it sees every entity the modules added.
+        builder.ApplyTenantQueryFilters(this);
+    }
+}
