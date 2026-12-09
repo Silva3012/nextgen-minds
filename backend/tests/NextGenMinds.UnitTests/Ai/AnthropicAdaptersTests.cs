@@ -57,12 +57,17 @@ public sealed class AnthropicAdaptersTests
     {
         var reviewer = new AnthropicSafetyReviewer(KeylessCaller(), new PromptLoader());
 
-        var result = await reviewer.ReviewAsync("{}", CancellationToken.None);
+        var result = await reviewer.ReviewAsync("{}", RuleValues(), CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal(AiPurposes.SafetyReview, result.Error.Call.Purpose);
         Assert.Equal(AiCallOutcomes.NotConfigured, result.Error.Call.Outcome);
+        // Reaching the "no key" failure means the system and request sections rendered with every placeholder filled.
+        Assert.Equal("v2", result.Error.Call.PromptVersion);
     }
+
+    private static IReadOnlyDictionary<string, string> RuleValues() =>
+        QuestPromptValues.Create(QuestFixtures.Data, new QuestRulesOptions());
 
     [Fact]
     public void Create_CommittedSchema_DropsHeaderKeywordsTypesEnumsAndNarrowsLanguage()

@@ -16,12 +16,21 @@ internal static class QuestMarkdown
         var text = new StringBuilder();
         AppendRequest(text, request);
 
-        text.AppendLine(CultureInfo.InvariantCulture, $"# {quest.Title}").AppendLine();
+        AppendQuest(text, quest, "#");
+        AppendRatingPointer(text, request);
+        return text.ToString();
+    }
+
+    private static void AppendQuest(StringBuilder text, Quest quest, string h1)
+    {
+        var h2 = h1 + "#";
+        var h3 = h2 + "#";
+        text.AppendLine(CultureInfo.InvariantCulture, $"{h1} {quest.Title}").AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"**Driving question:** {quest.DrivingQuestion}").AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"**Interests:** {string.Join(", ", quest.Interests)}").AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"**Plan:** {quest.Sessions} sessions of {quest.MinutesPerSession} minutes, for ages {quest.AgeBand}.").AppendLine();
 
-        text.AppendLine("## Materials").AppendLine();
+        text.AppendLine(h2 + " Materials").AppendLine();
         foreach (var material in quest.Materials)
         {
             text.AppendLine(CultureInfo.InvariantCulture, $"- {material.Item} (about R{Money(material.EstimatedCostZar)})");
@@ -29,24 +38,21 @@ internal static class QuestMarkdown
 
         text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"Estimated total: R{Money(quest.EstimatedTotalCostZar)}").AppendLine();
 
-        AppendList(text, "Steps for the adult", quest.AdultSteps);
-        AppendList(text, "Safety notes", quest.SafetyNotes);
+        AppendList(text, h2, "Steps for the adult", quest.AdultSteps);
+        AppendList(text, h2, "Safety notes", quest.SafetyNotes);
 
-        text.AppendLine("## Missions").AppendLine();
+        text.AppendLine(h2 + " Missions").AppendLine();
         foreach (var mission in quest.Missions.OrderBy(mission => mission.Order))
         {
-            AppendMission(text, mission);
+            AppendMission(text, mission, h3);
         }
 
-        text.AppendLine("## The Show").AppendLine();
+        text.AppendLine(h2 + " The Show").AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"- **Audience:** {quest.Show.Audience}");
         text.AppendLine(CultureInfo.InvariantCulture, $"- **Format:** {quest.Show.Format}").AppendLine();
-
-        AppendRatingPointer(text, request);
-        return text.ToString();
     }
 
-    public static string RenderFailure(EvalRequest request, QuestGenerationFailure failure)
+    public static string RenderFailure(EvalRequest request, QuestGenerationFailure failure, BlockedDraft? blocked = null)
     {
         var text = new StringBuilder();
         AppendRequest(text, request);
@@ -66,7 +72,27 @@ internal static class QuestMarkdown
         }
 
         text.AppendLine("Nothing here to rate: this request counts as not passed.");
+        if (blocked is not null)
+        {
+            AppendBlocked(text, blocked);
+        }
+
         return text.ToString();
+    }
+
+    private static void AppendBlocked(StringBuilder text, BlockedDraft blocked)
+    {
+        text.AppendLine().AppendLine("---").AppendLine();
+        text.AppendLine("## The Quest the safety review blocked").AppendLine();
+        text.AppendLine("Read it against the reasons above to check whether the objection is fair.").AppendLine();
+        if (blocked.Quest is not null)
+        {
+            AppendQuest(text, blocked.Quest, "###");
+            return;
+        }
+
+        text.AppendLine("It could not be read back as a Quest, so here is the raw JSON.").AppendLine();
+        text.AppendLine("```json").AppendLine(blocked.Json).AppendLine("```");
     }
 
     private static void AppendRequest(StringBuilder text, EvalRequest request)
@@ -75,9 +101,9 @@ internal static class QuestMarkdown
         text.AppendLine(CultureInfo.InvariantCulture, $"> Why it is in the set: {request.Why}").AppendLine();
     }
 
-    private static void AppendMission(StringBuilder text, Mission mission)
+    private static void AppendMission(StringBuilder text, Mission mission, string heading)
     {
-        text.AppendLine(CultureInfo.InvariantCulture, $"### {mission.Order}. {mission.Title} ({mission.Pillar}, {mission.Minutes} min)").AppendLine();
+        text.AppendLine(CultureInfo.InvariantCulture, $"{heading} {mission.Order}. {mission.Title} ({mission.Pillar}, {mission.Minutes} min)").AppendLine();
         for (var i = 0; i < mission.Steps.Count; i++)
         {
             text.AppendLine(CultureInfo.InvariantCulture, $"{i + 1}. {mission.Steps[i]}");
@@ -87,9 +113,9 @@ internal static class QuestMarkdown
         text.AppendLine(CultureInfo.InvariantCulture, $"**Skills:** {string.Join(", ", mission.Skills)}").AppendLine();
     }
 
-    private static void AppendList(StringBuilder text, string heading, IReadOnlyList<string> items)
+    private static void AppendList(StringBuilder text, string level, string heading, IReadOnlyList<string> items)
     {
-        text.AppendLine(CultureInfo.InvariantCulture, $"## {heading}").AppendLine();
+        text.AppendLine(CultureInfo.InvariantCulture, $"{level} {heading}").AppendLine();
         foreach (var item in items)
         {
             text.AppendLine(CultureInfo.InvariantCulture, $"- {item}");

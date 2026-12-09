@@ -7,12 +7,12 @@ namespace NextGenMinds.Api.Shared.Ai.Anthropic;
 
 /// <summary>
 /// A second, separate model call that reads a Quest and returns <c>{ "safe": bool, "concerns": [string] }</c>
-/// using <c>prompts/safety-review/v1.md</c>.
+/// using <c>prompts/safety-review/v2.md</c>.
 /// </summary>
 public sealed class AnthropicSafetyReviewer(AnthropicStructuredCaller caller, PromptLoader prompts) : ISafetyReviewer
 {
     private const string PromptName = "safety-review";
-    private const string PromptVersion = "v1";
+    private const string PromptVersion = "v2";
 
     private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web)
     {
@@ -35,9 +35,12 @@ public sealed class AnthropicSafetyReviewer(AnthropicStructuredCaller caller, Pr
 
     private readonly Lazy<PromptTemplate> _prompt = new(() => prompts.Load(PromptName, PromptVersion));
 
-    public async Task<Result<AiOutput<SafetyVerdict>, AiFailure>> ReviewAsync(string questJson, CancellationToken cancellationToken)
+    public async Task<Result<AiOutput<SafetyVerdict>, AiFailure>> ReviewAsync(
+        string questJson,
+        IReadOnlyDictionary<string, string> ruleValues,
+        CancellationToken cancellationToken)
     {
-        var values = new Dictionary<string, string>(StringComparer.Ordinal) { ["quest"] = questJson };
+        var values = new Dictionary<string, string>(ruleValues, StringComparer.Ordinal) { ["quest"] = questJson };
         var messages = new List<MessageParam> { new UserMessageParam { Content = _prompt.Value.Render("request", values) } };
 
         var reply = await caller.CallAsync(

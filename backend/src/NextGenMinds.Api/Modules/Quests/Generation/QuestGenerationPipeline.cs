@@ -36,7 +36,7 @@ public sealed partial class QuestGenerationPipeline(
             return Result<Quest, QuestGenerationFailure>.Failure(draft.Error);
         }
 
-        var review = await safetyReviewer.ReviewAsync(draft.Value.Json, cancellationToken);
+        var review = await safetyReviewer.ReviewAsync(draft.Value.Json, _ruleValues, cancellationToken);
         if (review.IsFailure)
         {
             callLogger.Log(review.Error.Call);

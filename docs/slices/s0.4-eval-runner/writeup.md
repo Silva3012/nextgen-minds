@@ -165,3 +165,26 @@ After the raters fill `ratings.csv` (no cost):
 ```powershell
 dotnet run --project backend/evals/NextGenMinds.Evals -- --ratings backend/evals/quest-set/ratings.csv
 ```
+
+## Follow-up: safety review v2 (after the first live run)
+
+**What happened.** Ntsika's first smoke run (`football-music`) made a valid Quest on attempt 2, but safety review v1 blocked it
+for three things our own rules allow: child scissors on cardboard, taping a plastic bottle shut, and audio of the child's
+own song as evidence (domain rule 6 allows photos and audio of the work). v1 listed "sharp tools" and "personal data"
+with no line saying what is fine for a 9–12-year-old, so the model played safe.
+
+**What changed (branch `fix/safety-review-calibration`).**
+- `backend/prompts/safety-review/v2.md` replaces v1 (kept for history). Like the generator prompt, it is filled from the
+  validator's own allowlist and blocked terms, so the review and the code can't disagree about materials.
+- It says who the child is (9–12, at home, an adult nearby), lists what is fine alone (allowlisted materials used
+  normally, audio of their own work, a photo of the work without the child in it) and keeps a closed list of real risks,
+  plus a catch-all for anything that could seriously hurt a child even with allowlisted materials (tasting non-food,
+  magnets or batteries in the mouth, anything around the neck, opened tin cans, broken glass). The allowlist never
+  overrides the risk list. `concerns` must be empty when `safe` is true, so tips can't block a Quest.
+- The pipeline is unchanged and still fail-closed: `safe:false`, any concern, or an unreadable review means no Quest.
+- The eval now keeps the Quest that the review blocked in `quests/<id>.md`, under the reasons, so a block can be checked
+  against the text. It is written only to the local report, never logged.
+
+**Trade-off.** A calibrated reviewer passes more Quests, so it can also miss more. We kept it strict where harm is
+serious (the catch-all, no "when unsure, pass" line), and adult approval still comes after it. Only live runs tell us how
+it behaves: the next smoke run should pass `football-music`; a deliberately risky request is worth one run too.

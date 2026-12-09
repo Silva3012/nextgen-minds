@@ -33,7 +33,10 @@ internal sealed class FakeSafetyReviewer(Result<AiOutput<SafetyVerdict>, AiFailu
 
     public string? ReviewedJson { get; private set; }
 
-    public Task<Result<AiOutput<SafetyVerdict>, AiFailure>> ReviewAsync(string questJson, CancellationToken cancellationToken)
+    public Task<Result<AiOutput<SafetyVerdict>, AiFailure>> ReviewAsync(
+        string questJson,
+        IReadOnlyDictionary<string, string> ruleValues,
+        CancellationToken cancellationToken)
     {
         Calls++;
         ReviewedJson = questJson;

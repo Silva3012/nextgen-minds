@@ -54,3 +54,10 @@ Both blocking items fixed and tested; non-blocking changes correct. Non-blocking
 
 ## 2026-12-09 10:05 — PR opened
 [PR #14](https://github.com/Silva3012/nextgen-minds/pull/14) into develop. Write-up committed. Waiting on Ntsika: merge, live run, ratings.
+
+## 2026-12-09 10:15 — first live smoke run (Ntsika): generation.unsafe
+`--limit 1` (football-music, 6×45): validator passed on attempt 2, then safety review v1 blocked it. US$0.0048, 36 s. Concerns: child scissors on cardboard; taping and shaking a plastic bottle ("choking-adjacent"); audio of the child's own voice/song ("personal data"). All three are false positives against our own rules (allowlist; domain rule 6; generator rule 10).
+
+## 2026-12-09 10:40 — fix: safety review v2 (branch `fix/safety-review-calibration`)
+Backend: `prompts/safety-review/v2.md` filled with the validator's allowlist and blocked terms (`ISafetyReviewer.ReviewAsync` takes the rule values), calibrated allowances, empty concerns when safe; pipeline still fail-closed. Eval keeps the blocked Quest in `quests/<id>.md`. Orchestrator removed "when unsure, set safe to true".
+Review: CHANGES REQUESTED (catch-all for serious harm with allowlisted materials; allowlist must not override the risk list; photo of the work only without the child; drop "balloons" from the examples). Applied with the Reviewer's exact wording plus a test pinning them. 325 unit + 6 integration pass; build and format clean.
