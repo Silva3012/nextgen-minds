@@ -28,3 +28,8 @@ Gap (non-blocking): generated `ProblemDetails` has no `code` property; frontend 
 All 10 acceptance criteria pass (tests or live Playwright check at 390 px and 1280 px, keyboard-only sign-up included). Added `SignUpEdgeCaseTests` (15 cases: lengths, missing consent, case-insensitive email, cookie flags outside Development, sign-out). Backend 341 unit + 37 integration green; frontend lint/typecheck/27 tests/format/build green. No PII in API logs.
 Defect 1 (frontend, minor): top-nav links (28 px, 23 px), consent checkbox (22 px) and the inline privacy link are under the 44 px touch-target rule. Routed to frontend with the review findings.
 Housekeeping: `frontend/AGENTS.md` is written by `next dev` on every run; removed and added to `.gitignore`.
+
+## 2026-12-09 12:45 — review verdict: CHANGES REQUESTED (1 blocking)
+Blocking: `SignUpFailure.cs` holds two public types (split `SignUpFailureKind`). Security, tenancy, migrations, module rules, logging and frontend standards checked with no breach.
+Routed in the same round: backend — allow any email characters Identity's username rule rejects (e.g. `o'brien@…`), wire `SecurityStampValidator` so sign-out invalidates copied cookies, `TryAdd` for cross-cutting registrations; frontend — 44 px touch targets (QA defect 1), send a signed-in parent from `/signin` and `/signup` to `/parent`, reuse `PrimaryButton` in `ParentWelcome`.
+Left for later (in the write-up): sign-in timing/423 enumeration and lockout-DoS (revisit with IP rate limiting before production), `__Host-` cookie prefix, shared Testcontainers fixture, API-exposed consent version. S1.2 must set `FamilyId` from `ICurrentUser`, never the body, with a cross-family 404 test.
