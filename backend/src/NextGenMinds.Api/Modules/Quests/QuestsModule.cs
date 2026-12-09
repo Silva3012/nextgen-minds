@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Modules.Quests.Validation.Rules;
 
@@ -27,6 +28,9 @@ public static class QuestsModule
         services.AddSingleton<IQuestRule, LanguageRule>();
 
         services.AddSingleton<IQuestValidator, QuestValidator>();
+
+        // Needs IQuestGenerator, ISafetyReviewer and IAiCallLogger from AddAnthropicAi (or fakes in tests).
+        services.AddSingleton<IQuestGenerationPipeline, QuestGenerationPipeline>();
         return services;
     }
 }

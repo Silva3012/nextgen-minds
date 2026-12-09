@@ -13,6 +13,8 @@ COPY backend/src/NextGenMinds.Api/NextGenMinds.Api.csproj backend/src/NextGenMin
 RUN dotnet restore backend/src/NextGenMinds.Api/NextGenMinds.Api.csproj
 
 COPY backend/src/ backend/src/
+COPY backend/prompts/ backend/prompts/
+COPY backend/schemas/ backend/schemas/
 RUN dotnet publish backend/src/NextGenMinds.Api/NextGenMinds.Api.csproj -c Release --no-restore -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

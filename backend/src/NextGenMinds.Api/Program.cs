@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Quests;
+using NextGenMinds.Api.Shared.Ai;
 using NextGenMinds.Api.Shared.Health;
 using NextGenMinds.Api.Shared.Persistence;
 
@@ -11,6 +12,7 @@ builder.Services.AddDbContext<AppDbContext>((sp, options) =>
     options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Postgres")));
 builder.Services.AddScoped<IDatabaseProbe, DatabaseProbe>();
 builder.Services.AddScoped<HealthService>();
+builder.Services.AddAnthropicAi(builder.Configuration);
 builder.Services.AddQuestsModule(builder.Configuration);
 
 var app = builder.Build();
