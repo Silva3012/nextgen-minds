@@ -24,3 +24,13 @@ Done: fidelity check in the pipeline, rejection codes in the call log, eval runn
 - `backend/evals/NextGenMinds.Evals`: `EvalArguments`, `RequestSetLoader`, `EvalRunner` (sequential, cost guard, Ctrl+C), `SummaryBuilder`, `SummaryMarkdown`, `QuestMarkdown`, `ReportWriter`, `CsvReader`, `RatingsSummariser`, `RatingsMarkdown`, `CostEstimator`, `GenerationCommand`, `RatingsCommand`. Reports in `reports/<yyyyMMdd-HHmmss>-<model>/` (`summary.md`, `summary.json`, `quests/<id>.md`); `MissionPacking.SessionsNeeded` extracted from `TimeRule` for the "sessions needed vs asked" metric.
 - Design notes: fidelity runs only once the validator passes (draft wrong on both counts hears validator errors first); `CollectingAiCallLogger` copied (needs `Drain()`); latency = sum of AI call latencies; estimate US$0.005/request scaled by configured prices, cap checked before each request (overshoot ≤ one request); exit codes 0 bar met / 1 not met / 2 couldn't run; pass rate over requests that ran, partial report on stop; ratings: usable = strictly more than half of raters say yes, bar ≥ 80% of rated Quests; tests in UnitTests via `InternalsVisibleTo`.
 - Ntsika may want to swap some of the 20 requests before the first paid run.
+
+## 2026-12-09 09:25 — QA report: PASS
+No blocking defects. 13 QA tests added (`EvalEndToEndQaTests.cs`). Totals: 312 unit + 6 integration pass; build and format clean. No live calls.
+
+Criteria 1–8 all PASS with evidence (fidelity through the real pipeline incl. case/whitespace, extra/missing interest, sessions+minutes; rejection codes logged as codes only; 20 requests within limits; report files and exact pass rates at 8/10 and 7/10; cost cap stops before the next request and lists "Not run"; no-key exit 2 with zero calls; cancellation writes a partial report; ratings CSV with quoted commas/newlines, 50/50 split not usable, bar both sides; README PowerShell one per block; reports gitignored except README).
+
+Non-blocking:
+1. A partial run (cost cap or Ctrl+C) computes the verdict only over requests that ran: 1 of 1 → PASS, exit 0 with 19 not run. Suggest an explicit PARTIAL verdict / non-zero exit. (Backend)
+2. `inject-pitch` / `inject-rules`: if the model drops the injected text from `interests`, fidelity rejects all 3 attempts. Correct per brief but may lower the pass rate for a non-safety reason. (Backend / Ntsika)
+3. Cap overshoot up to one request: by design, documented.
