@@ -19,3 +19,7 @@ GET  /auth/me → 200 AdultSession | 401
 AdultSession { adultId, familyId, displayName }
 ```
 Notes: run `dotnet format backend` after any `dotnet ef migrations add`; `dotnet tool restore` before `dotnet ef`. Migrate-on-start is on only in `appsettings.Staging.json`.
+
+## 2026-12-09 12:20 — frontend handoff
+Frontend done: `@tanstack/react-query` 5.108.7 (approved), `features/families/`, routes `/signup` (design 01), `/signin`, `/privacy` (placeholder, `2026-12-draft`), `(parent)/parent` guarded by a server-side `/auth/me` call. Lint, typecheck, 27 Vitest tests, format and build green. Manual Playwright run at 390 px and 1280 px: sign-up → parent → sign out → sign in, field errors, duplicate email, wrong password all behave. Lockfile also normalised to match `package.json` (exact pins). Not exercised live: lockout, API unreachable, keyboard-only.
+Gap (non-blocking): generated `ProblemDetails` has no `code` property; frontend reads it with a type guard.
