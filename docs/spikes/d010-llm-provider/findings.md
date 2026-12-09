@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Decision | [D-010](../../decisions/D-010-llm-provider.md) (Proposed) |
+| Decision | [D-010](../../decisions/D-010-llm-provider.md) (Accepted 2026-12-09: Anthropic API, Haiku 5.5) |
 | Options compared | (a) Anthropic API (Claude) · (b) Azure OpenAI · and a variant found on the way: (c) Claude through Microsoft Foundry |
 | Code | [`backend/spikes/D010.ProviderSpike`](../../../backend/spikes/D010.ProviderSpike/README.md) (throwaway, not in the solution) |
 | Status | Desk research done 2026-12-08. Claude-only run made 2026-12-09; it stopped early on a timeout, and there is no budget for a re-run. Results below are partial. |

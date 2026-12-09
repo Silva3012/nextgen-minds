@@ -29,3 +29,4 @@ Entry format:
 - 2026-12-08 15:25 — S0.1b — done: staging live and healthy after fixes #7–#10 (OIDC subject, DB capacity, DB region, DB name) — [S0.1b](../slices/s0.1b-staging-deploy/run-log.md)
 - 2026-12-08 16:10 — D-010 — provider spike started (Claude vs Azure OpenAI); desk research done, run pending — [findings](../spikes/d010-llm-provider/findings.md)
 - 2026-12-09 07:40 — scope — isiXhosa taken out of scope for now (Quests English only); D-010 spike made English-only and resilient to timeouts — [findings](../spikes/d010-llm-provider/findings.md)
+- 2026-12-09 07:50 — D-010 — accepted (Anthropic API, Claude Haiku 5.5 by default) — [D-010](../decisions/D-010-llm-provider.md)
