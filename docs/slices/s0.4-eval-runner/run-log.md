@@ -45,3 +45,9 @@ Blocking:
 Non-blocking: label subset runs (`--only`/`--limit`) so a smoke-run PASS isn't read as M0 evidence; fidelity rule is right for injection requests, but `inject-pitch` contains "; ", the prompt v1 interest delimiter (AnthropicQuestGenerator.cs:21) — fix the request now, JSON-array interests in prompt v2; stop when spent + estimate > cap; PASS/FAIL as named constants; "|" breaks Markdown tables (cosmetic). Product question for later: limit free-text interests at input (S2.x).
 
 Routed to Backend: blocking 1–2, plus subset label, `inject-pitch` text, estimate-aware cap, verdict constants.
+
+## 2026-12-09 09:50 — backend fixes (98d1b15, 83c052a, 7930e61)
+INCOMPLETE verdict + exit 3 on cap/Ctrl+C stop; interests listed as a JSON array in the fidelity message; subset headline "(subset: N of M, not M0 evidence)"; `inject-pitch` without "; "; cap stops when spent + estimate > cap; `Verdicts`/`ExitCodes` constants. Orchestrator re-ran gates: build and format clean, 318 unit + 6 integration pass.
+
+## 2026-12-09 09:55 — review verdict (second pass): APPROVE
+Both blocking items fixed and tested; non-blocking changes correct. Non-blocking left: say "nothing will run" when the cap is below one request's estimate; make `estimatedUsdPerRequest` a required parameter of `EvalRunner.RunAsync`. Exit codes: 0 bar met, 1 not met, 2 could not run, 3 incomplete.
