@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -28,16 +29,7 @@ export default function RootLayout({
             className={`${spaceGrotesk.variable} ${inter.variable}`}
         >
             <body className="min-h-screen">
-                <header className="border-b border-border">
-                    <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 gap-y-3 px-6 py-3.5">
-                        <span className="font-heading text-xl font-bold text-foreground">
-                            NextGen Minds
-                        </span>
-                    </div>
-                </header>
-                <main className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 pt-10 pb-16">
-                    {children}
-                </main>
+                <Providers>{children}</Providers>
             </body>
         </html>
     );
