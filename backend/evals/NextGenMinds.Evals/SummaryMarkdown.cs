@@ -13,13 +13,23 @@ internal static class SummaryMarkdown
         text.AppendLine(CultureInfo.InvariantCulture, $"- Model: `{summary.Model}`");
         text.AppendLine(CultureInfo.InvariantCulture, $"- Prompts: {string.Join("; ", summary.PromptVersions.Select(pair => $"{pair.Key} {pair.Value}"))}");
         text.AppendLine(CultureInfo.InvariantCulture, $"- Date (UTC): {summary.GeneratedAtUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}");
+        if (summary.IsSubset)
+        {
+            text.AppendLine(CultureInfo.InvariantCulture, $"- Subset: {summary.RequestsPlanned} of {summary.RequestsInSet} requests. A smoke run: its result is not M0 evidence.");
+        }
+
         text.AppendLine(CultureInfo.InvariantCulture, $"- Requests run: {summary.RequestsRun} of {summary.RequestsPlanned}");
         if (summary.SkippedRequestIds.Count > 0)
         {
             text.AppendLine(CultureInfo.InvariantCulture, $"- Stopped early because {summary.StoppedBecause}. Not run: {string.Join(", ", summary.SkippedRequestIds)}");
         }
 
-        text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"## Result: {summary.Verdict}").AppendLine();
+        text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"## Result: {summary.Headline}").AppendLine();
+        if (summary.Verdict == Verdicts.Incomplete)
+        {
+            text.AppendLine("The run stopped early, so it does not say whether the bar was met. The pass rate below covers only the requests that ran.").AppendLine();
+        }
+
         text.AppendLine(CultureInfo.InvariantCulture, $"- Pass rate (a Quest came back, no edits): {Count(summary.Passed, summary.RequestsRun)} = {Percent(summary.PassRate)}; the bar is {Percent(summary.Bar)}.");
         text.AppendLine(CultureInfo.InvariantCulture, $"- First-attempt pass rate (no retry needed): {Count(summary.PassedFirstAttempt, summary.RequestsRun)} = {Percent(summary.FirstAttemptPassRate)}");
         text.AppendLine("- This is the machine's half of the bar. The other half is the human ratings (`--ratings`).").AppendLine();

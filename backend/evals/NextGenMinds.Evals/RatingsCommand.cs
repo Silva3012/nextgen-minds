@@ -23,6 +23,6 @@ internal sealed class RatingsCommand(TextWriter output, TextWriter error)
         }
 
         await output.WriteAsync(RatingsMarkdown.Render(summary.Value));
-        return summary.Value.Verdict == "PASS" ? 0 : 1;
+        return summary.Value.Verdict == Verdicts.Pass ? ExitCodes.BarMet : ExitCodes.BarNotMet;
     }
 }

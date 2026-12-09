@@ -19,6 +19,10 @@ internal static class SummaryBuilder
         var totalCost = outcomes.Sum(outcome => outcome.CostUsd);
         var seconds = outcomes.Select(outcome => outcome.Latency.TotalSeconds).Order().ToList();
 
+        var verdict = run.Stopped != StopReason.None ? Verdicts.Incomplete
+            : outcomes.Count > 0 && passRate >= Bar ? Verdicts.Pass
+            : Verdicts.Fail;
+
         return new EvalSummary(
             info.Model,
             PromptVersions(outcomes),
@@ -37,7 +41,10 @@ internal static class SummaryBuilder
             firstAttempt,
             Rate(firstAttempt, outcomes.Count),
             Bar,
-            outcomes.Count > 0 && passRate >= Bar ? "PASS" : "FAIL",
+            verdict,
+            info.IsSubset ? $"{verdict} (subset: {info.RequestsPlanned} of {info.SetSize}, not M0 evidence)" : verdict,
+            info.SetSize,
+            info.IsSubset,
             RejectionCodesByAttempt(outcomes),
             outcomes
                 .Where(outcome => outcome.Failure is not null)

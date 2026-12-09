@@ -97,12 +97,59 @@ public sealed class GenerationCommandTests : IDisposable
     {
         var pipeline = new ScriptedPipeline(_logger, EvalData.Pass(0.03m), EvalData.Pass(0.03m), EvalData.Pass(0.03m));
 
-        await Command(pipeline).ExecuteAsync(Options(maxCost: 0.05m), CancellationToken.None);
+        var code = await Command(pipeline).ExecuteAsync(Options(maxCost: 0.05m), CancellationToken.None);
 
+        Assert.Equal(3, code);
+        Assert.Contains("INCOMPLETE", _output.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("PASS", _output.ToString(), StringComparison.Ordinal);
         Assert.Equal(2, pipeline.Requests.Count);
         Assert.Contains("stopped early because the cost cap was reached; 1 request(s) were not run", _output.ToString(), StringComparison.Ordinal);
         var folder = Assert.Single(Directory.GetDirectories(ReportsRoot));
         Assert.Contains("Not run: c", await File.ReadAllTextAsync(Path.Combine(folder, "summary.md")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_NextRequestWouldPassTheCap_StopsBeforeItAndExitsThree()
+    {
+        // Spent 0.03 after r1; estimate 0.005 each; cap 0.034: 0.03 + 0.005 > 0.034, so r2 never starts.
+        var pipeline = new ScriptedPipeline(_logger, EvalData.Pass(0.03m), EvalData.Pass(0.03m));
+
+        var code = await Command(pipeline).ExecuteAsync(Options(maxCost: 0.034m), CancellationToken.None);
+
+        Assert.Equal(3, code);
+        Assert.Single(pipeline.Requests);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_CancelledMidRun_IsIncompleteAndExitsThree()
+    {
+        using var cancel = new CancellationTokenSource();
+        var pipeline = new ScriptedPipeline(_logger, EvalData.Pass(), EvalData.Pass(), EvalData.Pass());
+        pipeline.AfterRequest = () => cancel.Cancel();
+
+        var code = await Command(pipeline).ExecuteAsync(Options(), cancel.Token);
+
+        Assert.Equal(3, code);
+        Assert.Single(pipeline.Requests);
+        Assert.Contains("INCOMPLETE", _output.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("PASS", _output.ToString(), StringComparison.Ordinal);
+        var folder = Assert.Single(Directory.GetDirectories(ReportsRoot));
+        Assert.Contains("## Result: INCOMPLETE", await File.ReadAllTextAsync(Path.Combine(folder, "summary.md")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_SubsetRun_SaysSoInTheHeadlineAndKeepsTheExitCode()
+    {
+        var pipeline = new ScriptedPipeline(_logger, EvalData.Pass());
+
+        var code = await Command(pipeline).ExecuteAsync(Options(limit: 1), CancellationToken.None);
+
+        Assert.Equal(0, code);
+        Assert.Contains("PASS (subset: 1 of 3, not M0 evidence)", _output.ToString(), StringComparison.Ordinal);
+        var folder = Assert.Single(Directory.GetDirectories(ReportsRoot));
+        var markdown = await File.ReadAllTextAsync(Path.Combine(folder, "summary.md"));
+        Assert.Contains("Subset: 1 of 3 requests", markdown, StringComparison.Ordinal);
+        Assert.Contains("## Result: PASS (subset: 1 of 3, not M0 evidence)", markdown, StringComparison.Ordinal);
     }
 
     [Fact]

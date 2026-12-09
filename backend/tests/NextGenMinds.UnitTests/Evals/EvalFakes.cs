@@ -18,6 +18,9 @@ internal sealed class ScriptedPipeline(CollectingAiCallLogger logger, params Ste
 
     public List<QuestRequest> Requests { get; } = [];
 
+    /// <summary>Runs after each request is answered (for example, to cancel mid-run).</summary>
+    public Action? AfterRequest { get; set; }
+
     public Task<Result<Quest, QuestGenerationFailure>> GenerateAsync(QuestRequest request, CancellationToken cancellationToken)
     {
         Requests.Add(request);
@@ -27,6 +30,7 @@ internal sealed class ScriptedPipeline(CollectingAiCallLogger logger, params Ste
             logger.Log(call);
         }
 
+        AfterRequest?.Invoke();
         return Task.FromResult(step.Result);
     }
 }

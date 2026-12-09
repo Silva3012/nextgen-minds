@@ -169,10 +169,10 @@ public sealed class EvalEndToEndQaTests : IDisposable
     [Fact]
     public async Task Run_CostCapReached_StopsBeforeTheNextRequestAndListsTheOnesNotRun()
     {
-        // Each fake call costs 0.001; a passing request is generator + review = 0.002. Cap 0.003: r1 (0.002) and r2 (0.004), then stop.
+        // Each fake call costs 0.001; a passing request is generator + review = 0.002. Estimate 0.005, cap 0.007: r1 (0.002) and r2 (0.004) start, then 0.004 + 0.005 is over the cap, so stop.
         var generator = new FakeQuestGenerator(Draft(Good()), Draft(Good()), Draft(Good()), Draft(Good()), Draft(Good()));
 
-        await Command(Pipeline(generator, FakeSafetyReviewer.Safe()), RequestsFile(5)).ExecuteAsync(Options(maxCost: 0.003m), CancellationToken.None);
+        await Command(Pipeline(generator, FakeSafetyReviewer.Safe()), RequestsFile(5)).ExecuteAsync(Options(maxCost: 0.007m), CancellationToken.None);
 
         var folder = Assert.Single(Directory.GetDirectories(ReportsRoot));
         var json = ReadSummary(folder);
@@ -211,7 +211,8 @@ public sealed class EvalEndToEndQaTests : IDisposable
         Assert.Equal(["r2", "r3", "r4", "r5"], json.GetProperty("skippedRequestIds").EnumerateArray().Select(e => e.GetString()!).ToArray());
         Assert.Contains("cancelled", json.GetProperty("stoppedBecause").GetString(), StringComparison.Ordinal);
         Assert.Single(Directory.GetFiles(Path.Combine(folder, "quests")));
-        Assert.Equal(0, code); // 1 of 1 that ran passed; a partial run still reports honestly
+        Assert.Equal(3, code); // INCOMPLETE: a stopped run never claims the bar was met
+        Assert.Equal("INCOMPLETE", json.GetProperty("verdict").GetString());
         Assert.Contains("were not run", _output.ToString(), StringComparison.Ordinal);
     }
 

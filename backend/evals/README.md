@@ -31,13 +31,14 @@ dotnet run --project backend/evals/NextGenMinds.Evals -- --limit 1
 
 Costs about US$0.10 on Haiku 5.5 and takes about 10 to 15 minutes (requests run one after another).
 Before the first call the runner prints the number of requests and the estimated cost.
-It stops before the next request if the spend reaches the cap, which is US$0.50 unless you change it.
+Before each request it checks the spend so far plus the estimated cost of that request. If that would go over the cap (US$0.50 unless you change it), it stops, so the cap is only passed if a request costs more than estimated.
 
 ```powershell
 dotnet run --project backend/evals/NextGenMinds.Evals -- --max-cost-usd 0.50
 ```
 
 Other options: `--only football-music,dinosaurs` runs just those ids; `--limit 5` runs the first five.
+A run of fewer than all the requests is a subset. Its summary says "Subset: N of M requests" and its headline reads for example `PASS (subset: 1 of 20, not M0 evidence)`. Only a full run counts towards M0.
 
 The report goes to `backend/evals/reports/<date-time>-<model>/` (not committed; see `reports/README.md`):
 
@@ -61,7 +62,9 @@ A Quest counts as usable when more than half of its raters say yes to "usable wi
 The overall result is PASS when at least 80% of the rated Quests are usable.
 The row whose `quest_id` is `EXAMPLE` is ignored.
 
-Exit codes for both modes: 0 the bar was met, 1 it was not, 2 the run could not start (bad input, no key, missing file).
+Exit codes: 0 the bar was met, 1 it was not, 2 the run could not start (bad input, no key, missing file).
+A generation run that stops early (cost cap or Ctrl+C) is `INCOMPLETE` and exits 3: it does not say whether the bar was met. The report still shows the pass rate over the requests that ran and lists the ones "Not run".
+A subset run uses the same exit codes as a full run; only its headline and summary mark it as not M0 evidence.
 
 ## Rater guide
 

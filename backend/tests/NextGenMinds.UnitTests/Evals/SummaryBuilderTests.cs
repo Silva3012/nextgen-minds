@@ -31,6 +31,35 @@ public sealed class SummaryBuilderTests
     }
 
     [Fact]
+    public async Task Build_RunStoppedByTheCostCap_IsIncompleteWithThePartialPassRate()
+    {
+        var logger = new CollectingAiCallLogger();
+        var requests = Enumerable.Range(1, 5).Select(i => EvalData.Request($"r{i}")).ToList();
+        var run = await new EvalRunner(new ScriptedPipeline(logger, Passes(5)), logger)
+            .RunAsync(requests, 0.003m, null, CancellationToken.None);
+
+        var summary = SummaryBuilder.Build(new RunInfo("m", _now, 5), run);
+
+        Assert.Equal(Verdicts.Incomplete, summary.Verdict);
+        Assert.Equal(1.0, summary.PassRate, 3);
+        Assert.NotEmpty(summary.SkippedRequestIds);
+    }
+
+    [Fact]
+    public async Task Build_FewerRequestsThanTheSet_LabelsTheHeadlineAsASubset()
+    {
+        var logger = new CollectingAiCallLogger();
+        var run = await new EvalRunner(new ScriptedPipeline(logger, Passes(1)), logger)
+            .RunAsync([EvalData.Request("r1")], 1m, null, CancellationToken.None);
+
+        var summary = SummaryBuilder.Build(new RunInfo("m", _now, 1, 20), run);
+
+        Assert.True(summary.IsSubset);
+        Assert.Equal("PASS (subset: 1 of 20, not M0 evidence)", summary.Headline);
+        Assert.Equal(Verdicts.Pass, summary.Verdict);
+    }
+
+    [Fact]
     public async Task Build_SevenOfTenPass_IsFail()
     {
         var summary = await BuildAsync(10, [.. Passes(7), .. Enumerable.Repeat(EvalData.Fail(QuestGenerationErrorCodes.Unsafe), 3)]);

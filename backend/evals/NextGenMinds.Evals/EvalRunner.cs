@@ -3,8 +3,9 @@ using NextGenMinds.Api.Modules.Quests.Generation;
 namespace NextGenMinds.Evals;
 
 /// <summary>
-/// Runs the real pipeline once per request, one after the other. Before each request it checks the spend so far
-/// against the cap, so one run can never go far over it (at most one request's cost).
+/// Runs the real pipeline once per request, one after the other. Before each request it stops if the spend so far
+/// plus the estimated cost of that request would go over the cap, so the cap is not overshot unless a request costs
+/// more than estimated.
 /// </summary>
 internal sealed class EvalRunner(IQuestGenerationPipeline pipeline, CollectingAiCallLogger calls)
 {
@@ -12,7 +13,8 @@ internal sealed class EvalRunner(IQuestGenerationPipeline pipeline, CollectingAi
         IReadOnlyList<EvalRequest> requests,
         decimal maxCostUsd,
         Action<RequestOutcome>? onFinished,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        decimal estimatedUsdPerRequest = 0m)
     {
         var outcomes = new List<RequestOutcome>();
         var spent = 0m;
@@ -24,7 +26,7 @@ internal sealed class EvalRunner(IQuestGenerationPipeline pipeline, CollectingAi
                 return new RunResult(outcomes, Skipped(requests, i), StopReason.Cancelled);
             }
 
-            if (spent >= maxCostUsd)
+            if (spent >= maxCostUsd || spent + estimatedUsdPerRequest > maxCostUsd)
             {
                 return new RunResult(outcomes, Skipped(requests, i), StopReason.CostCap);
             }

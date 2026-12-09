@@ -72,7 +72,7 @@ internal static class RatingsSummariser
         var usable = quests.Count(quest => quest.Usable);
         var share = (double)usable / quests.Count;
         return Result<RatingsSummary, IReadOnlyList<string>>.Success(
-            new RatingsSummary(quests, usable, share, Bar, share >= Bar ? "PASS" : "FAIL"));
+            new RatingsSummary(quests, usable, share, Bar, share >= Bar ? Verdicts.Pass : Verdicts.Fail));
     }
 
     private static QuestRatingSummary Summarise(IGrouping<string, Rating> group)
