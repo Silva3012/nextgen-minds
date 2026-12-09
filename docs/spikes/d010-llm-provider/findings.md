@@ -5,7 +5,7 @@
 | Decision | [D-010](../../decisions/D-010-llm-provider.md) (Proposed) |
 | Options compared | (a) Anthropic API (Claude) · (b) Azure OpenAI · and a variant found on the way: (c) Claude through Microsoft Foundry |
 | Code | [`backend/spikes/D010.ProviderSpike`](../../../backend/spikes/D010.ProviderSpike/README.md) (throwaway, not in the solution) |
-| Status | Desk research done 2026-12-08. Ntsika chose to run Claude only (Azure OpenAI not measured). Measured results: pending the run. |
+| Status | Desk research done 2026-12-08. Claude-only run made 2026-12-09; it stopped early on a timeout, and there is no budget for a re-run. Results below are partial. |
 
 Facts are marked with a source. Estimates and judgements say so.
 
@@ -52,6 +52,29 @@ POPIA residency for real child data is a production decision either way: neither
 - Logged per call: tokens, list-price cost, latency (last HTTP attempt only).
 - Not covered: isiXhosa (out of scope, Ntsika 2026-12-09; ignore any `xh-*` rows from a run made before that), the safety-review call, prompt tuning, more than 8 requests (S0.4 runs ~20 with ratings).
 
-## 3. Results
+## 3. Results (partial run, 2026-12-09, English requests only)
 
-_Pending the run._
+Taken from Ntsika's console output. The run stopped when one Sonnet call hit the 300 s client timeout, so no report or
+Quest files were written. That run used the old request list, so `xh-*` rows also appeared; they are out of scope and left out here.
+
+| Model | English Quests done | Passed within 3 attempts | Passed first try | Avg attempts | Cost per Quest, USD (incl. retries) | Range |
+| --- | --- | --- | --- | --- | --- | --- |
+| Claude Haiku 5.5 | 4 (en-1…4) | 4/4 | 1/4 | 1.75 | 0.0033 | 0.0016–0.0042 |
+| Claude Sonnet 5.5 | 2 (en-1, en-2; en-3 timed out) | 2/2 | 0/2 | 2.0 | 0.058 | 0.053–0.062 |
+| Claude Opus 5.5 | 4 (en-1…4) | 4/4 | 1/4 | 1.75 | 0.122 | 0.060–0.148 |
+
+What this shows:
+- **Every model met the rules within 3 attempts.** Structured output worked every time (no schema failures stopped a run).
+- **Most first tries failed, on every model.** That points at the v0 prompt and rules, not the model. The failing rule codes were not saved; S0.3/S0.4 tune the prompt.
+- **Cost:** Haiku is about 17× cheaper than Sonnet and about 35× cheaper than Opus per Quest. At roughly R18 to the dollar: Haiku ≈ R0.06, Sonnet ≈ R1.05, Opus ≈ R2.20 per Quest.
+- **Latency:** not captured (the report was never written); one Sonnet call took over 5 minutes.
+
+What it does not show: whether the Quests are *good* (no files were saved to read), and nothing statistically firm (2–4 samples per model).
+That is S0.4's job: ~20 requests plus parent/teacher ratings, bar ≥ 80%. At Haiku prices that eval costs about US$0.10.
+
+## 4. Recommendation
+
+**Anthropic API, Claude Haiku 5.5 as the default generator and safety-review model.** It met the rules as reliably as the
+bigger models here, at a cost that suits a South African family product, and the S0.4 eval is nearly free with it. The model
+is one config value behind `IQuestGenerator`, so if S0.4's human ratings miss the bar, move the generator to Sonnet 5.5
+(about R1 a Quest) without code changes. Set a 10-minute client timeout and record timeouts as failures (as the spike now does).
