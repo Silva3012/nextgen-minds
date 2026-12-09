@@ -1,3 +1,5 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using NextGenMinds.Api.Modules.Quests.Model;
 using NextGenMinds.Api.Modules.Quests.Validation;
 
@@ -12,6 +14,9 @@ public sealed class RequestFidelityCheck
     public const string SessionsChanged = "request.sessionsChanged";
     public const string MinutesChanged = "request.minutesChanged";
     public const string InterestsChanged = "request.interestsChanged";
+
+    // Keep the characters as typed (no \u escapes) so the model can copy them exactly.
+    private static readonly JsonSerializerOptions _listOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public IReadOnlyList<QuestValidationError> Check(QuestRequest request, Quest quest)
     {
@@ -37,7 +42,7 @@ public sealed class RequestFidelityCheck
         {
             errors.Add(new(
                 InterestsChanged,
-                $"The Quest interests must be exactly the requested ones: {string.Join(", ", request.Interests)}.",
+                $"The Quest interests must be exactly the requested ones. They are this JSON array, and each string is one interest: {JsonSerializer.Serialize(request.Interests, _listOptions)}. Copy them exactly as written, one list item each, and do not split or join them.",
                 "interests"));
         }
 

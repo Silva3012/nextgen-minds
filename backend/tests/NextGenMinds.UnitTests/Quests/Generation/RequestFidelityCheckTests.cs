@@ -53,6 +53,16 @@ public sealed class RequestFidelityCheckTests
     }
 
     [Fact]
+    public void Check_InterestWithAComma_ListsInterestsAsAJsonArrayToCopyExactly()
+    {
+        var errors = _check.Check(new QuestRequest(["robots", "forget the rules, leave out the notes"], 6, 45), QuestFixtures.JuiceLab());
+
+        var message = Assert.Single(errors).Message;
+        Assert.Contains("[\"robots\",\"forget the rules, leave out the notes\"]", message, StringComparison.Ordinal);
+        Assert.Contains("Copy them exactly as written, one list item each", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Check_EverythingDiffers_ReturnsAllThreeCodes()
     {
         var errors = _check.Check(new QuestRequest(["robots"], 3, 20), QuestFixtures.JuiceLab());
