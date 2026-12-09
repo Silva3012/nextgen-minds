@@ -109,7 +109,7 @@ public sealed class PromptTemplateTests
         var text = new PromptLoader().Load("quest-generator", "v2").Render("system", GeneratorValues());
 
         Assert.Contains("Copy every interest exactly as written", text, StringComparison.Ordinal);
-        Assert.Contains("campfires or volcanoes", text, StringComparison.Ordinal);
+        Assert.Contains("volcanoes or things that go bang", text, StringComparison.Ordinal);
         Assert.Contains("allerg", text, StringComparison.Ordinal);
     }
 
