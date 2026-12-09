@@ -65,7 +65,10 @@ export function SignUpForm() {
                             {errors.emailTaken ? (
                                 <>
                                     {" "}
-                                    <Link href="/signin" className="underline">
+                                    <Link
+                                        href="/signin"
+                                        className="inline-block py-3.5 -my-3.5 underline"
+                                    >
                                         Sign in instead
                                     </Link>
                                 </>
@@ -85,7 +88,10 @@ export function SignUpForm() {
                 error={errors?.fields.password}
             />
             <div className="flex flex-col gap-1.5">
-                <div className="flex items-start gap-3">
+                <label
+                    htmlFor="consent"
+                    className="flex min-h-11 cursor-pointer items-center gap-3"
+                >
                     <input
                         id="consent"
                         name="consent"
@@ -96,21 +102,21 @@ export function SignUpForm() {
                         aria-describedby={
                             errors?.fields.consent ? "consent-error" : undefined
                         }
-                        className="mt-0.5 size-[22px] shrink-0 accent-accent"
+                        className="size-[22px] shrink-0 accent-accent"
                     />
-                    <label
-                        htmlFor="consent"
-                        className="py-0.5 text-[13px] leading-[1.45] text-muted"
-                    >
+                    <span className="py-0.5 text-[13px] leading-[1.45] text-muted">
                         I am this child&apos;s parent or guardian, and I consent
                         to NextGen Minds processing their information as set out
                         in the{" "}
-                        <Link href="/privacy" className="underline">
+                        <Link
+                            href="/privacy"
+                            className="inline-block py-3.5 -my-3.5 underline"
+                        >
                             privacy notice
                         </Link>
                         .
-                    </label>
-                </div>
+                    </span>
+                </label>
                 {errors?.fields.consent ? (
                     <p id="consent-error" className="text-sm text-warning">
                         {errors.fields.consent}

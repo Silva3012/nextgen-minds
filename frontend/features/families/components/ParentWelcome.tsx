@@ -1,3 +1,5 @@
+import { PrimaryButton } from "@/components/PrimaryButton";
+
 type ParentWelcomeProps = { displayName: string };
 
 export function ParentWelcome({ displayName }: ParentWelcomeProps) {
@@ -11,13 +13,9 @@ export function ParentWelcome({ displayName }: ParentWelcomeProps) {
                 <p className="text-muted">
                     Your family is ready. Adding a child comes next.
                 </p>
-                <button
-                    type="button"
-                    disabled
-                    className="h-[52px] rounded-full bg-accent px-7 text-base font-bold text-on-accent disabled:cursor-not-allowed disabled:opacity-60"
-                >
+                <PrimaryButton type="button" disabled>
                     Add a child (coming soon)
-                </button>
+                </PrimaryButton>
             </section>
         </div>
     );

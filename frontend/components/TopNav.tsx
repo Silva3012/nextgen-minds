@@ -9,7 +9,7 @@ export function TopNav({ children }: TopNavProps) {
             <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 py-3.5">
                 <Link
                     href="/"
-                    className="font-heading text-xl font-bold text-foreground hover:text-foreground"
+                    className="inline-flex min-h-11 items-center font-heading text-xl font-bold text-foreground hover:text-foreground"
                 >
                     NextGen Minds
                 </Link>

@@ -7,7 +7,10 @@ export default function PublicLayout({
     return (
         <>
             <TopNav>
-                <Link href="/signin" className="text-[15px] font-semibold">
+                <Link
+                    href="/signin"
+                    className="inline-flex min-h-11 items-center px-2 text-[15px] font-semibold"
+                >
                     Sign in
                 </Link>
             </TopNav>

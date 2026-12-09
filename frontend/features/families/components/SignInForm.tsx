@@ -67,7 +67,10 @@ export function SignInForm() {
             </PrimaryButton>
             <p className="text-sm text-muted">
                 New here?{" "}
-                <Link href="/signup" className="underline">
+                <Link
+                    href="/signup"
+                    className="inline-block py-3.5 -my-3.5 underline"
+                >
                     Create a family account
                 </Link>
             </p>

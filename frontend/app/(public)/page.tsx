@@ -16,8 +16,18 @@ export default async function HomePage() {
                     Here is how the app is doing right now.
                 </p>
                 <p className="flex flex-wrap gap-x-5 gap-y-2 pt-2 font-semibold">
-                    <Link href="/signup">Create a family account</Link>
-                    <Link href="/signin">Sign in</Link>
+                    <Link
+                        href="/signup"
+                        className="inline-flex min-h-11 items-center"
+                    >
+                        Create a family account
+                    </Link>
+                    <Link
+                        href="/signin"
+                        className="inline-flex min-h-11 items-center"
+                    >
+                        Sign in
+                    </Link>
                 </p>
             </div>
             <HealthStatus view={view} />
