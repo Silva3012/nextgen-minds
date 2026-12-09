@@ -6,3 +6,16 @@ Append-only, newest at the bottom.
 
 ## 2026-12-09 11:50 — slice started
 M1 plan approved by Ntsika ("go", 13:44 SAST). Approved with it: packages `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Microsoft.AspNetCore.DataProtection.EntityFrameworkCore`, npm `@tanstack/react-query`; [D-017](../../decisions/D-017-shared-result-shape.md) accepted; [D-019](../../decisions/D-019-staging-migrations.md) and [D-020](../../decisions/D-020-data-protection-keys.md) recorded as Accepted. Email confirmation and password reset out of M1. Privacy notice is a placeholder (`2026-12-draft`).
+
+## 2026-12-09 12:05 — backend handoff
+Backend done: Families module, Identity cookie auth, tenancy groundwork, first migration. 341 unit + 22 integration tests green. Lockout returns 423 `locked_out` (5th failure). No CSRF token: SameSite=Lax + JSON-only POSTs (flagged for review).
+
+Contract:
+```
+POST /auth/signup  { name, email, password, consent } → 201 AdultSession | 400 ValidationProblem | 409 {code:"email_taken"}
+POST /auth/signin  { email, password } → 200 AdultSession | 401 {code:"invalid_credentials"} | 423 {code:"locked_out"}
+POST /auth/signout → 204
+GET  /auth/me → 200 AdultSession | 401
+AdultSession { adultId, familyId, displayName }
+```
+Notes: run `dotnet format backend` after any `dotnet ef migrations add`; `dotnet tool restore` before `dotnet ef`. Migrate-on-start is on only in `appsettings.Staging.json`.
