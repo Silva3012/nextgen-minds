@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -179,6 +180,36 @@ public sealed class AuthEndpointTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.NoContent, signOut.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
+    }
+
+    [Fact]
+    public async Task SignOut_CopiedCookie_StopsWorking()
+    {
+        using var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+            services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero)));
+        await SignUpAsync(factory.CreateClient(), "copied@example.com");
+        using var client = factory.CreateClient();
+        var signIn = await SignInAsync(client, "copied@example.com", _password);
+        var cookie = signIn.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("ngm.adult=", StringComparison.Ordinal)).Split(';')[0];
+
+        await client.PostAsync("/auth/signout", content: null, CancellationToken.None);
+
+        using var replay = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/auth/me");
+        request.Headers.Add("Cookie", cookie);
+        var me = await replay.SendAsync(request, CancellationToken.None);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
+    }
+
+    [Fact]
+    public async Task SignUp_EmailWithApostrophe_Returns201()
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await SignUpAsync(client, "o'brien@example.com");
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
     [Fact]

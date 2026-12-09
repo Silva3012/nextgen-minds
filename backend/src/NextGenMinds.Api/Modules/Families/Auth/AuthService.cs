@@ -41,7 +41,17 @@ public sealed partial class AuthService(
         return Result<AdultSession, AuthFailure>.Success(ToSession(adult));
     }
 
-    public Task SignOutAsync() => signInManager.SignOutAsync();
+    public async Task SignOutAsync()
+    {
+        // Changing the stamp invalidates every copy of the cookie, not just this browser's.
+        if (currentUser.AdultId is { } adultId
+            && await userManager.FindByIdAsync(adultId.ToString()) is { } adult)
+        {
+            await userManager.UpdateSecurityStampAsync(adult);
+        }
+
+        await signInManager.SignOutAsync();
+    }
 
     public async Task<Result<AdultSession, AuthFailure>> GetSessionAsync()
     {

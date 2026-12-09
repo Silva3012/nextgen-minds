@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using NextGenMinds.Api.Modules.Families.Auth;
 using NextGenMinds.Api.Modules.Families.Model;
 using NextGenMinds.Api.Shared.Persistence;
@@ -17,7 +18,7 @@ public static class FamiliesModule
     public static IServiceCollection AddFamiliesModule(this IServiceCollection services)
     {
         services.AddHttpContextAccessor();
-        services.AddSingleton(TimeProvider.System);
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
 
         // Cookie keys live in PostgreSQL so sign-ins survive restarts and scale-to-zero (D-020).
@@ -27,6 +28,9 @@ public static class FamiliesModule
 
         services.AddIdentityCore<Adult>(options =>
             {
+                // UserName is the email, which SignUpValidator already checks; Identity's default
+                // character list would reject valid addresses such as o'brien@example.com.
+                options.User.AllowedUserNameCharacters = string.Empty;
                 options.User.RequireUniqueEmail = true;
                 options.Password.RequiredLength = PasswordPolicy.MinLength;
                 options.Password.RequireDigit = false;
@@ -41,6 +45,10 @@ public static class FamiliesModule
             .AddSignInManager()
             .AddClaimsPrincipalFactory<AdultClaimsPrincipalFactory>();
 
+        // AddIdentityCore does not register the stamp validator; the cookie below needs it so that
+        // a cookie copied before sign-out stops working once the stamp changes.
+        services.TryAddScoped<ISecurityStampValidator, SecurityStampValidator<Adult>>();
+
         services.AddAuthentication(IdentityConstants.ApplicationScheme)
             .AddCookie(IdentityConstants.ApplicationScheme, options =>
             {
@@ -49,6 +57,7 @@ public static class FamiliesModule
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 options.ExpireTimeSpan = TimeSpan.FromDays(14);
                 options.SlidingExpiration = true;
+                options.Events.OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync;
 
                 // An API never redirects to a login page: the client reads the status code.
                 options.Events.OnRedirectToLogin = context =>
@@ -61,7 +70,9 @@ public static class FamiliesModule
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
-            });
+            })
+            // SecurityStampValidator signs this scheme out on rejection, so it must exist (2FA is not used).
+            .AddCookie(IdentityConstants.TwoFactorRememberMeScheme);
 
         // Secure everywhere except local development over http.
         services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
