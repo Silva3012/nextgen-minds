@@ -51,3 +51,6 @@ INCOMPLETE verdict + exit 3 on cap/Ctrl+C stop; interests listed as a JSON array
 
 ## 2026-12-09 09:55 — review verdict (second pass): APPROVE
 Both blocking items fixed and tested; non-blocking changes correct. Non-blocking left: say "nothing will run" when the cap is below one request's estimate; make `estimatedUsdPerRequest` a required parameter of `EvalRunner.RunAsync`. Exit codes: 0 bar met, 1 not met, 2 could not run, 3 incomplete.
+
+## 2026-12-09 10:05 — PR opened
+[PR #14](https://github.com/Silva3012/nextgen-minds/pull/14) into develop. Write-up committed. Waiting on Ntsika: merge, live run, ratings.
