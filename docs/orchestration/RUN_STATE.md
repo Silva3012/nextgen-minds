@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M0 — Walking skeleton and generator test
 **Milestone plan approved:** yes (2026-12-04)
-**Slice in flight:** S0.3
+**Slice in flight:** S0.4
 **Last updated:** 2026-12-09 by Orchestrator
 
 ## Next action
-S0.3 PR #13 open (#12 merged). Next: Ntsika runs the GenerateQuest tool once with his key; then S0.4.
+S0.4 started (backend). S0.3 merged (PR #13); Ntsika's first live run passed on attempt 2 for US$0.0046.
 
 ## Slices
 
@@ -21,8 +21,8 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S0.1 | Walking skeleton: health locally + PR CI | BE · FE · CI | — | done | `feature/s0.1-walking-skeleton` | [#4](https://github.com/Silva3012/nextgen-minds/pull/4) | [s0.1-walking-skeleton](../slices/s0.1-walking-skeleton/) | |
 | S0.1b | Staging deploy | infra · CI | S0.1 | done | `feature/s0.1b-staging-deploy` | [#5](https://github.com/Silva3012/nextgen-minds/pull/5) (+ fixes #7–#10) | [s0.1b-staging-deploy](../slices/s0.1b-staging-deploy/) | Staging live; DB in North Europe (D-018) |
 | S0.2 | Quest schema and validator | BE | S0.1 | done | `feature/s0.2-quest-schema` | [#6](https://github.com/Silva3012/nextgen-minds/pull/6) | [s0.2-quest-schema](../slices/s0.2-quest-schema/) | Merged |
-| S0.3 | Generation pipeline | BE | S0.2 | pr-open | `feature/s0.3-generation-pipeline` | [#13](https://github.com/Silva3012/nextgen-minds/pull/13) | [s0.3-generation-pipeline](../slices/s0.3-generation-pipeline/) | D-010 accepted: Anthropic API, Haiku 5.5 |
-| S0.4 | Eval runner + human ratings | BE · QA | S0.3 | todo | | | | Bar: ≥ 80% |
+| S0.3 | Generation pipeline | BE | S0.2 | done | `feature/s0.3-generation-pipeline` | [#13](https://github.com/Silva3012/nextgen-minds/pull/13) | [s0.3-generation-pipeline](../slices/s0.3-generation-pipeline/) | D-010 accepted: Anthropic API, Haiku 5.5 |
+| S0.4 | Eval runner + human ratings | BE · QA | S0.3 | backend | `feature/s0.4-eval-runner` | | [s0.4-eval-runner](../slices/s0.4-eval-runner/) | Bar: ≥ 80%; adds request-fidelity check |
 | S1.1 | Parent signs up with consent | BE · FE | M0 done | todo | | | | Design screen 1 |
 | S1.2 | Parent adds a child | BE · FE | S1.1 | todo | | | | |
 | S1.3 | Child logs in with a PIN | BE · FE | S1.2 | todo | | | | Design screen 2 |
