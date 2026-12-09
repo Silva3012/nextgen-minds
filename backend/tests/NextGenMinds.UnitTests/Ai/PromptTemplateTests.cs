@@ -61,12 +61,80 @@ public sealed class PromptTemplateTests
     {
         var loader = new PromptLoader();
 
-        var generator = loader.Load("quest-generator", "v1");
+        var generator = loader.Load("quest-generator", "v2");
         var review = loader.Load("safety-review", "v1");
 
-        Assert.Equal("v1", generator.Version);
+        Assert.Equal("v2", generator.Version);
         Assert.Equal("v1", review.Version);
     }
+
+    [Theory]
+    [InlineData("system")]
+    [InlineData("request")]
+    [InlineData("retry")]
+    public void Render_QuestGeneratorV2_LeavesNoPlaceholderBehind(string section)
+    {
+        var text = new PromptLoader().Load("quest-generator", "v2").Render(section, GeneratorValues());
+
+        Assert.DoesNotContain("{{", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("}}", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Render_QuestGeneratorV2System_FillsEverySessionAndTellsTheModelHowToCheck()
+    {
+        var text = new PromptLoader().Load("quest-generator", "v2").Render("system", GeneratorValues());
+
+        Assert.Contains("use all the sessions asked for", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Never fewer, never more", text, StringComparison.Ordinal);
+        Assert.Contains("The number of sessions at the end must be exactly 6", text, StringComparison.Ordinal);
+        Assert.Contains("EVERY sentence has at most 15 words", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Render_QuestGeneratorV2System_KeepsEvidencePrivateAndBansVideo()
+    {
+        var text = new PromptLoader().Load("quest-generator", "v2").Render("system", GeneratorValues());
+
+        Assert.Contains("Never ask for video", text, StringComparison.Ordinal);
+        Assert.Contains("never shows the child or their face", text, StringComparison.Ordinal);
+        Assert.Contains("private portfolio", text, StringComparison.Ordinal);
+        Assert.Contains("\"send\", \"share\", \"post\" or \"upload\"", text, StringComparison.Ordinal);
+        Assert.Contains("No adult step records the show on video", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Render_QuestGeneratorV2System_CopiesInterestsExactlyAndAddsTheAllergyNote()
+    {
+        var text = new PromptLoader().Load("quest-generator", "v2").Render("system", GeneratorValues());
+
+        Assert.Contains("Copy every interest exactly as written", text, StringComparison.Ordinal);
+        Assert.Contains("campfires or volcanoes", text, StringComparison.Ordinal);
+        Assert.Contains("allerg", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Render_QuestGeneratorV2Request_ShowsInterestsAsAJsonArray()
+    {
+        var values = GeneratorValues();
+        values["interests"] = "[\"campfires; stories\",\"volcanoes\"]";
+
+        var text = new PromptLoader().Load("quest-generator", "v2").Render("request", values);
+
+        Assert.Contains("[\"campfires; stories\",\"volcanoes\"]", text, StringComparison.Ordinal);
+    }
+
+    private static Dictionary<string, string> GeneratorValues() => new(
+        QuestPromptValues.Create(QuestFixtures.Data, new QuestRulesOptions()),
+        StringComparer.Ordinal)
+    {
+        ["language"] = "en",
+        ["ageBand"] = "9-12",
+        ["interests"] = "[\"football\"]",
+        ["sessions"] = "6",
+        ["minutesPerSession"] = "45",
+        ["problems"] = "- [x] y",
+    };
 
     private static Dictionary<string, string> ReviewValues() => new(
         QuestPromptValues.Create(QuestFixtures.Data, new QuestRulesOptions()),

@@ -36,7 +36,7 @@ public sealed class AnthropicAdaptersTests
         Assert.True(result.IsFailure);
         Assert.Equal(AiCallOutcomes.NotConfigured, result.Error.Call.Outcome);
         Assert.Equal(AiPurposes.QuestGeneration, result.Error.Call.Purpose);
-        Assert.Equal("v1", result.Error.Call.PromptVersion);
+        Assert.Equal("v2", result.Error.Call.PromptVersion);
         Assert.Equal("claude-haiku-5-5", result.Error.Call.Model);
     }
 

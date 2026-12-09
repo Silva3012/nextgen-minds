@@ -1,14 +1,20 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using Anthropic.Models.Messages;
 using NextGenMinds.Api.Shared.Outcomes;
 
 namespace NextGenMinds.Api.Shared.Ai.Anthropic;
 
-/// <summary>Asks Claude for a Quest draft using <c>prompts/quest-generator/v1.md</c> and the Quest JSON Schema.</summary>
+/// <summary>Asks Claude for a Quest draft using <c>prompts/quest-generator/v2.md</c> and the Quest JSON Schema.</summary>
 public sealed class AnthropicQuestGenerator(AnthropicStructuredCaller caller, PromptLoader prompts) : IQuestGenerator
 {
     private const string PromptName = "quest-generator";
-    private const string PromptVersion = "v1";
+    private const string PromptVersion = "v2";
+
+    // The interests go in as a JSON array, so a ";" or "," inside one interest cannot be read as a separator.
+    // Characters stay as typed (no \u escapes) so the model can copy them exactly.
+    private static readonly JsonSerializerOptions _listOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private readonly Lazy<PromptTemplate> _prompt = new(() => prompts.Load(PromptName, PromptVersion));
 
@@ -18,7 +24,7 @@ public sealed class AnthropicQuestGenerator(AnthropicStructuredCaller caller, Pr
         {
             ["language"] = request.Language,
             ["ageBand"] = request.AgeBand,
-            ["interests"] = string.Join("; ", request.Interests),
+            ["interests"] = JsonSerializer.Serialize(request.Interests, _listOptions),
             ["sessions"] = request.Sessions.ToString(CultureInfo.InvariantCulture),
             ["minutesPerSession"] = request.MinutesPerSession.ToString(CultureInfo.InvariantCulture),
         };
