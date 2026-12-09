@@ -39,3 +39,4 @@ Entry format:
 - 2026-12-09 10:58 — M0 — Ntsika waived the human-ratings half of the M0 bar; eval machine half passed 17/20 (85%)
 - 2026-12-09 11:44 — M1 — milestone plan approved; D-017 accepted; D-019 (staging migrations) and D-020 (data protection keys) accepted — [S1.1](../slices/s1.1-parent-signup/run-log.md)
 - 2026-12-09 11:50 — S1.1 — slice started — [S1.1](../slices/s1.1-parent-signup/run-log.md)
+- 2026-12-09 13:45 — S1.1 — PR opened — [PR #17](https://github.com/Silva3012/nextgen-minds/pull/17)

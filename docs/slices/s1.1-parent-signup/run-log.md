@@ -44,3 +44,4 @@ Blocking item fixed; fixes checked (stamp validator wiring, TwoFactorRememberMe 
 
 ## 2026-12-09 13:40 — write-up and PR
 Rebased on `develop` (PR #16 merged). Build clean; 348 unit + 39 integration tests, frontend lint/typecheck/27 tests/format green. [writeup.md](writeup.md).
+PR: https://github.com/Silva3012/nextgen-minds/pull/17

@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Milestone | M1 |
-| Branch / PR | `feature/s1.1-parent-signup` / see run log |
+| Branch / PR | `feature/s1.1-parent-signup` / [#17](https://github.com/Silva3012/nextgen-minds/pull/17) |
 | User story | As a parent or guardian, I can create a family account with my consent recorded, sign in and sign out, so that I have a private parent area to add my children to. |
 | Relevant decisions | [D-003](../../decisions/D-003-authentication.md), [D-015](../../decisions/D-015-postgresql.md), [D-017](../../decisions/D-017-shared-result-shape.md), [D-019](../../decisions/D-019-staging-migrations.md), [D-020](../../decisions/D-020-data-protection-keys.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
