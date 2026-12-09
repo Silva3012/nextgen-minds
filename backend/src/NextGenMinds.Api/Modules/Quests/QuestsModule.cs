@@ -29,6 +29,8 @@ public static class QuestsModule
 
         services.AddSingleton<IQuestValidator, QuestValidator>();
 
+        services.AddSingleton<RequestFidelityCheck>();
+
         // Needs IQuestGenerator, ISafetyReviewer and IAiCallLogger from AddAnthropicAi (or fakes in tests).
         services.AddSingleton<IQuestGenerationPipeline, QuestGenerationPipeline>();
         return services;

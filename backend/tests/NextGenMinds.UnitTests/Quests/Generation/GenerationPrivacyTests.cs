@@ -27,20 +27,27 @@ public sealed class GenerationPrivacyTests : IDisposable
         Assert.Equal(["AgeBand", "Interests", "MinutesPerSession", "Sessions"], names);
     }
 
+    private static string WithInterests(string questJson, params string[] interests)
+    {
+        var quest = JsonNode.Parse(questJson)!.AsObject();
+        quest["interests"] = new JsonArray([.. interests.Select(interest => (JsonNode)JsonValue.Create(interest))]);
+        return quest.ToJsonString();
+    }
+
     [Fact]
-    public void AiCallRecord_Shape_HoldsOnlyTheEightLoggedFieldsAndNoFreeText()
+    public void AiCallRecord_Shape_HoldsOnlyTheLoggedFieldsAndNoFreeText()
     {
         var properties = typeof(AiCallRecord).GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
         Assert.Equal(
-            ["CostUsd", "InputTokens", "Latency", "Model", "Outcome", "OutputTokens", "PromptVersion", "Purpose"],
+            ["CostUsd", "InputTokens", "Latency", "Model", "Outcome", "OutputTokens", "PromptVersion", "Purpose", "RejectionCodes"],
             properties.Select(property => property.Name).Order(StringComparer.Ordinal).ToList());
     }
 
     [Fact]
     public async Task GenerateAsync_FullRunWithRetryTimeoutAndUnsafe_LogsNoPromptQuestTextOrKey()
     {
-        var valid = QuestFixtures.Json("juice-lab.json");
+        var valid = WithInterests(QuestFixtures.Json("juice-lab.json"), "football", "music");
         var invalid = Broken(valid);
         var title = JsonNode.Parse(valid)!["title"]!.GetValue<string>();
         var generator = new FakeQuestGenerator(
@@ -53,6 +60,7 @@ public sealed class GenerationPrivacyTests : IDisposable
             generator,
             reviewer,
             QuestFixtures.Validator(),
+            new RequestFidelityCheck(),
             new LoggerAiCallLogger(factory.CreateLogger<LoggerAiCallLogger>()),
             QuestFixtures.Data,
             QuestFixtures.DefaultOptions,
@@ -88,14 +96,30 @@ public sealed class GenerationPrivacyTests : IDisposable
     }
 
     [Fact]
+    public void Log_RejectedCall_WritesTheRejectionCodesAndNothingElseAboutTheDraft()
+    {
+        using var factory = LoggerFactory.Create(builder => builder.AddProvider(_logs));
+        var logger = new LoggerAiCallLogger(factory.CreateLogger<LoggerAiCallLogger>());
+
+        logger.Log(new AiCallRecord("quest-generation", "v1", "m", 1, 2, 0.001m, TimeSpan.FromMilliseconds(5), "rejected")
+        {
+            RejectionCodes = ["time.sessionsExceeded", "request.sessionsChanged"],
+        });
+
+        var line = Assert.Single(_logs.Lines);
+        Assert.Contains("time.sessionsExceeded, request.sessionsChanged", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task GenerateAsync_SafetyReviewFails_TheFailedReviewCallIsLogged()
     {
         var calls = new RecordingCallLogger();
-        var generator = new FakeQuestGenerator(FakeQuestGenerator.Draft(QuestFixtures.Json("juice-lab.json")));
+        var generator = new FakeQuestGenerator(FakeQuestGenerator.Draft(WithInterests(QuestFixtures.Json("juice-lab.json"), "football")));
         var pipeline = new QuestGenerationPipeline(
             generator,
             FakeSafetyReviewer.Failing(),
             QuestFixtures.Validator(),
+            new RequestFidelityCheck(),
             calls,
             QuestFixtures.Data,
             QuestFixtures.DefaultOptions,

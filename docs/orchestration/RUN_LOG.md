@@ -33,3 +33,6 @@ Entry format:
 - 2026-12-09 07:55 — S0.3 — slice started (backend only) — [S0.3](../slices/s0.3-generation-pipeline/run-log.md)
 - 2026-12-09 08:40 — S0.3 — PR opened — [PR #13](https://github.com/Silva3012/nextgen-minds/pull/13)
 - 2026-12-09 08:37 — D-010 — PR #12 merged into develop (spike, decision, English-only scope)
+- 2026-12-09 08:55 — S0.3 — PR #13 merged into develop; first live run passed (attempt 2, US$0.0046)
+- 2026-12-09 08:55 — S0.4 — slice started (backend + QA) — [S0.4](../slices/s0.4-eval-runner/run-log.md)
+- 2026-12-09 10:05 — S0.4 — PR opened — [PR #14](https://github.com/Silva3012/nextgen-minds/pull/14)

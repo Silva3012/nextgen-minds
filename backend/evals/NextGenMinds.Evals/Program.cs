@@ -1,0 +1,57 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using NextGenMinds.Api.Modules.Quests;
+using NextGenMinds.Api.Modules.Quests.Generation;
+using NextGenMinds.Api.Shared.Ai;
+using NextGenMinds.Evals;
+
+var parsed = EvalArguments.Parse(args);
+if (parsed.IsFailure)
+{
+    await Console.Error.WriteLineAsync($"{parsed.Error}{Environment.NewLine}{EvalArguments.Usage}");
+    return 2;
+}
+
+var options = parsed.Value;
+using var cancellation = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =>
+{
+    e.Cancel = true;
+    cancellation.Cancel();
+};
+
+if (options.RatingsPath is not null)
+{
+    return await new RatingsCommand(Console.Out, Console.Error).ExecuteAsync(options.RatingsPath, cancellation.Token);
+}
+
+// Key from user-secrets or the Ai__Anthropic__ApiKey environment variable. Never from a committed file.
+var configuration = new ConfigurationBuilder()
+    .SetBasePath(AppContext.BaseDirectory)
+    .AddJsonFile("appsettings.json", optional: true)
+    .AddUserSecrets<CollectingAiCallLogger>()
+    .AddEnvironmentVariables()
+    .Build();
+
+var calls = new CollectingAiCallLogger();
+var services = new ServiceCollection();
+services.AddLogging(logging => logging.AddConsole().SetMinimumLevel(LogLevel.Warning));
+services.AddSingleton<IAiCallLogger>(calls);
+services.AddAnthropicAi(configuration);
+services.AddQuestsModule(configuration);
+
+await using var provider = services.BuildServiceProvider();
+var ai = provider.GetRequiredService<IOptions<AnthropicOptions>>().Value;
+var evalsRoot = EvalPaths.FindEvalsRoot(Directory.GetCurrentDirectory());
+var settings = new EvalSettings(
+    ai.Model,
+    !string.IsNullOrWhiteSpace(ai.ApiKey),
+    CostEstimator.PerRequestUsd(ai),
+    Path.Combine(evalsRoot, "quest-set", "requests.json"),
+    Path.Combine(evalsRoot, "reports"));
+
+var runner = new EvalRunner(provider.GetRequiredService<IQuestGenerationPipeline>(), calls);
+return await new GenerationCommand(runner, settings, TimeProvider.System, Console.Out, Console.Error)
+    .ExecuteAsync(options, cancellation.Token);

@@ -23,18 +23,7 @@ public sealed class TimeRule : IQuestRule
             }
         }
 
-        var sessionsNeeded = 0;
-        var usedInSession = 0;
-        foreach (var mission in quest.Missions.OrderBy(m => m.Order))
-        {
-            if (sessionsNeeded == 0 || usedInSession + mission.Minutes > quest.MinutesPerSession)
-            {
-                sessionsNeeded++;
-                usedInSession = 0;
-            }
-
-            usedInSession += mission.Minutes;
-        }
+        var sessionsNeeded = MissionPacking.SessionsNeeded(quest);
 
         if (sessionsNeeded > quest.Sessions)
         {

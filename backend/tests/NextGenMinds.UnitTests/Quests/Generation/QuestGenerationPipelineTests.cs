@@ -7,7 +7,7 @@ namespace NextGenMinds.UnitTests.Quests.Generation;
 
 public sealed class QuestGenerationPipelineTests
 {
-    private static readonly QuestRequest _request = new(["football", "music"], 6, 45);
+    private static readonly QuestRequest _request = new(["music", "food"], 6, 45);
 
     private readonly RecordingCallLogger _calls = new();
 
@@ -25,6 +25,7 @@ public sealed class QuestGenerationPipelineTests
         generator,
         reviewer,
         QuestFixtures.Validator(),
+        new RequestFidelityCheck(),
         _calls,
         QuestFixtures.Data,
         QuestFixtures.DefaultOptions,
@@ -53,7 +54,7 @@ public sealed class QuestGenerationPipelineTests
 
         var sent = generator.Requests[0];
         Assert.Equal("en", sent.Language);
-        Assert.Equal(["football", "music"], sent.Interests);
+        Assert.Equal(["music", "food"], sent.Interests);
         Assert.Equal(6, sent.Sessions);
         Assert.Equal(45, sent.MinutesPerSession);
         Assert.Equal("9-12", sent.AgeBand);
@@ -230,5 +231,53 @@ public sealed class QuestGenerationPipelineTests
 
         Assert.Equal(3, _calls.Calls.Count);
         Assert.All(_calls.Calls, call => Assert.Equal(AiCallOutcomes.Rejected, call.Outcome));
+    }
+
+    [Fact]
+    public async Task GenerateAsync_QuestChangesTheSessions_IsRejectedAndRetriedWithTheReason()
+    {
+        // 6 sessions in the Quest, 5 asked for: it passes every Quest rule but is not what was asked for.
+        var generator = new FakeQuestGenerator(FakeQuestGenerator.Draft(ValidJson()), FakeQuestGenerator.Draft(ValidJson()), FakeQuestGenerator.Draft(ValidJson()));
+        var reviewer = FakeSafetyReviewer.Safe();
+
+        var result = await Pipeline(generator, reviewer).GenerateAsync(new QuestRequest(["music", "food"], 5, 45), CancellationToken.None);
+
+        Assert.Equal(QuestGenerationErrorCodes.InvalidAfterRetries, result.Error.Code);
+        Assert.Equal(3, generator.Requests.Count);
+        var line = Assert.Single(generator.Requests[1].Rejected!.Problems);
+        Assert.StartsWith("[request.sessionsChanged] sessions:", line, StringComparison.Ordinal);
+        Assert.Equal(0, reviewer.Calls);
+    }
+
+    [Fact]
+    public async Task GenerateAsync_FidelityMismatchThenMatch_SucceedsOnTheSecondAttemptAndLogsTheCode()
+    {
+        var quest = JsonNode.Parse(ValidJson())!.AsObject();
+        quest["minutesPerSession"] = 50;
+        var generator = new FakeQuestGenerator(
+            FakeQuestGenerator.Draft(quest.ToJsonString()),
+            FakeQuestGenerator.Draft(ValidJson()));
+
+        var result = await Pipeline(generator, FakeSafetyReviewer.Safe()).GenerateAsync(_request, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, generator.Requests.Count);
+        Assert.StartsWith("[request.minutesChanged]", Assert.Single(generator.Requests[1].Rejected!.Problems), StringComparison.Ordinal);
+        Assert.Equal([RequestFidelityCheck.MinutesChanged], _calls.Calls[0].RejectionCodes);
+        Assert.Empty(_calls.Calls[1].RejectionCodes);
+    }
+
+    [Fact]
+    public async Task GenerateAsync_ValidatorRejectsTheDraft_LogsTheRuleCodesOnTheCall()
+    {
+        var generator = new FakeQuestGenerator(FakeQuestGenerator.Draft(InvalidJson()), FakeQuestGenerator.Draft(ValidJson()));
+
+        await Pipeline(generator, FakeSafetyReviewer.Safe()).GenerateAsync(_request, CancellationToken.None);
+
+        var rejected = _calls.Calls[0];
+        Assert.Equal(AiCallOutcomes.Rejected, rejected.Outcome);
+        Assert.NotEmpty(rejected.RejectionCodes);
+        Assert.All(rejected.RejectionCodes, code => Assert.DoesNotContain(' ', code));
+        Assert.Empty(_calls.Calls[1].RejectionCodes);
     }
 }

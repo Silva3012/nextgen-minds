@@ -7,13 +7,14 @@ using NextGenMinds.Api.Shared.Outcomes;
 namespace NextGenMinds.Api.Modules.Quests.Generation;
 
 /// <summary>
-/// Domain rule 4, as code: generate, then schema and rule checks (retrying with the reasons), then safety review.
+/// Domain rule 4, as code: generate, then schema, rule and request-fidelity checks (retrying with the reasons), then safety review.
 /// Adult approval is a later step. Every model call is passed to <see cref="IAiCallLogger"/>, failures included.
 /// </summary>
 public sealed partial class QuestGenerationPipeline(
     IQuestGenerator generator,
     ISafetyReviewer safetyReviewer,
     IQuestValidator validator,
+    RequestFidelityCheck fidelityCheck,
     IAiCallLogger callLogger,
     QuestRuleData ruleData,
     IOptions<QuestRulesOptions> rules,
@@ -82,14 +83,21 @@ public sealed partial class QuestGenerationPipeline(
 
             var json = reply.Value.Value;
             var validation = validator.Validate(json);
-            if (validation.IsSuccess)
+
+            // The validator only sees the Quest, so the check against what was asked for runs after it passes.
+            var errors = validation.IsSuccess ? fidelityCheck.Check(request, validation.Value) : validation.Error;
+            if (errors.Count == 0)
             {
                 callLogger.Log(reply.Value.Call);
                 return Result<ValidDraft, QuestGenerationFailure>.Success(new ValidDraft(json, validation.Value));
             }
 
-            callLogger.Log(reply.Value.Call with { Outcome = AiCallOutcomes.Rejected });
-            rejected = new RejectedDraft(json, validation.Error.Select(Describe).ToList());
+            callLogger.Log(reply.Value.Call with
+            {
+                Outcome = AiCallOutcomes.Rejected,
+                RejectionCodes = errors.Select(error => error.Code).Distinct().ToList(),
+            });
+            rejected = new RejectedDraft(json, errors.Select(Describe).ToList());
         }
 
         // Nothing valid after MaxAttempts. A rejected draft means the model answered but kept breaking rules.
