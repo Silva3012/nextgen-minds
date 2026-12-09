@@ -96,7 +96,7 @@ public sealed class EvalEndToEndQaTests : IDisposable
     }
 
     private static JsonElement ReadSummary(string folder) =>
-        JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "summary.json"))).RootElement;
+        JsonElement.Parse(File.ReadAllText(Path.Combine(folder, "summary.json")));
 
     [Theory]
     [InlineData(8, "PASS", 0)]
