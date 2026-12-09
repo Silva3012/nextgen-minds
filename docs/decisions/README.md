@@ -19,7 +19,7 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-007 | [Responsive website](D-007-responsive-website.md) | Responsive website (phone → laptop), installable PWA; no mobile-app shell | Accepted |
 | D-008 | [API contract](D-008-api-contract.md) | OpenAPI → `openapi-typescript` + `openapi-fetch` typed client | Accepted |
 | D-009 | [Local development](D-009-local-development.md) | Local dev with SQL Server and Azurite in Docker | Superseded by D-015 |
-| D-010 | [LLM provider](D-010-llm-provider.md) | LLM provider for generation and safety review | **Proposed** |
+| D-010 | [LLM provider](D-010-llm-provider.md) | Anthropic API; Claude Haiku 5.5 by default for generation and safety review | **Accepted** |
 | D-011 | [Branching strategy](D-011-branching-strategy.md) | Branching: `feature/*` → PR → `develop` (default); agents never merge | Accepted |
 | D-012 | [Environments](D-012-environments.md) | Azure environments: staging from `develop`, production from `main` | Accepted |
 | D-013 | [Vertical slices](D-013-vertical-slices.md) | Vertical slices: one branch + one PR per slice (backend + frontend + tests) in one repo; supersedes the per-task branch in D-011 | Accepted |

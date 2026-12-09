@@ -25,3 +25,4 @@ same PR as the UI change.
 - Sample data ("Lwazi", "Juice Lab", "R45") is placeholder content; real data comes from the API.
 - Photo areas labelled "Your photo of the work" are placeholders for the child's evidence uploads.
 - Where a screen and the domain rules in `CLAUDE.md` disagree, the domain rules win; report the gap.
+- The language toggle on screens 4 and 5 (English / isiXhosa) is out of scope for now: Quests are English only (Ntsika, 2026-12-09).

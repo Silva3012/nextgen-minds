@@ -33,7 +33,7 @@ both exist. About 10 weeks part-time in total.
 - **Done when:** a console call produces a validated, safety-reviewed Quest and logs tokens, cost and latency.
 
 ### S0.4 Eval runner
-- **Backend:** `backend/evals/NextGenMinds.Evals` runs ~20 fixed requests (mixed interests, ages, languages, material limits), writes each Quest as Markdown plus a summary report (pass rate, rule failures, safety flags, cost, latency); `ratings.csv` template for human raters.
+- **Backend:** `backend/evals/NextGenMinds.Evals` runs ~20 fixed requests (mixed interests, ages, material limits), writes each Quest as Markdown plus a summary report (pass rate, rule failures, safety flags, cost, latency); `ratings.csv` template for human raters.
 - **Done when:** report shows ≥ 80% passing without edits **and** 3–5 parents/teachers' ratings meet the same bar.
 **If the bar fails, iterate prompts and rules. Do not start M1.**
 
@@ -48,7 +48,7 @@ both exist. About 10 weeks part-time in total.
 - **Done when:** a parent signs up with consent on staging and lands in the parent area.
 
 ### S1.2 Parent adds a child
-- **Backend:** `Child` entity; `POST/GET /children` (display name, avatar, age band, language, hashed PIN); `Adult` policy.
+- **Backend:** `Child` entity; `POST/GET /children` (display name, avatar, age band, hashed PIN); `Adult` policy.
 - **Frontend:** "My children" in the parent area: add-child form and list.
 - **Tests:** tenancy: one family can never read another family's children.
 - **Done when:** a parent adds two children and sees only their own.
@@ -65,13 +65,13 @@ both exist. About 10 weeks part-time in total.
 
 ### S2.1 Child picks interests and requests a Quest
 - **Backend:** `QuestRequest`; `POST /quest-requests` → `202` + id; `Channel<T>` + `QuestGenerationWorker` running the M0 pipeline; `GET /quest-requests/{id}` status; re-queue unfinished requests on startup.
-- **Frontend:** **Pick interests** page (design screen 4): up to 3 interests or "something I noticed", language, sessions; "generating" state with polling.
+- **Frontend:** **Pick interests** page (design screen 4): up to 3 interests or "something I noticed", sessions; "generating" state with polling.
 - **Tests:** status moves `Queued → Generating → Ready`; a 3-times-failed Quest ends `Failed` with a friendly message.
 - **Done when:** a child requests a Quest and sees it become ready, with a fake generator in tests and the real one on staging.
 
 ### S2.2 Child reviews the Quest and sends it to a parent
-- **Backend:** `Quest` entity (content as versioned JSON); `POST /quests/{id}/regenerate`; "send to parent" moves it to `AwaitingApproval`; generation in the chosen language (English / isiXhosa).
-- **Frontend:** **Your project idea** page (design screen 5): missions tagged by pillar, materials, adult-help step, time, language toggle, new idea, send to parent.
+- **Backend:** `Quest` entity (content as versioned JSON); `POST /quests/{id}/regenerate`; "send to parent" moves it to `AwaitingApproval`. Quests are in English (other languages are out of scope for now).
+- **Frontend:** **Your project idea** page (design screen 5): missions tagged by pillar, materials, adult-help step, time, new idea, send to parent (the design's language toggle is out of scope).
 - **Tests:** every displayed Quest passed validation and safety review.
 - **Done when:** a child regenerates once, then sends a Quest to their parent.
 
@@ -82,7 +82,7 @@ both exist. About 10 weeks part-time in total.
 - **Done when:** sign-up → child → approved Quest takes a parent under 10 minutes.
 
 ### S2.4 Reuse approved Quests from the library
-- **Backend:** before generating, find an approved, well-rated Quest with the same age band and language and overlapping interests.
+- **Backend:** before generating, find an approved, well-rated Quest with the same age band and overlapping interests.
 - **Frontend:** show "A project like this already exists. Try it or make a new one."
 - **Done when:** a matching request offers the library Quest without a new AI call.
 
@@ -162,7 +162,7 @@ both exist. About 10 weeks part-time in total.
   "title": "Juice Lab: The Fresh Stall",
   "drivingQuestion": "How can you make a juice people want to buy...?",
   "ageBand": "9-12",
-  "language": "en",                     // "en" | "xh"
+  "language": "en",                     // "en" only for now ("xh" exists in the v1 schema but is out of scope)
   "interests": ["music", "food"],
   "sessions": 6,
   "minutesPerSession": 45,
@@ -195,6 +195,6 @@ both exist. About 10 weeks part-time in total.
 5. Food Quests must include an allergy note.
 6. Mission minutes fit `minutesPerSession`; mission count fits `sessions`.
 7. Steps under a reading-level limit (short sentences, max words per step).
-8. Language of the content matches `language`.
+8. Language of the content matches `language` (English only for now).
 
 Each failure returns a machine-readable reason, which is fed back to the generator on retry.
