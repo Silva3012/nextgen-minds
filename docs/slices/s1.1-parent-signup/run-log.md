@@ -23,3 +23,8 @@ Notes: run `dotnet format backend` after any `dotnet ef migrations add`; `dotnet
 ## 2026-12-09 12:20 — frontend handoff
 Frontend done: `@tanstack/react-query` 5.108.7 (approved), `features/families/`, routes `/signup` (design 01), `/signin`, `/privacy` (placeholder, `2026-12-draft`), `(parent)/parent` guarded by a server-side `/auth/me` call. Lint, typecheck, 27 Vitest tests, format and build green. Manual Playwright run at 390 px and 1280 px: sign-up → parent → sign out → sign in, field errors, duplicate email, wrong password all behave. Lockfile also normalised to match `package.json` (exact pins). Not exercised live: lockout, API unreachable, keyboard-only.
 Gap (non-blocking): generated `ProblemDetails` has no `code` property; frontend reads it with a type guard.
+
+## 2026-12-09 12:35 — QA report: PASS (one minor defect)
+All 10 acceptance criteria pass (tests or live Playwright check at 390 px and 1280 px, keyboard-only sign-up included). Added `SignUpEdgeCaseTests` (15 cases: lengths, missing consent, case-insensitive email, cookie flags outside Development, sign-out). Backend 341 unit + 37 integration green; frontend lint/typecheck/27 tests/format/build green. No PII in API logs.
+Defect 1 (frontend, minor): top-nav links (28 px, 23 px), consent checkbox (22 px) and the inline privacy link are under the 44 px touch-target rule. Routed to frontend with the review findings.
+Housekeeping: `frontend/AGENTS.md` is written by `next dev` on every run; removed and added to `.gitignore`.

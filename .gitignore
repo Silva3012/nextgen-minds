@@ -105,3 +105,6 @@ $RECYCLE.BIN/
 # Reports are generated; commit one on purpose with `git add -f`. See backend/evals/reports/README.md.
 backend/evals/reports/*
 !backend/evals/reports/README.md
+
+# Written by `next dev` on every run
+frontend/AGENTS.md
