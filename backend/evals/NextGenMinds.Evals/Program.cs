@@ -4,7 +4,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NextGenMinds.Api.Modules.Quests;
 using NextGenMinds.Api.Modules.Quests.Generation;
+using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Shared.Ai;
+using NextGenMinds.Api.Shared.Ai.Anthropic;
 using NextGenMinds.Evals;
 
 var parsed = EvalArguments.Parse(args);
@@ -40,6 +42,13 @@ var services = new ServiceCollection();
 services.AddLogging(logging => logging.AddConsole().SetMinimumLevel(LogLevel.Warning));
 services.AddSingleton<IAiCallLogger>(calls);
 services.AddAnthropicAi(configuration);
+
+// Wrap the safety reviewer so the report can show the Quest an unsafe verdict was about (registered last, so it wins).
+services.AddSingleton<AnthropicSafetyReviewer>();
+services.AddSingleton<CapturingSafetyReviewer>(sp => new CapturingSafetyReviewer(
+    sp.GetRequiredService<AnthropicSafetyReviewer>(),
+    sp.GetRequiredService<IQuestValidator>()));
+services.AddSingleton<ISafetyReviewer>(sp => sp.GetRequiredService<CapturingSafetyReviewer>());
 services.AddQuestsModule(configuration);
 
 await using var provider = services.BuildServiceProvider();
@@ -52,6 +61,6 @@ var settings = new EvalSettings(
     Path.Combine(evalsRoot, "quest-set", "requests.json"),
     Path.Combine(evalsRoot, "reports"));
 
-var runner = new EvalRunner(provider.GetRequiredService<IQuestGenerationPipeline>(), calls);
+var runner = new EvalRunner(provider.GetRequiredService<IQuestGenerationPipeline>(), calls, provider.GetRequiredService<CapturingSafetyReviewer>());
 return await new GenerationCommand(runner, settings, TimeProvider.System, Console.Out, Console.Error)
     .ExecuteAsync(options, cancellation.Token);

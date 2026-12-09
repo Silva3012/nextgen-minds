@@ -23,7 +23,7 @@ internal static class ReportWriter
         {
             var markdown = outcome.Quest is not null
                 ? QuestMarkdown.Render(outcome.Request, outcome.Quest)
-                : QuestMarkdown.RenderFailure(outcome.Request, outcome.Failure!);
+                : QuestMarkdown.RenderFailure(outcome.Request, outcome.Failure!, outcome.BlockedDraft);
             await File.WriteAllTextAsync(Path.Combine(questFolder, outcome.Request.Id + ".md"), markdown, cancellationToken);
         }
 

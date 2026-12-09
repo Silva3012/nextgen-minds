@@ -5,9 +5,9 @@ namespace NextGenMinds.Evals;
 /// <summary>
 /// Runs the real pipeline once per request, one after the other. Before each request it stops if the spend so far
 /// plus the estimated cost of that request would go over the cap, so the cap is not overshot unless a request costs
-/// more than estimated.
+/// more than estimated. When a capturing reviewer is given, a request that ends as unsafe keeps the Quest the review blocked.
 /// </summary>
-internal sealed class EvalRunner(IQuestGenerationPipeline pipeline, CollectingAiCallLogger calls)
+internal sealed class EvalRunner(IQuestGenerationPipeline pipeline, CollectingAiCallLogger calls, CapturingSafetyReviewer? reviewer = null)
 {
     public async Task<RunResult> RunAsync(
         IReadOnlyList<EvalRequest> requests,
@@ -35,11 +35,13 @@ internal sealed class EvalRunner(IQuestGenerationPipeline pipeline, CollectingAi
             try
             {
                 var result = await pipeline.GenerateAsync(request.ToQuestRequest(), cancellationToken);
+                var reviewed = reviewer?.Drain();
                 var outcome = new RequestOutcome(
                     request,
                     result.IsSuccess ? result.Value : null,
                     result.IsFailure ? result.Error : null,
-                    calls.Drain());
+                    calls.Drain(),
+                    result.IsFailure && result.Error.Code == QuestGenerationErrorCodes.Unsafe ? reviewed : null);
                 outcomes.Add(outcome);
                 spent += outcome.CostUsd;
                 onFinished?.Invoke(outcome);
@@ -47,6 +49,7 @@ internal sealed class EvalRunner(IQuestGenerationPipeline pipeline, CollectingAi
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 calls.Drain();
+                reviewer?.Drain();
                 return new RunResult(outcomes, Skipped(requests, i), StopReason.Cancelled);
             }
         }

@@ -9,7 +9,8 @@ internal sealed record RequestOutcome(
     EvalRequest Request,
     Quest? Quest,
     QuestGenerationFailure? Failure,
-    IReadOnlyList<AiCallRecord> Calls)
+    IReadOnlyList<AiCallRecord> Calls,
+    BlockedDraft? BlockedDraft = null)
 {
     /// <summary>The pipeline returned a Quest (valid, fits the request, safe). Raters judge these without edits.</summary>
     public bool Passed => Quest is not null;
