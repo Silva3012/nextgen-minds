@@ -14,11 +14,12 @@ public sealed partial class LoggerAiCallLogger(ILogger<LoggerAiCallLogger> logge
             call.OutputTokens,
             call.CostUsd,
             (long)call.Latency.TotalMilliseconds,
-            call.Outcome);
+            call.Outcome,
+            call.RejectionCodes);
 
     [LoggerMessage(
         Level = LogLevel.Information,
-        Message = "AI call {Purpose} prompt {PromptVersion} model {Model} tokens in {InputTokens} out {OutputTokens} cost USD {CostUsd} latency {LatencyMs} ms outcome {Outcome}")]
+        Message = "AI call {Purpose} prompt {PromptVersion} model {Model} tokens in {InputTokens} out {OutputTokens} cost USD {CostUsd} latency {LatencyMs} ms outcome {Outcome} rejection codes {RejectionCodes}")]
     private partial void LogCall(
         string purpose,
         string promptVersion,
@@ -27,5 +28,6 @@ public sealed partial class LoggerAiCallLogger(ILogger<LoggerAiCallLogger> logge
         long outputTokens,
         decimal costUsd,
         long latencyMs,
-        string outcome);
+        string outcome,
+        IReadOnlyList<string> rejectionCodes);
 }

@@ -1,0 +1,49 @@
+using NextGenMinds.Api.Modules.Quests.Model;
+using NextGenMinds.Api.Modules.Quests.Validation;
+
+namespace NextGenMinds.Api.Modules.Quests.Generation;
+
+/// <summary>
+/// Checks that a Quest keeps what was asked for: the same number of sessions, the same minutes per session and the same
+/// interests. The Quest rules only see the Quest, so this lives here, next to <see cref="QuestRequest"/>.
+/// </summary>
+public sealed class RequestFidelityCheck
+{
+    public const string SessionsChanged = "request.sessionsChanged";
+    public const string MinutesChanged = "request.minutesChanged";
+    public const string InterestsChanged = "request.interestsChanged";
+
+    public IReadOnlyList<QuestValidationError> Check(QuestRequest request, Quest quest)
+    {
+        var errors = new List<QuestValidationError>();
+
+        if (quest.Sessions != request.Sessions)
+        {
+            errors.Add(new(
+                SessionsChanged,
+                $"The Quest has {quest.Sessions} sessions, but {request.Sessions} were asked for. Use exactly {request.Sessions}.",
+                "sessions"));
+        }
+
+        if (quest.MinutesPerSession != request.MinutesPerSession)
+        {
+            errors.Add(new(
+                MinutesChanged,
+                $"The Quest has {quest.MinutesPerSession} minutes per session, but {request.MinutesPerSession} were asked for. Use exactly {request.MinutesPerSession}.",
+                "minutesPerSession"));
+        }
+
+        if (!Normalise(quest.Interests).SetEquals(Normalise(request.Interests)))
+        {
+            errors.Add(new(
+                InterestsChanged,
+                $"The Quest interests must be exactly the requested ones: {string.Join(", ", request.Interests)}.",
+                "interests"));
+        }
+
+        return errors;
+    }
+
+    private static HashSet<string> Normalise(IReadOnlyList<string> interests) =>
+        interests.Select(interest => interest.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+}

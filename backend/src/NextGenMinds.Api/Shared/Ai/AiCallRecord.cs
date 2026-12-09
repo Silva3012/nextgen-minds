@@ -19,4 +19,11 @@ public sealed record AiCallRecord(
     long OutputTokens,
     decimal CostUsd,
     TimeSpan Latency,
-    string Outcome);
+    string Outcome)
+{
+    /// <summary>
+    /// Stable codes of the rules a rejected draft broke (for example <c>time.sessionsExceeded</c>). Codes only: no text,
+    /// no Quest content, no child data. Empty for every call that was not rejected.
+    /// </summary>
+    public IReadOnlyList<string> RejectionCodes { get; init; } = [];
+}
