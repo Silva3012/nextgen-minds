@@ -67,3 +67,6 @@ Haiku 5.5, quest-generator v1, safety-review v2. First-attempt 25% (attempt-1: s
 
 ## 2026-12-09 11:10 — fix: quest-generator v2 (branch `fix/quest-generator-v2`)
 Fill every session asked (packing check, at least `sessions` missions, Show fits the last session); evidence = photo of the work without the child or audio, never video, never sent; every sentence short (names the fields the code checks); allergy note wording matches the code; copy interests exactly (now a JSON array). Orchestrator removed "put the risky part in an adult step" (adult steps are scanned for blocked terms). Review: APPROVE; two optional rule-4 lines applied. 332 unit + 6 integration pass. Follow-up for the request slice (S2.x): screen interests for blocked terms and cap count/length at request time.
+
+## 2026-12-09 10:58 — human ratings waived
+Ntsika: no rating round; proceed with development. Eval machine half (85%) is the M0 evidence. `ratings.csv` and `--ratings` stay available for later (e.g. pilot parents).
