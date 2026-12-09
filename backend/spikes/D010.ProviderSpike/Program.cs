@@ -30,7 +30,7 @@ var requests = JsonSerializer.Deserialize<List<SpikeRequest>>(File.ReadAllText(P
     .Where(r => requestFilter is null || requestFilter.Contains(r.Id))
     .ToList();
 
-using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
 var anthropicKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
 var azureEndpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
 var azureKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY");
@@ -71,8 +71,23 @@ var perProvider = await Task.WhenAll(runnable.Select(async r =>
     var runs = new List<QuestRun>();
     foreach (var request in requests)
     {
-        var run = await runner.RunAsync(r.Config, r.Provider, request, cts.Token);
-        Console.WriteLine($"{r.Config.Name,-18} {request.Id,-5} {(run.Passed ? "PASS" : "FAIL")} after {run.Attempts.Count} attempt(s), ${run.CostUsd:0.0000}");
+        if (cts.IsCancellationRequested)
+        {
+            break; // Ctrl+C: stop starting new requests, still write the report for what finished
+        }
+
+        QuestRun run;
+        try
+        {
+            run = await runner.RunAsync(r.Config, r.Provider, request, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            break;
+        }
+
+        var note = run.Attempts[^1].Reply.Error is { } error && !run.Passed ? $" ({error})" : string.Empty;
+        Console.WriteLine($"{r.Config.Name,-18} {request.Id,-5} {(run.Passed ? "PASS" : "FAIL")} after {run.Attempts.Count} attempt(s), ${run.CostUsd:0.0000}{note}");
         runs.Add(run);
     }
 

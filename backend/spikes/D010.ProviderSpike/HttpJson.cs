@@ -27,8 +27,34 @@ internal static class HttpJson
                 request.Headers.TryAddWithoutValidation(name, value);
             }
 
-            using var response = await http.SendAsync(request, cancellationToken);
-            var text = await response.Content.ReadAsStringAsync(cancellationToken);
+            HttpResponseMessage response;
+            string text;
+            try
+            {
+                response = await http.SendAsync(request, cancellationToken);
+                text = await response.Content.ReadAsStringAsync(cancellationToken);
+            }
+            catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                // HttpClient.Timeout elapsed. Try once more, then record it as a failed call instead of crashing the run.
+                if (attempt < 2)
+                {
+                    continue;
+                }
+
+                return (null, $"timeout after {http.Timeout.TotalSeconds:0} s", watch.Elapsed);
+            }
+            catch (HttpRequestException ex)
+            {
+                if (attempt < 2)
+                {
+                    continue;
+                }
+
+                return (null, $"network error: {ex.Message}", watch.Elapsed);
+            }
+
+            using var _ = response;
             var retryable = response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500;
             if (retryable && attempt < 4)
             {
