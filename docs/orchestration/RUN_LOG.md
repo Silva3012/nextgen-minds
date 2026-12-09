@@ -28,3 +28,4 @@ Entry format:
 - 2026-12-08 14:53 — D-018 — accepted (staging database in North Europe) — [D-018](../decisions/D-018-staging-database-region.md)
 - 2026-12-08 15:25 — S0.1b — done: staging live and healthy after fixes #7–#10 (OIDC subject, DB capacity, DB region, DB name) — [S0.1b](../slices/s0.1b-staging-deploy/run-log.md)
 - 2026-12-09 07:55 — S0.3 — slice started (backend only) — [S0.3](../slices/s0.3-generation-pipeline/run-log.md)
+- 2026-12-09 08:40 — S0.3 — PR opened — [PR #13](https://github.com/Silva3012/nextgen-minds/pull/13)
