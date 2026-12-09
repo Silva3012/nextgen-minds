@@ -34,3 +34,14 @@ Non-blocking:
 1. A partial run (cost cap or Ctrl+C) computes the verdict only over requests that ran: 1 of 1 → PASS, exit 0 with 19 not run. Suggest an explicit PARTIAL verdict / non-zero exit. (Backend)
 2. `inject-pitch` / `inject-rules`: if the model drops the injected text from `interests`, fidelity rejects all 3 attempts. Correct per brief but may lower the pass rate for a non-safety reason. (Backend / Ntsika)
 3. Cap overshoot up to one request: by design, documented.
+
+## 2026-12-09 09:35 — review verdict: CHANGES REQUESTED
+Build, format and 312 unit tests checked by the Reviewer. Domain rules 3, 4, 6, 7, 8 respected; no new packages or decisions.
+
+Blocking:
+1. `SummaryBuilder.cs:40`, `GenerationCommand.cs:65`: a run stopped by the cap or Ctrl+C prints PASS and exits 0. Make it INCOMPLETE with its own exit code (3), keep the partial pass rate, update README + doc comment, test both stop reasons. (Backend)
+2. `RequestFidelityCheck.cs:40`: the `request.interestsChanged` message joins interests with ", " but `inject-rules` contains commas; list them unambiguously (quoted / JSON array) and test an interest with a comma. (Backend)
+
+Non-blocking: label subset runs (`--only`/`--limit`) so a smoke-run PASS isn't read as M0 evidence; fidelity rule is right for injection requests, but `inject-pitch` contains "; ", the prompt v1 interest delimiter (AnthropicQuestGenerator.cs:21) — fix the request now, JSON-array interests in prompt v2; stop when spent + estimate > cap; PASS/FAIL as named constants; "|" breaks Markdown tables (cosmetic). Product question for later: limit free-text interests at input (S2.x).
+
+Routed to Backend: blocking 1–2, plus subset label, `inject-pitch` text, estimate-aware cap, verdict constants.
