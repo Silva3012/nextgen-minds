@@ -61,3 +61,12 @@ Both blocking items fixed and tested; non-blocking changes correct. Non-blocking
 ## 2026-12-09 10:40 — fix: safety review v2 (branch `fix/safety-review-calibration`)
 Backend: `prompts/safety-review/v2.md` filled with the validator's allowlist and blocked terms (`ISafetyReviewer.ReviewAsync` takes the rule values), calibrated allowances, empty concerns when safe; pipeline still fail-closed. Eval keeps the blocked Quest in `quests/<id>.md`. Orchestrator removed "when unsure, set safe to true".
 Review: CHANGES REQUESTED (catch-all for serious harm with allowlisted materials; allowlist must not override the risk list; photo of the work only without the child; drop "balloons" from the examples). Applied with the Reviewer's exact wording plus a test pinning them. 325 unit + 6 integration pass; build and format clean.
+
+## 2026-12-09 10:38 — full live eval (Ntsika): PASS 17/20 (85%)
+Haiku 5.5, quest-generator v1, safety-review v2. First-attempt 25% (attempt-1: sentenceTooLong x11, missingAllergyNote x4, interestsChanged x2, sessionsExceeded x2). Failures: unsafe x2 (minecraft: photo/video of the show; four-interests: "send" photos and a video), invalidAfterRetries x1 (campfires: blocked terms; interests are scanned, so a "campfire" interest can never pass). US$0.0862, median 31.5 s. Sessions under-used: fashion-design 8 asked → 5, noticed-ants 4 → 3, my-dog 4 → 3. Human ratings not collected yet.
+
+## 2026-12-09 11:10 — fix: quest-generator v2 (branch `fix/quest-generator-v2`)
+Fill every session asked (packing check, at least `sessions` missions, Show fits the last session); evidence = photo of the work without the child or audio, never video, never sent; every sentence short (names the fields the code checks); allergy note wording matches the code; copy interests exactly (now a JSON array). Orchestrator removed "put the risky part in an adult step" (adult steps are scanned for blocked terms). Review: APPROVE; two optional rule-4 lines applied. 332 unit + 6 integration pass. Follow-up for the request slice (S2.x): screen interests for blocked terms and cap count/length at request time.
+
+## 2026-12-09 10:58 — human ratings waived
+Ntsika: no rating round; proceed with development. Eval machine half (85%) is the M0 evidence. `ratings.csv` and `--ratings` stay available for later (e.g. pilot parents).

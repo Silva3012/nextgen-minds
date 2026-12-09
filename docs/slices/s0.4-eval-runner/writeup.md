@@ -188,3 +188,21 @@ with no line saying what is fine for a 9–12-year-old, so the model played safe
 **Trade-off.** A calibrated reviewer passes more Quests, so it can also miss more. We kept it strict where harm is
 serious (the catch-all, no "when unsure, pass" line), and adult approval still comes after it. Only live runs tell us how
 it behaves: the next smoke run should pass `football-music`; a deliberately risky request is worth one run too.
+
+## Follow-up: first full eval and quest-generator v2
+
+**Result.** Ntsika's first full run (Haiku 5.5, generator v1, safety review v2) passed **17 of 20 (85%)** for US$0.086,
+so the machine half of the M0 bar is met. Human ratings are still to come.
+
+**What it showed.** Both safety blocks were real catches (a photo or video of the child at the show; "send" evidence
+outside the family). Quests almost always had 5 missions, so long requests used too few sessions (8 asked, 5 used).
+Only 25% passed first time, mostly because sentences were too long. `campfires` can never pass: interests are copied
+exactly and also scanned for blocked terms, so a "campfire" interest always fails, safely, after 3 attempts.
+
+**What changed (branch `fix/quest-generator-v2`).** `backend/prompts/quest-generator/v2.md` (v1 kept): the missions must
+fill every session asked for, using the same packing the code uses; evidence is a photo of the work without the child or a
+short audio clip, never video and never sent anywhere; every sentence is short; the allergy note uses the words the code
+looks for; interests are copied exactly and are now sent as a JSON array. No safety rule was loosened.
+
+**Trade-off.** "Never fewer sessions" is asked of the model but not enforced by code; the eval's sessions column keeps it
+visible. Screening risky interests belongs at request time (the request slice), not in the generator.

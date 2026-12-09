@@ -36,3 +36,4 @@ Entry format:
 - 2026-12-09 08:55 — S0.3 — PR #13 merged into develop; first live run passed (attempt 2, US$0.0046)
 - 2026-12-09 08:55 — S0.4 — slice started (backend + QA) — [S0.4](../slices/s0.4-eval-runner/run-log.md)
 - 2026-12-09 10:05 — S0.4 — PR opened — [PR #14](https://github.com/Silva3012/nextgen-minds/pull/14)
+- 2026-12-09 12:58 — M0 — Ntsika waived the human-ratings half of the M0 bar; eval machine half passed 17/20 (85%)
