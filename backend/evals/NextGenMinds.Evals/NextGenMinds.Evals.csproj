@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UserSecretsId>nextgenminds-evals</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The API project already brings this in; named here because the runner reads user-secrets and environment settings. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/NextGenMinds.Api/NextGenMinds.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NextGenMinds.UnitTests" />
+  </ItemGroup>
+</Project>
