@@ -30,3 +30,4 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-018 | [Staging database region](D-018-staging-database-region.md) | South Africa North has no small PostgreSQL capacity; staging database in North Europe, apps stay in SA | Accepted |
 | D-019 | [Staging migrations](D-019-staging-migrations.md) | The API applies EF migrations at startup behind `Database:MigrateOnStartup` (staging only, one instance) | Accepted |
 | D-020 | [Data protection keys](D-020-data-protection-keys.md) | Sign-in cookie keys stored in PostgreSQL so sign-ins survive scale-to-zero | Accepted |
+| D-021 | [Local migrations](D-021-local-migrations.md) | `Database:MigrateOnStartup` also on in Development, so local runs create the schema | Accepted |

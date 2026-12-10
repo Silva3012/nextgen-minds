@@ -5,7 +5,7 @@
 | Milestone | M1 |
 | Branch / PR | `feature/s1.1-parent-signup` / [#17](https://github.com/Silva3012/nextgen-minds/pull/17) |
 | User story | As a parent or guardian, I can create a family account with my consent recorded, sign in and sign out, so that I have a private parent area to add my children to. |
-| Relevant decisions | [D-003](../../decisions/D-003-authentication.md), [D-015](../../decisions/D-015-postgresql.md), [D-017](../../decisions/D-017-shared-result-shape.md), [D-019](../../decisions/D-019-staging-migrations.md), [D-020](../../decisions/D-020-data-protection-keys.md) |
+| Relevant decisions | [D-021](../../decisions/D-021-local-migrations.md), [D-003](../../decisions/D-003-authentication.md), [D-015](../../decisions/D-015-postgresql.md), [D-017](../../decisions/D-017-shared-result-shape.md), [D-019](../../decisions/D-019-staging-migrations.md), [D-020](../../decisions/D-020-data-protection-keys.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
 | Depends on | M0 |
 
@@ -16,7 +16,7 @@
   - `families` schema: `Families`, `Adults` (ASP.NET Core Identity user + `FamilyId`, `DisplayName`, `ConsentGivenAt`, `ConsentVersion`) and Identity's claim/login/token tables. `platform` schema: `DataProtectionKeys`.
   - Endpoints: `POST /auth/signup`, `POST /auth/signin`, `POST /auth/signout`, `GET /auth/me`.
   - Tenancy groundwork (`Shared/Tenancy`): `ICurrentUser`, `ITenantOwned` and a global query filter that S1.2's `Child` will be the first to use.
-  - First migration `InitialFamilies`; applied on API start in staging only (D-019).
+  - First migration `InitialFamilies`; applied on API start in staging (D-019) and local development (D-021).
 - **Frontend:** route groups `(public)` (`/`, `/signup`, `/signin`, `/privacy`) and `(parent)` (`/parent`); `features/families/` (forms, nav, sign-out, TanStack Query mutations, server-side `getCurrentAdult`); shared `TopNav`, `TextField`, `PrimaryButton`, `Providers`.
 - **Tests:** new Families integration tests on a real PostgreSQL (Testcontainers; 39 integration tests in the suite) cover every acceptance criterion, including lockout, identical answers for a wrong password and an unknown email, cookie flags outside Development, a copied cookie failing after sign-out, and a cookie accepted by a second API instance. 16 new unit tests (validator, model). 16 new Vitest cases for turning API errors into form messages. A live Playwright run checked the full flow at 390 px and 1280 px, keyboard-only sign-up, and 44 px touch targets.
 
@@ -106,10 +106,10 @@ Locally (PowerShell, one command at a time, from the repo root):
 
 ```
 docker compose up -d
-dotnet tool restore
-dotnet ef database update --project backend/src/NextGenMinds.Api
 dotnet run --project backend/src/NextGenMinds.Api
 ```
+
+The API creates or updates the tables when it starts ([D-021](../../decisions/D-021-local-migrations.md)). Running `dotnet tool restore` and then `dotnet ef database update --project backend/src/NextGenMinds.Api` still works, but you don't need it.
 
 In a second terminal:
 

@@ -45,3 +45,6 @@ Blocking item fixed; fixes checked (stamp validator wiring, TwoFactorRememberMe 
 ## 2026-12-09 13:40 — write-up and PR
 Rebased on `develop` (PR #16 merged). Build clean; 348 unit + 39 integration tests, frontend lint/typecheck/27 tests/format green. [writeup.md](writeup.md).
 PR: https://github.com/Silva3012/nextgen-minds/pull/17
+
+## 2026-12-10 14:20 — follow-up: local migrate-on-start
+Ntsika's local run failed with `relation "families.Adults" does not exist` (migrations only ran on staging). With Ntsika's approval: `Database:MigrateOnStartup` is now on in `appsettings.Development.json` ([D-021](../../decisions/D-021-local-migrations.md)). The health test factory turns it off explicitly, because `WebApplicationFactory` runs as Development. The write-up's "How to try it" is updated.
