@@ -19,3 +19,6 @@ All criteria covered by `ChildPinResetTests` and live at 390 px: locked child re
 
 ## 2026-12-10 17:10 — review verdict: CHANGES REQUESTED (1 blocking) and fix
 Blocking: S1.3's login rehash (`SuccessRehashNeeded`) wrote `PinHash` by id only, so a parent's reset landing between the attempt's read and that write could be overwritten with the old PIN. Fixed by the orchestrator: the rehash is now compare-and-swap (`PinHash == checked hash`). Child-session and PIN-reset integration tests (47) green. Tenancy (the filter applies to `ExecuteUpdate`), lockout interaction, logging, validator reuse and frontend confirmed sound.
+
+## 2026-12-10 17:15 — re-review: APPROVE
+Compare-and-swap confirmed correct (compares the hash the attempt verified; parameterised; tenant filter applies). Non-blocking: no deterministic race test (noted in the write-up).
