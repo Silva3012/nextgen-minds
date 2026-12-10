@@ -111,7 +111,8 @@ public sealed class ChildrenEndpointTests(ChildrenApiFixture fixture) : IClassFi
         Assert.DoesNotContain("2486", createdText, StringComparison.Ordinal);
         Assert.DoesNotContain("2486", listText, StringComparison.Ordinal);
         Assert.DoesNotContain("pin", createdText, StringComparison.OrdinalIgnoreCase);
-        var id = JsonDocument.Parse(createdText).RootElement.GetProperty("id").GetGuid();
+        using var created = JsonDocument.Parse(createdText);
+        var id = created.RootElement.GetProperty("id").GetGuid();
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var row = await db.Children.IgnoreQueryFilters().AsNoTracking().SingleAsync(c => c.Id == id, CancellationToken.None);
