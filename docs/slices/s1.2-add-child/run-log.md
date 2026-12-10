@@ -9,3 +9,6 @@ S1.1 merged (PR #17). Brief written. Orchestrator choices within the approved pl
 
 ## 2026-12-10 14:45 — backend handoff
 `Child` (`families.Children`, tenant-filtered), migration `AddChildren`, `ChildrenService`, `ChildValidator`, `Adult` policy, `GET/POST /children`. 404 unit + 61 integration tests green (one shared Testcontainers fixture for the new tests). Easy PIN arrives as `errors.pin[0]` starting `pin_too_easy: `. Avatar/age band are strings validated server-side. Seventh-child race not prevented (count check only).
+
+## 2026-12-10 15:00 — frontend handoff
+`/parent` shows "My children" (client query with loading/empty/error) and an add-child side panel: name, avatar and age band as radio groups, PIN + confirm (password inputs, numeric keypad). Error mapping for `child_name_taken`, `child_limit_reached`, `pin_too_easy`. Lint/typecheck/36 tests/format/build green. Live Playwright at 390 px and 1280 px: two children added and listed, duplicate name, easy PIN and PIN mismatch messages; avatar radios 48×48, age band 96×44, button 130×52.
