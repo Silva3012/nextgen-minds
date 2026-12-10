@@ -75,7 +75,7 @@ public static class AuthEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
         auth.MapPost("/kid-mode", async (KidModeService service) =>
-                await service.TurnOnAsync() ? Results.NoContent() : Results.Unauthorized())
+                (await service.TurnOnAsync()).IsSuccess ? Results.NoContent() : Results.Unauthorized())
             .RequireAuthorization(AuthPolicies.AdultCookie)
             .WithName("TurnOnKidMode")
             .Produces(StatusCodes.Status204NoContent)
