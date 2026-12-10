@@ -27,3 +27,8 @@ Closes S1.3's known gap (a child could log out, then open the parent area). Desi
 - Browser walk-through at 390px and 1280px (production build + API): button → picker → child login → gate (child copy) → logout → gate (kid-mode copy, API 403 `kid_mode_on`) → password sign-in clears kid mode. Direct /login/child + child login also locks. Wrong password keeps the lock. Targets 44–52px, no page errors.
 - Suites: 408 unit + 111 integration, format clean; frontend lint/typecheck/build clean, Vitest green. No tests added (backend covered; e2e arrives in S1.6).
 - Tip for S1.6: avatar radios are sr-only (`check({force:true})`); PIN 1234 is rejected as weak.
+
+## 2026-12-10 — review round 1: CHANGES REQUESTED
+- Major (FE): `router.push` leaves `/parent` in history; Back may show the cached parent page. Use replace + refresh and drop cached family queries.
+- Major: S1.4 merged; rebase done (`-X theirs`, docs repaired). Add a test that `PUT /children/{id}/pin` answers 403 `kid_mode_on`.
+- Minors taken: marker lifetime longer than the adult cookie and not sliding; shared adult-identity helper; `TurnOnAsync` returns a `Result`; unit test for same-family/other-adult marker; nit comment on the unreachable `Off` branch.

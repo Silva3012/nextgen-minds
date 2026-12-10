@@ -5,10 +5,10 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Current milestone:** M1 — Accounts (follow-ups S1.4, S1.5)
 **Milestone plan approved:** yes (2026-12-09)
 **Slice in flight:** S1.5
-**Last updated:** 2026-12-09 by Orchestrator
+**Last updated:** 2026-12-10 by Orchestrator
 
 ## Next action
-S1.5 review (kid mode). S1.4 PR #20 waits for Ntsika (this branch is rebased on it after merge). Then S1.6 Playwright smoke test.
+S1.5 review fixes (kid mode); rebased on develop after S1.4 merged. Then S1.6 Playwright smoke test.
 
 ## Slices
 
@@ -26,7 +26,8 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S1.1 | Parent signs up with consent | BE · FE | M0 done | done | `feature/s1.1-parent-signup` | [#17](https://github.com/Silva3012/nextgen-minds/pull/17) | [s1.1-parent-signup](../slices/s1.1-parent-signup/) | Design screen 1; D-019, D-020 |
 | S1.2 | Parent adds a child | BE · FE | S1.1 | done | `feature/s1.2-add-child` | [#18](https://github.com/Silva3012/nextgen-minds/pull/18) | [s1.2-add-child](../slices/s1.2-add-child/) | |
 | S1.3 | Child logs in with a PIN | BE · FE | S1.2 | done | `feature/s1.3-child-login` | [#19](https://github.com/Silva3012/nextgen-minds/pull/19) | [s1.3-child-login](../slices/s1.3-child-login/) | Design screens 2, 3 (shell) |
-| S1.5 | Kid mode | BE · FE | S1.3 | review | `feature/s1.5-kid-mode` | | [s1.5-kid-mode](../slices/s1.5-kid-mode/) | Added after M1 |
+| S1.4 | Parent resets a child's PIN | BE · FE | S1.3 | done | `feature/s1.4-reset-child-pin` | [#20](https://github.com/Silva3012/nextgen-minds/pull/20) | [s1.4-reset-child-pin](../slices/s1.4-reset-child-pin/) | Added after M1 |
+| S1.5 | Kid mode | BE · FE | S1.3 | changes | `feature/s1.5-kid-mode` | | [s1.5-kid-mode](../slices/s1.5-kid-mode/) | Added after M1 |
 | S1.6 | Playwright smoke test | FE · CI | S1.5 | todo | | | | Approved 2026-12-10; adds `@playwright/test` |
 
 (Slices for M2–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
