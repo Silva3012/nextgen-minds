@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Milestone | M1 follow-up (added 2026-12-10 at Ntsika's request) |
-| Branch / PR | `feature/s1.5-kid-mode` / see RUN_STATE |
+| Branch / PR | `feature/s1.5-kid-mode` / [#21](https://github.com/Silva3012/nextgen-minds/pull/21) |
 | User story | As a parent, when I hand the device to my child, the parent area stays locked behind my password, even after my child logs out, so that my child can't open my settings by logging out first. |
 | Relevant decisions | [D-003](../../decisions/D-003-authentication.md), [D-017](../../decisions/D-017-shared-result-shape.md), [D-020](../../decisions/D-020-data-protection-keys.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
