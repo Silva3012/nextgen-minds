@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Families.KidMode;
 using NextGenMinds.Api.Modules.Families.Model;
 using NextGenMinds.Api.Shared.Outcomes;
 using NextGenMinds.Api.Shared.Persistence;
@@ -13,6 +14,7 @@ public sealed partial class ChildSessionService(
     ICurrentUser currentUser,
     IPasswordHasher<Child> pinHasher,
     ChildSessionCookie cookie,
+    KidModeCookie kidModeCookie,
     TimeProvider timeProvider,
     ILogger<ChildSessionService> logger)
 {
@@ -72,6 +74,12 @@ public sealed partial class ChildSessionService(
         }
 
         await cookie.IssueAsync(child.Id, familyId);
+        if (currentUser.AdultId is { } adultId)
+        {
+            // A child logging in also turns kid mode on, for a parent who typed the URL.
+            await kidModeCookie.IssueAsync(familyId, adultId);
+        }
+
         LogLoggedIn(child.Id, familyId);
         return Result<ChildSession, ChildSessionFailure>.Success(ToSession(child));
     }
@@ -93,6 +101,16 @@ public sealed partial class ChildSessionService(
             : Result<ChildSession, ChildSessionFailure>.Success(session);
     }
 
+    /// <summary>The family's children as the picker shows them, in the same order as <c>GET /children</c>. The tenant filter scopes it.</summary>
+    public async Task<IReadOnlyList<ChildChoice>> ListChoicesAsync(CancellationToken cancellationToken) =>
+        await db.Children
+            .AsNoTracking()
+            .OrderBy(c => c.CreatedAt)
+            .ThenBy(c => c.Id)
+            .Select(c => new ChildChoice(c.Id, c.DisplayName, c.Avatar))
+            .ToListAsync(cancellationToken);
+
+    // Ends the child session only; kid mode stays on until the adult signs in again.
     public Task EndAsync() => cookie.ClearAsync();
 
     /// <summary>
