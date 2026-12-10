@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 type PinPadProps = {
     onDigit: (digit: string) => void;
     onDelete: () => void;
+    /** Called when Enter is pressed and the PIN is complete. */
+    onSubmit?: () => void;
+    canSubmit?: boolean;
     disabled?: boolean;
 };
 
@@ -18,7 +21,19 @@ const keyClass =
     "flex h-14 min-w-11 items-center justify-center rounded-full bg-surface text-[22px] font-semibold text-foreground hover:bg-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60";
 
 /** A 3×4 PIN pad. Physical keyboard digits and Backspace work too. */
-export function PinPad({ onDigit, onDelete, disabled }: PinPadProps) {
+export function PinPad({
+    onDigit,
+    onDelete,
+    onSubmit,
+    canSubmit,
+    disabled,
+}: PinPadProps) {
+    // Keep the latest handlers in a ref so the listener is added only once.
+    const latest = useRef({ onDigit, onDelete, onSubmit, canSubmit });
+    useEffect(() => {
+        latest.current = { onDigit, onDelete, onSubmit, canSubmit };
+    });
+
     useEffect(() => {
         if (disabled) return;
         function onKeyDown(event: KeyboardEvent) {
@@ -29,13 +44,18 @@ export function PinPad({ onDigit, onDelete, disabled }: PinPadProps) {
                 target instanceof HTMLTextAreaElement
             )
                 return;
-            if (/^\d$/.test(event.key)) onDigit(event.key);
-            else if (event.key === "Backspace") onDelete();
+            const handlers = latest.current;
+            if (/^\d$/.test(event.key)) handlers.onDigit(event.key);
+            else if (event.key === "Backspace") handlers.onDelete();
+            else if (event.key === "Enter" && handlers.canSubmit) {
+                // Stop a focused button (e.g. an avatar) from also activating.
+                event.preventDefault();
+                handlers.onSubmit?.();
+            }
         }
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [disabled, onDigit, onDelete]);
-
+    }, [disabled]);
     return (
         <div className="grid w-full max-w-[300px] grid-cols-3 gap-3">
             {digitRows.flat().map((digit) => (
