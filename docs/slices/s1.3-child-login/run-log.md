@@ -34,3 +34,6 @@ Race fix confirmed sound (row lock holds under EF's subquery; serialised claims;
 Round-2 blocker fixed (a cut-off fifth try now becomes a normal 10-minute lock; tested). Enter on the Delete key or a link keeps its own behaviour (orchestrator change). Non-blocking applied: the repaired lock is logged. Left: the test fixture's `SetPinStateAsync` builds SQL from a Guid and an int with interpolation (tests only, no injection risk). 408 unit + 95 integration, frontend 54 tests, all checks green.
 
 PR: https://github.com/Silva3012/nextgen-minds/pull/19
+
+## 2026-12-10 16:10 — follow-up from Ntsika
+No way to reach `/login/child` from the parent area. Added a "Let a child log in" button next to "My children".

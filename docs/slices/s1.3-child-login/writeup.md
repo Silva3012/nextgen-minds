@@ -15,6 +15,7 @@
   - On a browser where a parent is signed in, `/login/child` (design screen 2) asks "Who's building today?" and shows the family's children as avatars. The child picks theirs and types a 4-digit PIN on a big PIN pad. The keyboard works too: digits, Backspace and Enter.
   - A wrong PIN says how many tries are left. After 5 wrong PINs that child gets a 10-minute break.
   - The right PIN opens the child's Home at `/` (design screen 3, header and greeting only): "Hi {Name}" and "Your first project is coming soon." The child can log out, which returns to the picker.
+  - The parent area has a "Let a child log in" button that opens the picker.
   - While a child is logged in, the parent area shows "Grown-ups only". The parent signs in again with their password, which ends the child's session.
 - **Backend:**
   - Child sessions: `POST/GET/DELETE /auth/child-session`, plus a second cookie scheme `ChildSession` (cookie `ngm.child`).
