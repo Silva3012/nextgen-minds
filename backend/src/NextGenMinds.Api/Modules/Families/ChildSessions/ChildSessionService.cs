@@ -131,6 +131,7 @@ public sealed partial class ChildSessionService(
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             db.ChangeTracker.Clear();
+            LogLocked(childId);
             return new AttemptClaim(child, 0, until);
         }
 
