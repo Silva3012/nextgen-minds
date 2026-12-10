@@ -208,6 +208,48 @@ public sealed class ChildSessionEndpointTests(ChildSessionApiFixture fixture) : 
     }
 
     [Fact]
+    public async Task GetChildSession_AfterSixtyOneIdleMinutes_Returns401()
+    {
+        var (client, childId) = await ParentWithChildAsync();
+        await LogInAsync(client, childId, _pin);
+
+        fixture.Clock.Advance(TimeSpan.FromMinutes(61));
+        var response = await client.GetAsync("/auth/child-session");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetChildSession_ActivityWithinTheHour_SlidesTheExpiry()
+    {
+        var (client, childId) = await ParentWithChildAsync();
+        await LogInAsync(client, childId, _pin);
+
+        fixture.Clock.Advance(TimeSpan.FromMinutes(40));
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/auth/child-session")).StatusCode);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(40));
+        var response = await client.GetAsync("/auth/child-session");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateChildSession_WhileLocked_WrongPinDoesNotExtendTheLock()
+    {
+        var (client, childId) = await ParentWithChildAsync();
+        for (var i = 0; i < 5; i++)
+        {
+            await LogInAsync(client, childId, "0000");
+        }
+
+        fixture.Clock.Advance(TimeSpan.FromMinutes(6));
+        Assert.Equal(HttpStatusCode.Locked, (await LogInAsync(client, childId, "0000")).StatusCode);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(5));
+
+        Assert.Equal(HttpStatusCode.OK, (await LogInAsync(client, childId, _pin)).StatusCode);
+    }
+
+    [Fact]
     public async Task GetChildSession_AdultCookieWithoutChildCookie_Returns401()
     {
         var (client, _) = await ParentWithChildAsync();
