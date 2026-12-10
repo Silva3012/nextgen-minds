@@ -6,3 +6,7 @@ Append-only, newest at the bottom.
 
 ## 2026-12-10 15:15 — slice started
 S1.2 merged (PR #18); D-022 accepted. Orchestrator choices within D-003 and the approved plan: child cookie 60 min sliding; adult-only endpoints refuse a request carrying a child session (403 `child_session_active`), and the parent re-enters their password to return to the parent area; child Home shell lives at `/` when a child session is active.
+
+## 2026-12-10 15:35 — backend handoff
+Child lockout fields + migration `AddChildPinLockout` (failed count incremented in SQL). `ChildSession` cookie scheme (`ngm.child`, 60 min sliding). Policies: `AdultCookie` (new: adult cookie only, used by `POST /auth/child-session` so a child can be switched), `Adult` (adds "no child session" → 403 `child_session_active`), `Child` (both cookies, same family). `AdultOrChild` not added (nothing uses it yet). `ICurrentUser.ChildId`; tenant filter proven on a Child endpoint. `POST/GET/DELETE /auth/child-session`; sign-in and sign-out clear the child cookie; `/auth/me` on `Adult`. D-022: `fieldCodes.pin = "pin_too_easy"` with a plain message. 407 unit + 90 integration green.
+Contract: `POST /auth/child-session {childId, pin}` → 200 ChildSession | 401 (no adult) | 401 `{code: wrong_pin, attemptsLeft}` | 404 `child_not_found` | 423 `{code: pin_locked, lockedUntil}`; `GET` → 200 | 401; `DELETE` → 204. `ChildSession {childId, displayName, avatar}`.
