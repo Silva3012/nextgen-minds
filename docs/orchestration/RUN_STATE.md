@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-10 by Orchestrator
 
 ## Next action
-S1.5 review fixes (kid mode); rebased on develop after S1.4 merged. Then S1.6 Playwright smoke test.
+S1.5 PR open, waiting for Ntsika to merge. Next: S1.6 Playwright smoke test.
 
 ## Slices
 
@@ -27,7 +27,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S1.2 | Parent adds a child | BE · FE | S1.1 | done | `feature/s1.2-add-child` | [#18](https://github.com/Silva3012/nextgen-minds/pull/18) | [s1.2-add-child](../slices/s1.2-add-child/) | |
 | S1.3 | Child logs in with a PIN | BE · FE | S1.2 | done | `feature/s1.3-child-login` | [#19](https://github.com/Silva3012/nextgen-minds/pull/19) | [s1.3-child-login](../slices/s1.3-child-login/) | Design screens 2, 3 (shell) |
 | S1.4 | Parent resets a child's PIN | BE · FE | S1.3 | done | `feature/s1.4-reset-child-pin` | [#20](https://github.com/Silva3012/nextgen-minds/pull/20) | [s1.4-reset-child-pin](../slices/s1.4-reset-child-pin/) | Added after M1 |
-| S1.5 | Kid mode | BE · FE | S1.3 | changes | `feature/s1.5-kid-mode` | | [s1.5-kid-mode](../slices/s1.5-kid-mode/) | Added after M1 |
+| S1.5 | Kid mode | BE · FE | S1.3 | pr-open | `feature/s1.5-kid-mode` | | [s1.5-kid-mode](../slices/s1.5-kid-mode/) | Added after M1 |
 | S1.6 | Playwright smoke test | FE · CI | S1.5 | todo | | | | Approved 2026-12-10; adds `@playwright/test` |
 
 (Slices for M2–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)

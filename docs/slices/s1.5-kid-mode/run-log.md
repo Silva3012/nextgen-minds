@@ -36,3 +36,7 @@ Closes S1.3's known gap (a child could log out, then open the parent area). Desi
 ## 2026-12-10 — review fixes (round 1)
 - Backend: PUT pin locked test; marker 400 days, non-sliding; scheme-registration warning; shared `FindAdultIdentity()`; `TurnOnAsync` returns `Result`; `KidModeCheckTests` (5, incl. same family/other adult → Off); `Off` falls through to the default handler. 423 unit + 128 integration green, format clean.
 - Frontend: `router.replace` + `refresh` on kid mode, child login/logout and sign-out; `queryClient.clear()` on kid mode, sign-out and child logout. Hand check (prod build): Back never shows the children list or New PIN form. 61 Vitest tests; lint, typecheck, build, prettier green.
+
+## 2026-12-10 — review round 2: APPROVE
+- All round-1 findings resolved. Non-blocking taken: child login also clears the query cache; run log put in time order. Noted in the write-up: marker lapse after 400 days; switch on `KidModeFailure` if it grows.
+- Write-up added. PR next.
