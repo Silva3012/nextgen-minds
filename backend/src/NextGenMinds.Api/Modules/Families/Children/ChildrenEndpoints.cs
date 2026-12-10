@@ -44,6 +44,31 @@ public static class ChildrenEndpoints
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        children.MapPut("/{id:guid}/pin", async (Guid id, SetChildPinRequest request, ChildrenService service, CancellationToken cancellationToken) =>
+            {
+                var result = await service.SetPinAsync(id, request, cancellationToken);
+                if (result.IsSuccess)
+                {
+                    return Results.NoContent();
+                }
+
+                return result.Error.Kind switch
+                {
+                    ChildFailureKind.NotFound => Problem(
+                        StatusCodes.Status404NotFound,
+                        "We could not find that child.",
+                        ChildErrorCodes.ChildNotFound),
+                    ChildFailureKind.NoFamily => Results.Unauthorized(),
+                    _ => ValidationProblems.Create(result.Error.FieldErrors, result.Error.FieldCodes),
+                };
+            })
+            .WithName("SetChildPin")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         return app;
     }
 

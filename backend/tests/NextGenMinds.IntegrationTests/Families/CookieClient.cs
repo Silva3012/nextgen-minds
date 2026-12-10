@@ -16,6 +16,8 @@ internal sealed class CookieClient(HttpClient inner) : IDisposable
 
     public Task<HttpResponseMessage> PostAsync(string url, object? body = null) => SendAsync(HttpMethod.Post, url, body);
 
+    public Task<HttpResponseMessage> PutAsync(string url, object? body = null) => SendAsync(HttpMethod.Put, url, body);
+
     public async Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, object? body)
     {
         using var request = new HttpRequestMessage(method, url);

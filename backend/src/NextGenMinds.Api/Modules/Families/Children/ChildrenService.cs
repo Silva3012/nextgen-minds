@@ -79,6 +79,48 @@ public sealed partial class ChildrenService(
         return Result<ChildSummary, ChildFailure>.Success(ToSummary(child));
     }
 
+    /// <summary>Gives a child a new PIN and clears any lockout. The parent's intent wins over a login attempt in flight.</summary>
+    public async Task<Result<bool, ChildFailure>> SetPinAsync(
+        Guid childId,
+        SetChildPinRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (currentUser.FamilyId is null)
+        {
+            return Result<bool, ChildFailure>.Failure(ChildFailure.NoFamily);
+        }
+
+        var validation = ChildValidator.Validate(request);
+        if (!validation.IsValid)
+        {
+            return Result<bool, ChildFailure>.Failure(ChildFailure.Invalid(validation));
+        }
+
+        // The tenant filter limits this to the signed-in family: another family's child is simply not found.
+        var child = await db.Children.AsNoTracking().FirstOrDefaultAsync(c => c.Id == childId, cancellationToken);
+        if (child is null)
+        {
+            return Result<bool, ChildFailure>.Failure(ChildFailure.NotFound);
+        }
+
+        var hash = pinHasher.HashPassword(child, request.Pin);
+        var updated = await db.Children
+            .Where(c => c.Id == childId)
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(c => c.PinHash, hash)
+                    .SetProperty(c => c.FailedPinAttempts, 0)
+                    .SetProperty(c => c.PinLockedUntil, (DateTimeOffset?)null),
+                cancellationToken);
+        if (updated == 0)
+        {
+            return Result<bool, ChildFailure>.Failure(ChildFailure.NotFound);
+        }
+
+        LogPinReset(childId);
+        return Result<bool, ChildFailure>.Success(true);
+    }
+
     public async Task<IReadOnlyList<ChildSummary>> ListChildrenAsync(CancellationToken cancellationToken) =>
         await db.Children
             .AsNoTracking()
@@ -91,6 +133,9 @@ public sealed partial class ChildrenService(
 
     private static ChildSummary ToSummary(Child child) =>
         new(child.Id, child.DisplayName, child.Avatar, child.AgeBand, child.CreatedAt);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "PIN reset for child {ChildId}")]
+    private partial void LogPinReset(Guid childId);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Child {ChildId} added to family {FamilyId}")]
     private partial void LogChildAdded(Guid childId, Guid familyId);

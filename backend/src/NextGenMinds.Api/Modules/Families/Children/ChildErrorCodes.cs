@@ -5,5 +5,6 @@ public static class ChildErrorCodes
 {
     public const string NameTaken = "child_name_taken";
     public const string LimitReached = "child_limit_reached";
+    public const string ChildNotFound = "child_not_found";
     public const string PinTooEasy = "pin_too_easy";
 }
