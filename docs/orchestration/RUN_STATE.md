@@ -26,7 +26,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S1.1 | Parent signs up with consent | BE · FE | M0 done | done | `feature/s1.1-parent-signup` | [#17](https://github.com/Silva3012/nextgen-minds/pull/17) | [s1.1-parent-signup](../slices/s1.1-parent-signup/) | Design screen 1; D-019, D-020 |
 | S1.2 | Parent adds a child | BE · FE | S1.1 | done | `feature/s1.2-add-child` | [#18](https://github.com/Silva3012/nextgen-minds/pull/18) | [s1.2-add-child](../slices/s1.2-add-child/) | |
 | S1.3 | Child logs in with a PIN | BE · FE | S1.2 | done | `feature/s1.3-child-login` | [#19](https://github.com/Silva3012/nextgen-minds/pull/19) | [s1.3-child-login](../slices/s1.3-child-login/) | Design screens 2, 3 (shell) |
-| S1.4 | Parent resets a child's PIN | BE · FE | S1.3 | pr-open | `feature/s1.4-reset-child-pin` | | [s1.4-reset-child-pin](../slices/s1.4-reset-child-pin/) | Added after M1 |
+| S1.4 | Parent resets a child's PIN | BE · FE | S1.3 | pr-open | `feature/s1.4-reset-child-pin` | [#20](https://github.com/Silva3012/nextgen-minds/pull/20) | [s1.4-reset-child-pin](../slices/s1.4-reset-child-pin/) | Added after M1 |
 | S1.5 | Kid mode | BE · FE | S1.3 | todo | | | | Added after M1 |
 
 (Slices for M2–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)

@@ -22,3 +22,5 @@ Blocking: S1.3's login rehash (`SuccessRehashNeeded`) wrote `PinHash` by id only
 
 ## 2026-12-10 17:15 — re-review: APPROVE
 Compare-and-swap confirmed correct (compares the hash the attempt verified; parameterised; tenant filter applies). Non-blocking: no deterministic race test (noted in the write-up).
+
+PR: https://github.com/Silva3012/nextgen-minds/pull/20

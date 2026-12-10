@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Milestone | M1 follow-up (added 2026-12-10) |
-| Branch / PR | `feature/s1.4-reset-child-pin` / see run log |
+| Branch / PR | `feature/s1.4-reset-child-pin` / [#20](https://github.com/Silva3012/nextgen-minds/pull/20) |
 | User story | As a parent, I can give my child a new PIN, so that a child who forgot their PIN or is locked out can log in again straight away. |
 | Relevant decisions | [D-003](../../decisions/D-003-authentication.md), [D-017](../../decisions/D-017-shared-result-shape.md), [D-022](../../decisions/D-022-field-error-codes.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
