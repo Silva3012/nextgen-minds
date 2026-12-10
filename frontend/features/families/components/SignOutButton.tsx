@@ -10,7 +10,7 @@ export function SignOutButton() {
     function onClick() {
         signOut.mutate(undefined, {
             onSuccess: () => {
-                router.push("/signin");
+                router.replace("/signin");
                 router.refresh();
             },
         });

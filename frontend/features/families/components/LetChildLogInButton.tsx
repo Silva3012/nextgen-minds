@@ -10,7 +10,11 @@ export function LetChildLogInButton() {
 
     function onClick() {
         kidMode.mutate(undefined, {
-            onSuccess: () => router.push("/login/child"),
+            onSuccess: () => {
+                // Replace, so Back cannot return to the parent page.
+                router.replace("/login/child");
+                router.refresh();
+            },
         });
     }
 

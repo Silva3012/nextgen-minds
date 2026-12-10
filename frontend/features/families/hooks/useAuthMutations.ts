@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { signIn, signOut, signUp, turnOnKidMode } from "../api/authCalls";
 
 export function useSignUp() {
@@ -11,10 +11,20 @@ export function useSignIn() {
     return useMutation({ mutationFn: signIn });
 }
 
+// Signing out and turning on kid mode both lock the adult area. Drop every
+// cached query so Back cannot show the previous adult's data.
 export function useSignOut() {
-    return useMutation({ mutationFn: signOut });
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: signOut,
+        onSuccess: () => queryClient.clear(),
+    });
 }
 
 export function useTurnOnKidMode() {
-    return useMutation({ mutationFn: turnOnKidMode });
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: turnOnKidMode,
+        onSuccess: () => queryClient.clear(),
+    });
 }
