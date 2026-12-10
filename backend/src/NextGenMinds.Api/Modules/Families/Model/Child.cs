@@ -20,5 +20,11 @@ public sealed class Child : ITenantOwned
 
     public string PinHash { get; set; } = string.Empty;
 
+    /// <summary>Wrong PINs since the last correct one (or the last lock). Reset to 0 when the child is locked.</summary>
+    public int FailedPinAttempts { get; set; }
+
+    /// <summary>While in the future the child cannot log in, even with the right PIN.</summary>
+    public DateTimeOffset? PinLockedUntil { get; set; }
+
     public DateTimeOffset CreatedAt { get; init; }
 }

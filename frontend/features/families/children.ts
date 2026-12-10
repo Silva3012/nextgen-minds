@@ -49,7 +49,7 @@ const fields: readonly AddChildField[] = [
     "ageBand",
     "pin",
 ];
-const easyPinPrefix = "pin_too_easy: ";
+const easyPinMessage = "Pick a PIN that is harder to guess.";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null;
@@ -110,11 +110,15 @@ export function toAddChildErrors(
                 Array.isArray(value) && typeof value[0] === "string"
                     ? value[0]
                     : undefined;
-            if (field && message)
-                found[field] = message.startsWith(easyPinPrefix)
-                    ? message.slice(easyPinPrefix.length)
-                    : message;
+            if (field && message) found[field] = message;
         }
+        // D-022: coded field errors travel in `fieldCodes`; the message in `errors` is already plain.
+        if (
+            isRecord(body.fieldCodes) &&
+            body.fieldCodes.pin === "pin_too_easy" &&
+            !found.pin
+        )
+            found.pin = easyPinMessage;
     }
     if (Object.keys(found).length > 0) return { fields: found };
     return { fields: {}, form: "Something went wrong. Please try again." };

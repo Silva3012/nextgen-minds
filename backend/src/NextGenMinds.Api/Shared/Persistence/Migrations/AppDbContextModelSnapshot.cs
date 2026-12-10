@@ -213,6 +213,9 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<int>("FailedPinAttempts")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("FamilyId")
                         .HasColumnType("uuid");
 
@@ -225,6 +228,9 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset?>("PinLockedUntil")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 

@@ -55,11 +55,17 @@ describe("toAddChildErrors", () => {
             toAddChildErrors(409, { code: "child_limit_reached" }).form,
         ).toMatch(/6/);
     });
-    it("shows the friendly part of the easy PIN message", () => {
+    it("shows the plain easy PIN message from the error list", () => {
         const e = toAddChildErrors(400, {
-            errors: {
-                pin: ["pin_too_easy: Pick a PIN that is harder to guess."],
-            },
+            errors: { pin: ["Pick a PIN that is harder to guess."] },
+            fieldCodes: { pin: "pin_too_easy" },
+        });
+        expect(e.fields.pin).toBe("Pick a PIN that is harder to guess.");
+    });
+    it("falls back to a plain easy PIN message when only the code is sent", () => {
+        const e = toAddChildErrors(400, {
+            errors: {},
+            fieldCodes: { pin: "pin_too_easy" },
         });
         expect(e.fields.pin).toBe("Pick a PIN that is harder to guess.");
     });

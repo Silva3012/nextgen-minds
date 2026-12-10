@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using NextGenMinds.Api.Modules.Families.ChildSessions;
 using NextGenMinds.Api.Modules.Families.Model;
 using NextGenMinds.Api.Shared.Outcomes;
 using NextGenMinds.Api.Shared.Tenancy;
@@ -10,6 +11,7 @@ public sealed partial class AuthService(
     UserManager<Adult> userManager,
     SignInManager<Adult> signInManager,
     ICurrentUser currentUser,
+    ChildSessionCookie childSessionCookie,
     ILogger<AuthService> logger)
 {
     public async Task<Result<AdultSession, AuthFailure>> SignInAsync(SignInRequest request)
@@ -37,6 +39,8 @@ public sealed partial class AuthService(
             return Result<AdultSession, AuthFailure>.Failure(AuthFailure.InvalidCredentials);
         }
 
+        // A grown-up signing in again ends any child session on this browser.
+        await childSessionCookie.ClearAsync();
         await signInManager.SignInAsync(adult, isPersistent: true);
         return Result<AdultSession, AuthFailure>.Success(ToSession(adult));
     }
@@ -51,6 +55,7 @@ public sealed partial class AuthService(
         }
 
         await signInManager.SignOutAsync();
+        await childSessionCookie.ClearAsync();
     }
 
     public async Task<Result<AdultSession, AuthFailure>> GetSessionAsync()

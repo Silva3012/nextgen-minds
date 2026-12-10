@@ -1,8 +1,14 @@
 namespace NextGenMinds.Api.Modules.Families;
 
-/// <summary>Names of the authorization policies. S1.3 adds the child and adult-or-child ones.</summary>
+/// <summary>Names of the authorization policies. <c>AdultOrChild</c> is left for the first slice that needs it.</summary>
 public static class AuthPolicies
 {
-    /// <summary>A signed-in adult (adult cookie) who belongs to a family.</summary>
+    /// <summary>A signed-in adult with a family and no child session in the request (else 403 <c>child_session_active</c>).</summary>
     public const string Adult = "Adult";
+
+    /// <summary>A child session together with an adult session of the same family.</summary>
+    public const string Child = "Child";
+
+    /// <summary>A signed-in adult with a family, whether or not a child is logged in. Only for switching children.</summary>
+    public const string AdultCookie = "AdultCookie";
 }

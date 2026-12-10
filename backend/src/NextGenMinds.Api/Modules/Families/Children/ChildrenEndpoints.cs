@@ -1,3 +1,5 @@
+using NextGenMinds.Api.Shared.Http;
+
 namespace NextGenMinds.Api.Modules.Families.Children;
 
 public static class ChildrenEndpoints
@@ -33,8 +35,7 @@ public static class ChildrenEndpoints
                         $"You can add up to {ChildrenService.MaxChildrenPerFamily} children.",
                         ChildErrorCodes.LimitReached),
                     ChildFailureKind.NoFamily => Results.Unauthorized(),
-                    _ => Results.ValidationProblem(
-                        result.Error.FieldErrors.ToDictionary(pair => pair.Key, pair => pair.Value)),
+                    _ => ValidationProblems.Create(result.Error.FieldErrors, result.Error.FieldCodes),
                 };
             })
             .WithName("AddChild")

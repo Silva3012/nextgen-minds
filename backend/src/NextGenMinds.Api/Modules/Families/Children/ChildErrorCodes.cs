@@ -1,6 +1,6 @@
 namespace NextGenMinds.Api.Modules.Families.Children;
 
-/// <summary>Values of the <c>code</c> extension on ProblemDetails responses, and the code a PIN error message starts with.</summary>
+/// <summary>Values of the <c>code</c> extension on ProblemDetails responses, and the values of the <c>fieldCodes</c> extension on a 400 (D-022).</summary>
 public static class ChildErrorCodes
 {
     public const string NameTaken = "child_name_taken";

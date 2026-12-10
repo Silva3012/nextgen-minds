@@ -1,5 +1,7 @@
 using NextGenMinds.Api.Modules.Families.Auth;
 using NextGenMinds.Api.Modules.Families.Children;
+using NextGenMinds.Api.Modules.Families.ChildSessions;
+using NextGenMinds.Api.Shared.Http;
 
 namespace NextGenMinds.Api.Modules.Families;
 
@@ -22,8 +24,7 @@ public static class AuthEndpoints
                         StatusCodes.Status409Conflict,
                         "That email already has an account.",
                         AuthErrorCodes.EmailTaken)
-                    : Results.ValidationProblem(
-                        result.Error.FieldErrors.ToDictionary(pair => pair.Key, pair => pair.Value));
+                    : ValidationProblems.Create(result.Error.FieldErrors);
             })
             .WithName("SignUp")
             .Produces<AdultSession>(StatusCodes.Status201Created)
@@ -66,14 +67,83 @@ public static class AuthEndpoints
                 var result = await authService.GetSessionAsync();
                 return result.IsSuccess ? Results.Ok(result.Value) : Results.Unauthorized();
             })
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.Adult)
             .WithName("GetMe")
             .Produces<AdultSession>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status401Unauthorized);
+            .Produces(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        MapChildSessionEndpoints(auth);
 
         app.MapChildrenEndpoints();
 
         return app;
+    }
+
+    private static void MapChildSessionEndpoints(RouteGroupBuilder auth)
+    {
+        auth.MapPost("/child-session", async (
+                ChildSessionRequest request,
+                ChildSessionService service,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await service.LogInAsync(request, cancellationToken);
+                if (result.IsSuccess)
+                {
+                    return Results.Ok(result.Value);
+                }
+
+                var failure = result.Error;
+                return failure.Kind switch
+                {
+                    ChildSessionFailureKind.NotSignedIn => Results.Unauthorized(),
+                    ChildSessionFailureKind.ChildNotFound => Problem(
+                        StatusCodes.Status404NotFound,
+                        "We could not find that child.",
+                        ChildSessionErrorCodes.ChildNotFound),
+                    ChildSessionFailureKind.WrongPin => Results.Problem(
+                        statusCode: StatusCodes.Status401Unauthorized,
+                        title: "That PIN is not right.",
+                        extensions: new Dictionary<string, object?>
+                        {
+                            ["code"] = ChildSessionErrorCodes.WrongPin,
+                            ["attemptsLeft"] = failure.AttemptsLeft,
+                        }),
+                    ChildSessionFailureKind.Locked => Results.Problem(
+                        statusCode: StatusCodes.Status423Locked,
+                        title: "Too many tries. Take a break and try again later.",
+                        extensions: new Dictionary<string, object?>
+                        {
+                            ["code"] = ChildSessionErrorCodes.PinLocked,
+                            ["lockedUntil"] = failure.LockedUntil,
+                        }),
+                    _ => Results.Problem(statusCode: StatusCodes.Status500InternalServerError),
+                };
+            })
+            .RequireAuthorization(AuthPolicies.AdultCookie)
+            .WithName("CreateChildSession")
+            .Produces<ChildSession>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status423Locked);
+
+        auth.MapGet("/child-session", async (ChildSessionService service, CancellationToken cancellationToken) =>
+            {
+                var result = await service.GetCurrentAsync(cancellationToken);
+                return result.IsSuccess ? Results.Ok(result.Value) : Results.Unauthorized();
+            })
+            .RequireAuthorization(AuthPolicies.Child)
+            .WithName("GetChildSession")
+            .Produces<ChildSession>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        auth.MapDelete("/child-session", async (ChildSessionService service) =>
+            {
+                await service.EndAsync();
+                return Results.NoContent();
+            })
+            .WithName("EndChildSession")
+            .Produces(StatusCodes.Status204NoContent);
     }
 
     private static IResult Problem(int statusCode, string title, string code) =>

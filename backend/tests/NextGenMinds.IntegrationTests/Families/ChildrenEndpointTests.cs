@@ -171,8 +171,11 @@ public sealed class ChildrenEndpointTests(ChildrenApiFixture fixture) : IClassFi
 
         var response = await AddAsync(client, Body(pin: pin));
 
-        var message = (await AssertValidationFieldAsync(response, "pin")).EnumerateArray().First().GetString();
-        Assert.StartsWith("pin_too_easy", message, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await ReadAsync(response);
+        var message = body.GetProperty("errors").GetProperty("pin").EnumerateArray().First().GetString();
+        Assert.DoesNotContain("pin_too_easy", message, StringComparison.Ordinal);
+        Assert.Equal("pin_too_easy", body.GetProperty("fieldCodes").GetProperty("pin").GetString());
     }
 
     [Fact]

@@ -6,9 +6,10 @@ public static class ChildValidator
     public const int MaxNameLength = 30;
     public const int PinLength = 4;
 
-    public static IReadOnlyDictionary<string, string[]> Validate(AddChildRequest request)
+    public static ChildValidation Validate(AddChildRequest request)
     {
         var errors = new Dictionary<string, string[]>();
+        var codes = new Dictionary<string, string>();
 
         var name = request.DisplayName?.Trim() ?? string.Empty;
         if (name.Length is 0 or > MaxNameLength)
@@ -30,13 +31,18 @@ public static class ChildValidator
             errors[ChildFields.AgeBand] = ["Pick an age group."];
         }
 
-        var pinError = ValidatePin(request.Pin);
+        var (pinError, pinCode) = ValidatePin(request.Pin);
         if (pinError is not null)
         {
             errors[ChildFields.Pin] = [pinError];
         }
 
-        return errors;
+        if (pinCode is not null)
+        {
+            codes[ChildFields.Pin] = pinCode;
+        }
+
+        return new ChildValidation(errors, codes);
     }
 
     /// <summary>True for a 4-digit PIN that is a repeat (1111) or a run of consecutive digits up or down (1234, 4321).</summary>
@@ -67,15 +73,15 @@ public static class ChildValidator
     private static bool IsHiddenCharacter(char c) =>
         char.IsControl(c) || char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format;
 
-    private static string? ValidatePin(string? pin)
+    private static (string? Message, string? Code) ValidatePin(string? pin)
     {
         if (pin is null || pin.Length != PinLength || !pin.All(char.IsAsciiDigit))
         {
-            return $"PIN must be exactly {PinLength} digits.";
+            return ($"PIN must be exactly {PinLength} digits.", null);
         }
 
         return IsEasyPin(pin)
-            ? $"{ChildErrorCodes.PinTooEasy}: Pick a PIN that is harder to guess, like not 1234 or 1111."
-            : null;
+            ? ("Pick a PIN that is harder to guess, like not 1234 or 1111.", ChildErrorCodes.PinTooEasy)
+            : (null, null);
     }
 }
