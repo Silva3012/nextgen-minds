@@ -13,3 +13,7 @@ Contract: `POST /auth/child-session {childId, pin}` → 200 ChildSession | 401 (
 
 ## 2026-12-10 15:50 — frontend handoff
 `features/child-session/` (PIN pad and dots, picker, login, child Home nav and shell, log out, grown-ups gate). `/login/child` (design 02), `/` moved to a `(home)` group: child Home shell (design 03 header and greeting) when a child is logged in, public landing otherwise. `(parent)` layout shows "Grown-ups only" (password) while a child session is active. Easy-PIN now read from `fieldCodes`. Lint/typecheck/50 tests/format/build green. Live at 390 px and 1280 px: full flow, wrong-PIN countdown 4→1 then the 10-minute message, PIN keys 92×56 px, no overflow.
+
+## 2026-12-10 16:05 — QA report: PASS (one minor defect)
+All criteria pass (tests and live at 390 px and 1280 px): countdown and lock, locked child refused with the right PIN, sibling unaffected, lock expiry (psql), 403 `child_session_active` from the child's browser, grown-ups gate, adult cookie removed ends the child's access, other family's child → 404, keyboard-only login. Added 3 tests (61 idle minutes → 401, sliding renewal, wrong PIN while locked doesn't extend the lock).
+Defect 1 (frontend, minor): Enter on the focused avatar button re-selects it and clears the PIN instead of submitting. Routed to frontend with the review findings.
