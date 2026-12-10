@@ -22,3 +22,8 @@ Closes S1.3's known gap (a child could log out, then open the parent area). Desi
 - `LetChildLogInButton` POSTs `/auth/kid-mode`, then opens `/login/child`; replaces the link in `ParentWelcome`.
 - Picker reads `GET /auth/child-session/choices` (`useChildChoices`); `/login/child` renders in kid mode, redirects to `/` with a child session.
 - No new packages. lint, typecheck, format, build clean; 57 Vitest tests pass. Manual Playwright: sign-up → button → picker → /parent gate → sign-in back to /parent. Child login/logout round trip not driven by hand (left to QA).
+
+## 2026-12-10 — QA (PASS, round 1)
+- Browser walk-through at 390px and 1280px (production build + API): button → picker → child login → gate (child copy) → logout → gate (kid-mode copy, API 403 `kid_mode_on`) → password sign-in clears kid mode. Direct /login/child + child login also locks. Wrong password keeps the lock. Targets 44–52px, no page errors.
+- Suites: 408 unit + 111 integration, format clean; frontend lint/typecheck/build clean, Vitest green. No tests added (backend covered; e2e arrives in S1.6).
+- Tip for S1.6: avatar radios are sr-only (`check({force:true})`); PIN 1234 is rejected as weak.
