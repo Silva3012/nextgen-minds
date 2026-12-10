@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { signIn, signOut, signUp } from "../api/authCalls";
+import { signIn, signOut, signUp, turnOnKidMode } from "../api/authCalls";
 
 export function useSignUp() {
     return useMutation({ mutationFn: signUp });
@@ -13,4 +13,8 @@ export function useSignIn() {
 
 export function useSignOut() {
     return useMutation({ mutationFn: signOut });
+}
+
+export function useTurnOnKidMode() {
+    return useMutation({ mutationFn: turnOnKidMode });
 }

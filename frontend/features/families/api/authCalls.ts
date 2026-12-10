@@ -34,3 +34,9 @@ export async function signOut(): Promise<void> {
     const { response } = await browserApi.POST("/auth/signout");
     if (!response.ok) throw new Error(`Sign out failed (${response.status})`);
 }
+
+/** Turns on kid mode for this browser: the parent area stays locked until the next sign-in. */
+export async function turnOnKidMode(): Promise<void> {
+    const { response } = await browserApi.POST("/auth/kid-mode");
+    if (!response.ok) throw new Error(`Kid mode failed (${response.status})`);
+}
