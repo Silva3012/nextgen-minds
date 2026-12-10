@@ -17,3 +17,8 @@ Contract: `POST /auth/child-session {childId, pin}` → 200 ChildSession | 401 (
 ## 2026-12-10 16:05 — QA report: PASS (one minor defect)
 All criteria pass (tests and live at 390 px and 1280 px): countdown and lock, locked child refused with the right PIN, sibling unaffected, lock expiry (psql), 403 `child_session_active` from the child's browser, grown-ups gate, adult cookie removed ends the child's access, other family's child → 404, keyboard-only login. Added 3 tests (61 idle minutes → 401, sliding renewal, wrong PIN while locked doesn't extend the lock).
 Defect 1 (frontend, minor): Enter on the focused avatar button re-selects it and clears the PIN instead of submitting. Routed to frontend with the review findings.
+
+## 2026-12-10 16:15 — review verdict: CHANGES REQUESTED (1 blocking)
+Blocking (backend): PIN lockout is not race-safe. The lock is read before the slow hash check and never re-checked, so parallel guesses get about N tries per lock window, and an in-flight correct PIN clears a lock set meanwhile. Fix: claim each attempt with one conditional update before hashing; conditional reset on success; parallel-guess test.
+Routed in the same round: backend — default authorization policy refuses child sessions; `ChildId` only from the child-scheme identity; name the `Locked` case; validate the PIN format before hashing. Frontend — Enter submits the PIN (QA defect 1); stable PIN pad handlers; polite live region on the dots.
+Two-cookie design, tenancy, cookies, enumeration, logging, migration, D-022 helper and frontend standards confirmed sound.
