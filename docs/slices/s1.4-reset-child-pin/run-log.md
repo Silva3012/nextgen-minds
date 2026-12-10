@@ -16,3 +16,6 @@ Found (out of scope, app-wide): a wrong JSON type in a body (e.g. `{"pin": 2486}
 
 ## 2026-12-10 17:00 — QA report: PASS
 All criteria covered by `ChildPinResetTests` and live at 390 px: locked child reset and logs in at once, one form open at a time, child session → 403. No tests added (coverage complete). 418 unit + 111 integration; frontend checks green.
+
+## 2026-12-10 17:10 — review verdict: CHANGES REQUESTED (1 blocking) and fix
+Blocking: S1.3's login rehash (`SuccessRehashNeeded`) wrote `PinHash` by id only, so a parent's reset landing between the attempt's read and that write could be overwritten with the old PIN. Fixed by the orchestrator: the rehash is now compare-and-swap (`PinHash == checked hash`). Child-session and PIN-reset integration tests (47) green. Tenancy (the filter applies to `ExecuteUpdate`), lockout interaction, logging, validator reuse and frontend confirmed sound.
