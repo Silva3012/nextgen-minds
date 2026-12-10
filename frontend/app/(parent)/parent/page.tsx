@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getCurrentAdult } from "@/features/families/api/getCurrentAdult";
+import { getAdultState } from "@/features/families/api/getCurrentAdult";
 import { ParentWelcome } from "@/features/families/components/ParentWelcome";
 
 export const metadata: Metadata = { title: "Your family" };
 export const dynamic = "force-dynamic";
 
 export default async function ParentPage() {
-    const adult = await getCurrentAdult();
+    const state = await getAdultState();
     // Layouts do not guard their pages (they render in parallel), so check here too.
-    if (!adult) redirect("/signin");
-    return <ParentWelcome displayName={adult.displayName} />;
+    if (state.status === "signed-out") redirect("/signin");
+    // A child session is active: the layout shows the grown-ups gate instead.
+    if (state.status === "child-session") return null;
+    return <ParentWelcome displayName={state.adult.displayName} />;
 }
