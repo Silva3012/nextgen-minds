@@ -32,3 +32,7 @@ Closes S1.3's known gap (a child could log out, then open the parent area). Desi
 - Major (FE): `router.push` leaves `/parent` in history; Back may show the cached parent page. Use replace + refresh and drop cached family queries.
 - Major: S1.4 merged; rebase done (`-X theirs`, docs repaired). Add a test that `PUT /children/{id}/pin` answers 403 `kid_mode_on`.
 - Minors taken: marker lifetime longer than the adult cookie and not sliding; shared adult-identity helper; `TurnOnAsync` returns a `Result`; unit test for same-family/other-adult marker; nit comment on the unreachable `Off` branch.
+
+## 2026-12-10 — review fixes (round 1)
+- Backend: PUT pin locked test; marker 400 days, non-sliding; scheme-registration warning; shared `FindAdultIdentity()`; `TurnOnAsync` returns `Result`; `KidModeCheckTests` (5, incl. same family/other adult → Off); `Off` falls through to the default handler. 423 unit + 128 integration green, format clean.
+- Frontend: `router.replace` + `refresh` on kid mode, child login/logout and sign-out; `queryClient.clear()` on kid mode, sign-out and child logout. Hand check (prod build): Back never shows the children list or New PIN form. 61 Vitest tests; lint, typecheck, build, prettier green.
