@@ -41,7 +41,7 @@ public partial class AddChildren : Migration
             name: "IX_Children_FamilyId_NormalizedDisplayName",
             schema: "families",
             table: "Children",
-            columns: new[] { "FamilyId", "NormalizedDisplayName" },
+            columns: ["FamilyId", "NormalizedDisplayName"],
             unique: true);
     }
 
