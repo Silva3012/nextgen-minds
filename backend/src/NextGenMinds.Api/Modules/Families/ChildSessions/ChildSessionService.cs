@@ -63,8 +63,11 @@ public sealed partial class ChildSessionService(
         if (verdict == PasswordVerificationResult.SuccessRehashNeeded)
         {
             var rehashed = pinHasher.HashPassword(child, request.Pin!);
+            var checkedHash = child.PinHash;
+
+            // Compare-and-swap: if a parent set a new PIN since this attempt read the row, leave theirs in place.
             await db.Children
-                .Where(c => c.Id == child.Id)
+                .Where(c => c.Id == child.Id && c.PinHash == checkedHash)
                 .ExecuteUpdateAsync(set => set.SetProperty(c => c.PinHash, rehashed), cancellationToken);
         }
 
