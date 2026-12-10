@@ -27,6 +27,19 @@ public static class FamiliesModelConfiguration
             adult.HasIndex(a => a.NormalizedEmail).IsUnique();
         });
 
+        modelBuilder.Entity<Child>(child =>
+        {
+            child.ToTable("Children", Schema);
+            child.HasKey(c => c.Id);
+            child.Property(c => c.DisplayName).HasMaxLength(30).IsRequired();
+            child.Property(c => c.NormalizedDisplayName).HasMaxLength(30).IsRequired();
+            child.Property(c => c.Avatar).HasMaxLength(20).IsRequired();
+            child.Property(c => c.AgeBand).HasMaxLength(10).IsRequired();
+            child.Property(c => c.PinHash).HasMaxLength(200).IsRequired();
+            child.HasOne<Family>().WithMany().HasForeignKey(c => c.FamilyId).IsRequired();
+            child.HasIndex(c => new { c.FamilyId, c.NormalizedDisplayName }).IsUnique();
+        });
+
         modelBuilder.Entity<IdentityUserClaim<Guid>>().ToTable("AdultClaims", Schema);
         modelBuilder.Entity<IdentityUserLogin<Guid>>().ToTable("AdultLogins", Schema);
         modelBuilder.Entity<IdentityUserToken<Guid>>().ToTable("AdultTokens", Schema);

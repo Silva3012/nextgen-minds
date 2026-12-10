@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
+using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Quests;
 using NextGenMinds.Api.Shared.Ai;
 using NextGenMinds.Api.Shared.Health;
@@ -32,6 +33,7 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapHealthEndpoints();
 app.MapFamiliesEndpoints();
+app.MapChildrenEndpoints();
 
 app.Run();
 

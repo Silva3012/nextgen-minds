@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NextGenMinds.Api.Modules.Families.Auth;
+using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Families.Model;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.Tenancy;
@@ -81,7 +82,13 @@ public static class FamiliesModule
                     ? CookieSecurePolicy.SameAsRequest
                     : CookieSecurePolicy.Always);
 
-        services.AddAuthorization();
+        services.AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.Adult, policy => policy
+                .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
+                .RequireAuthenticatedUser()
+                .RequireClaim(AppClaimTypes.FamilyId));
+        services.AddSingleton<IPasswordHasher<Child>, PasswordHasher<Child>>();
+        services.AddScoped<ChildrenService>();
         services.AddScoped<SignUpService>();
         services.AddScoped<AuthService>();
         return services;
