@@ -4,7 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { endChildSession, startChildSession } from "../api/childSessionCalls";
 
 export function useStartChildSession() {
-    return useMutation({ mutationFn: startChildSession });
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: startChildSession,
+        onSuccess: () => queryClient.clear(),
+    });
 }
 
 export function useEndChildSession() {
