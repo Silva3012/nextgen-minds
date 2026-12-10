@@ -7,6 +7,9 @@ public static class KidModeAuth
 
     public const string CookieName = "ngm.kidmode";
 
-    /// <summary>Same as the adult cookie, so the marker cannot lapse while the adult is still signed in.</summary>
-    public static readonly TimeSpan Lifetime = TimeSpan.FromDays(14);
+    /// <summary>
+    /// Far longer than the adult cookie (14 days) and never sliding, so the marker cannot lapse while an adult is
+    /// signed in. Only a password sign-in or sign-out clears it. 400 days is the longest age browsers keep a cookie.
+    /// </summary>
+    public static readonly TimeSpan Lifetime = TimeSpan.FromDays(400);
 }

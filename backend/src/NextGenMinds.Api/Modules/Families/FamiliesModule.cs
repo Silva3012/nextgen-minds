@@ -97,14 +97,16 @@ public static class FamiliesModule
                     return Task.CompletedTask;
                 };
             })
-            // The kid-mode marker: persistent like the adult cookie, so a child logging out cannot end it by waiting.
+            // The kid-mode marker: persistent and non-sliding with a lifetime far beyond the adult cookie, so a child
+            // cannot end it by waiting. It carries a FamilyId claim, so do NOT add this scheme to any policy's
+            // AuthenticationSchemes: it would then satisfy policies on its own. KidModeCheck authenticates it explicitly.
             .AddCookie(KidModeAuth.Scheme, options =>
             {
                 options.Cookie.Name = KidModeAuth.CookieName;
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 options.ExpireTimeSpan = KidModeAuth.Lifetime;
-                options.SlidingExpiration = true;
+                options.SlidingExpiration = false;
                 options.Events.OnRedirectToLogin = context =>
                 {
                     context.Response.StatusCode = StatusCodes.Status401Unauthorized;

@@ -15,7 +15,7 @@ public sealed class KidModeCookie(IHttpContextAccessor httpContextAccessor)
                 new Claim(AppClaimTypes.AdultId, adultId.ToString()),
             ],
             KidModeAuth.Scheme);
-        var properties = new AuthenticationProperties { IsPersistent = true, AllowRefresh = true };
+        var properties = new AuthenticationProperties { IsPersistent = true };
         return Context.SignInAsync(KidModeAuth.Scheme, new ClaimsPrincipal(identity), properties);
     }
 
