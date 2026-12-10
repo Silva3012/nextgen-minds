@@ -2,13 +2,13 @@
 
 Updated by the Orchestrator after every step. Read this first in every new session.
 
-**Current milestone:** M1 — Accounts
+**Current milestone:** M1 — Accounts (follow-ups S1.4, S1.5)
 **Milestone plan approved:** yes (2026-12-09)
-**Slice in flight:** S1.3
+**Slice in flight:** S1.4
 **Last updated:** 2026-12-09 by Orchestrator
 
 ## Next action
-S1.3 PR open: Ntsika merges, then checks a child login at phone width on staging and signs off M1 (tag `m1-done`).
+S1.4 backend part (set a child's PIN). Waiting on Ntsika: M1 staging check and `m1-done` tag; Playwright timing.
 
 ## Slices
 
@@ -25,7 +25,9 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S0.4 | Eval runner + human ratings | BE · QA | S0.3 | done | `feature/s0.4-eval-runner` | [#14](https://github.com/Silva3012/nextgen-minds/pull/14) | [s0.4-eval-runner](../slices/s0.4-eval-runner/) | Bar: ≥ 80%; adds request-fidelity check |
 | S1.1 | Parent signs up with consent | BE · FE | M0 done | done | `feature/s1.1-parent-signup` | [#17](https://github.com/Silva3012/nextgen-minds/pull/17) | [s1.1-parent-signup](../slices/s1.1-parent-signup/) | Design screen 1; D-019, D-020 |
 | S1.2 | Parent adds a child | BE · FE | S1.1 | done | `feature/s1.2-add-child` | [#18](https://github.com/Silva3012/nextgen-minds/pull/18) | [s1.2-add-child](../slices/s1.2-add-child/) | |
-| S1.3 | Child logs in with a PIN | BE · FE | S1.2 | pr-open | `feature/s1.3-child-login` | [#19](https://github.com/Silva3012/nextgen-minds/pull/19) | [s1.3-child-login](../slices/s1.3-child-login/) | Design screens 2, 3 (shell) |
+| S1.3 | Child logs in with a PIN | BE · FE | S1.2 | done | `feature/s1.3-child-login` | [#19](https://github.com/Silva3012/nextgen-minds/pull/19) | [s1.3-child-login](../slices/s1.3-child-login/) | Design screens 2, 3 (shell) |
+| S1.4 | Parent resets a child's PIN | BE · FE | S1.3 | backend | `feature/s1.4-reset-child-pin` | | [s1.4-reset-child-pin](../slices/s1.4-reset-child-pin/) | Added after M1 |
+| S1.5 | Kid mode | BE · FE | S1.3 | todo | | | | Added after M1 |
 
 (Slices for M2–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
