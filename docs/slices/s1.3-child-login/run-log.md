@@ -29,3 +29,6 @@ Frontend: Enter submits with 4 digits even when an avatar has focus; `PinForm` s
 
 ## 2026-12-10 16:55 — re-review: CHANGES REQUESTED (1 blocking, round 2 of max 3)
 Race fix confirmed sound (row lock holds under EF's subquery; serialised claims; conditional resets). New blocking: if the fifth wrong request is cut off between the claim and the lock write, the row stays at count 5 with no lock, and the child is refused forever. Fix: heal that state inside the claim transaction (set the lock and reset the count), write the lock with `CancellationToken.None`, add a test. Also routed: Enter takeover skips the Delete key and links; `ChangeTracker.Clear()` on early returns.
+
+## 2026-12-10 17:15 — final re-review: APPROVE
+Round-2 blocker fixed (a cut-off fifth try now becomes a normal 10-minute lock; tested). Enter on the Delete key or a link keeps its own behaviour (orchestrator change). Non-blocking applied: the repaired lock is logged. Left: the test fixture's `SetPinStateAsync` builds SQL from a Guid and an int with interpolation (tests only, no injection risk). 408 unit + 95 integration, frontend 54 tests, all checks green.

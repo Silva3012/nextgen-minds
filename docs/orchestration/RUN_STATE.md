@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-09 by Orchestrator
 
 ## Next action
-S1.3 re-review.
+S1.3 PR open: Ntsika merges, then checks a child login at phone width on staging and signs off M1 (tag `m1-done`).
 
 ## Slices
 
