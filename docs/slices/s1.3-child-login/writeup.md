@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Milestone | M1 |
-| Branch / PR | `feature/s1.3-child-login` / see run log |
+| Branch / PR | `feature/s1.3-child-login` / [#19](https://github.com/Silva3012/nextgen-minds/pull/19) |
 | User story | As a child, on a browser where my parent is signed in, I pick my avatar, type my PIN and land on my Home, so that I can start building without ever holding a real password. |
 | Relevant decisions | [D-003](../../decisions/D-003-authentication.md), [D-017](../../decisions/D-017-shared-result-shape.md), [D-020](../../decisions/D-020-data-protection-keys.md), [D-022](../../decisions/D-022-field-error-codes.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
