@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { checkChildForm, isValidPin, toAddChildErrors } from "./children";
+
+const good = {
+    displayName: "Lwazi",
+    avatar: "create",
+    ageBand: "9-10",
+    pin: "4821",
+    confirmPin: "4821",
+};
+
+describe("isValidPin", () => {
+    it("accepts exactly four digits", () => {
+        expect(isValidPin("4821")).toBe(true);
+        expect(isValidPin("482")).toBe(false);
+        expect(isValidPin("48211")).toBe(false);
+        expect(isValidPin("48a1")).toBe(false);
+    });
+});
+
+describe("checkChildForm", () => {
+    it("has no errors for a good form", () => {
+        expect(checkChildForm(good).fields).toEqual({});
+    });
+    it("flags a PIN mismatch on the confirm box", () => {
+        expect(checkChildForm({ ...good, confirmPin: "4822" }).fields).toEqual({
+            confirmPin: "The two PINs are not the same.",
+        });
+    });
+    it("flags a blank or too long name and missing choices", () => {
+        const errors = checkChildForm({
+            ...good,
+            displayName: "   ",
+            avatar: "",
+            ageBand: "",
+        }).fields;
+        expect(errors.displayName).toBeDefined();
+        expect(errors.avatar).toBeDefined();
+        expect(errors.ageBand).toBeDefined();
+        expect(
+            checkChildForm({ ...good, displayName: "x".repeat(31) }).fields
+                .displayName,
+        ).toBeDefined();
+    });
+});
+
+describe("toAddChildErrors", () => {
+    it("puts a taken name on the name field", () => {
+        const e = toAddChildErrors(409, { code: "child_name_taken" });
+        expect(e.fields.displayName).toBeDefined();
+        expect(e.form).toBeUndefined();
+    });
+    it("puts the child limit on the form", () => {
+        expect(
+            toAddChildErrors(409, { code: "child_limit_reached" }).form,
+        ).toMatch(/6/);
+    });
+    it("shows the friendly part of the easy PIN message", () => {
+        const e = toAddChildErrors(400, {
+            errors: {
+                pin: ["pin_too_easy: Pick a PIN that is harder to guess."],
+            },
+        });
+        expect(e.fields.pin).toBe("Pick a PIN that is harder to guess.");
+    });
+    it("maps other field errors case-insensitively", () => {
+        const e = toAddChildErrors(400, {
+            errors: { DisplayName: ["Too long"] },
+        });
+        expect(e.fields.displayName).toBe("Too long");
+    });
+    it("falls back to a form message", () => {
+        expect(toAddChildErrors(500, null).form).toBeDefined();
+    });
+});

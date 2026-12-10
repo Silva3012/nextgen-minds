@@ -17,7 +17,7 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -189,6 +189,51 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.ToTable("Adults", "families");
                 });
 
+            modelBuilder.Entity("NextGenMinds.Api.Modules.Families.Model.Child", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AgeBand")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Avatar")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NormalizedDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("PinHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FamilyId", "NormalizedDisplayName")
+                        .IsUnique();
+
+                    b.ToTable("Children", "families");
+                });
+
             modelBuilder.Entity("NextGenMinds.Api.Modules.Families.Model.Family", b =>
                 {
                     b.Property<Guid>("Id")
@@ -231,6 +276,15 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                 });
 
             modelBuilder.Entity("NextGenMinds.Api.Modules.Families.Model.Adult", b =>
+                {
+                    b.HasOne("NextGenMinds.Api.Modules.Families.Model.Family", null)
+                        .WithMany()
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NextGenMinds.Api.Modules.Families.Model.Child", b =>
                 {
                     b.HasOne("NextGenMinds.Api.Modules.Families.Model.Family", null)
                         .WithMany()

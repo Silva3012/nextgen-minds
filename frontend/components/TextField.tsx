@@ -8,6 +8,8 @@ type TextFieldProps = {
     onChange: (value: string) => void;
     placeholder?: string;
     autoComplete?: string;
+    inputMode?: "numeric";
+    maxLength?: number;
     error?: ReactNode;
 };
 
@@ -19,6 +21,8 @@ export function TextField({
     onChange,
     placeholder,
     autoComplete,
+    inputMode,
+    maxLength,
     error,
 }: TextFieldProps) {
     const errorId = `${id}-error`;
@@ -34,6 +38,8 @@ export function TextField({
                 value={value}
                 placeholder={placeholder}
                 autoComplete={autoComplete}
+                inputMode={inputMode}
+                maxLength={maxLength}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
                 onChange={(e) => onChange(e.target.value)}

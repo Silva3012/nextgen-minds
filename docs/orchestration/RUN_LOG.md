@@ -41,3 +41,8 @@ Entry format:
 - 2026-12-09 11:50 — S1.1 — slice started — [S1.1](../slices/s1.1-parent-signup/run-log.md)
 - 2026-12-09 13:45 — S1.1 — PR opened — [PR #17](https://github.com/Silva3012/nextgen-minds/pull/17)
 - 2026-12-10 14:20 — D-021 — accepted (local development migrates on start) — [D-021](../decisions/D-021-local-migrations.md)
+- 2026-12-10 14:30 — S1.1 — merged into develop (PR #17) — [S1.1](../slices/s1.1-parent-signup/run-log.md)
+- 2026-12-10 14:35 — S1.2 — slice started — [S1.2](../slices/s1.2-add-child/run-log.md)
+- 2026-12-10 15:40 — D-022 — proposed (field-level error codes) — [D-022](../decisions/D-022-field-error-codes.md)
+- 2026-12-10 15:45 — S1.2 — PR opened — [PR #18](https://github.com/Silva3012/nextgen-minds/pull/18)
+- 2026-12-10 15:00 — D-022 — accepted (field-level error codes in `fieldCodes`) — [D-022](../decisions/D-022-field-error-codes.md)

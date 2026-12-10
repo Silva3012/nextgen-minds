@@ -1,4 +1,5 @@
 using NextGenMinds.Api.Modules.Families.Auth;
+using NextGenMinds.Api.Modules.Families.Children;
 
 namespace NextGenMinds.Api.Modules.Families;
 
@@ -69,6 +70,8 @@ public static class AuthEndpoints
             .WithName("GetMe")
             .Produces<AdultSession>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status401Unauthorized);
+
+        app.MapChildrenEndpoints();
 
         return app;
     }

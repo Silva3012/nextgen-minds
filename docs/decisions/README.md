@@ -31,3 +31,4 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-019 | [Staging migrations](D-019-staging-migrations.md) | The API applies EF migrations at startup behind `Database:MigrateOnStartup` (staging only, one instance) | Accepted |
 | D-020 | [Data protection keys](D-020-data-protection-keys.md) | Sign-in cookie keys stored in PostgreSQL so sign-ins survive scale-to-zero | Accepted |
 | D-021 | [Local migrations](D-021-local-migrations.md) | `Database:MigrateOnStartup` also on in Development, so local runs create the schema | Accepted |
+| D-022 | [Field-level error codes](D-022-field-error-codes.md) | 400s carry machine codes in a `fieldCodes` extension, never inside message text | Accepted |
