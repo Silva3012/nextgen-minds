@@ -10,3 +10,6 @@ After M1, Ntsika asked to do the follow-ups first ("We can go with your suggesti
 ## 2026-12-10 16:40 — backend handoff
 `PUT /children/{id}/pin` (Adult policy) → 204 | 400 (fieldCodes) | 401 | 403 | 404 `child_not_found`. `ChildrenService.SetPinAsync` hashes and, in one `ExecuteUpdate`, sets the hash and clears the lockout (the parent's reset wins over an in-flight login). PIN rules reused from `ChildValidator`. 418 unit + 111 integration green.
 Found (out of scope, app-wide): a wrong JSON type in a body (e.g. `{"pin": 2486}`) returns 500, not 400. Suggested as a separate `fix/` branch.
+
+## 2026-12-10 16:50 — frontend handoff
+"New PIN" per child in `ChildList` opens `SetPinForm` (PIN + confirm; one open at a time); success shows "{Name}'s new PIN is saved." PIN checks and error mapping shared with the add-child form. Live at 390 px: easy PIN, mismatch, save, old PIN refused, new PIN logs in. Targets ≥ 44 px. All frontend checks green.
