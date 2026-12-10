@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { checkChildForm, isValidPin, toAddChildErrors } from "./children";
+import {
+    checkChildForm,
+    checkPinPair,
+    isValidPin,
+    toAddChildErrors,
+    toSetPinErrors,
+} from "./children";
 
 const good = {
     displayName: "Lwazi",
@@ -77,5 +83,41 @@ describe("toAddChildErrors", () => {
     });
     it("falls back to a form message", () => {
         expect(toAddChildErrors(500, null).form).toBeDefined();
+    });
+});
+
+describe("checkPinPair", () => {
+    it("accepts a matching four-digit pair", () => {
+        expect(checkPinPair("4821", "4821")).toEqual({});
+    });
+    it("flags a short PIN and a mismatch", () => {
+        expect(checkPinPair("48", "48")).toEqual({
+            pin: "The PIN must be 4 digits.",
+        });
+        expect(checkPinPair("4821", "4822")).toEqual({
+            confirmPin: "The two PINs are not the same.",
+        });
+    });
+});
+
+describe("toSetPinErrors", () => {
+    it("explains a missing child", () => {
+        expect(toSetPinErrors(404, { code: "child_not_found" }).form).toBe(
+            "We could not find this child. Refresh the page.",
+        );
+    });
+    it("maps an easy PIN from fieldCodes", () => {
+        expect(
+            toSetPinErrors(400, {
+                errors: { pin: ["x"] },
+                fieldCodes: { pin: "pin_too_easy" },
+            }).fields.pin,
+        ).toBe("x");
+        expect(
+            toSetPinErrors(400, {
+                errors: {},
+                fieldCodes: { pin: "pin_too_easy" },
+            }).fields.pin,
+        ).toBe("Pick a PIN that is harder to guess.");
     });
 });
