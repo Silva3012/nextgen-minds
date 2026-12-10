@@ -15,6 +15,10 @@ public static class ChildValidator
         {
             errors[ChildFields.DisplayName] = [$"Name must be 1 to {MaxNameLength} characters."];
         }
+        else if (name.Any(IsHiddenCharacter))
+        {
+            errors[ChildFields.DisplayName] = ["Name can only use letters, numbers and normal punctuation."];
+        }
 
         if (request.Avatar is null || !AvatarKeys.All.Contains(request.Avatar))
         {
@@ -59,6 +63,9 @@ public static class ChildValidator
 
         return true;
     }
+
+    private static bool IsHiddenCharacter(char c) =>
+        char.IsControl(c) || char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format;
 
     private static string? ValidatePin(string? pin)
     {

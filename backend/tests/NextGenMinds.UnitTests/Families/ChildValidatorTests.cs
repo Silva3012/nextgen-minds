@@ -21,6 +21,13 @@ public sealed class ChildValidatorTests
     public void Validate_NameEmptyOrTooLong_FailsOnDisplayName(string name) =>
         Assert.Contains(ChildFields.DisplayName, ChildValidator.Validate(Valid(name: name)).Keys);
 
+    [Theory]
+    [InlineData("Si\npho")]
+    [InlineData("Si\tpho")]
+    [InlineData("Si\u200Bpho")]
+    public void Validate_NameWithControlOrFormatChar_FailsOnDisplayName(string name) =>
+        Assert.Contains(ChildFields.DisplayName, ChildValidator.Validate(Valid(name: name)).Keys);
+
     [Fact]
     public void Validate_NameThirtyCharsAfterTrim_Passes() =>
         Assert.Empty(ChildValidator.Validate(Valid(name: "  " + new string('a', 30) + "  ")));

@@ -186,6 +186,18 @@ public sealed class ChildrenEndpointTests(ChildrenApiFixture fixture) : IClassFi
     }
 
     [Fact]
+    public async Task AddChild_ComposedAndDecomposedAccent_Returns409ChildNameTaken()
+    {
+        using var client = await fixture.CreateSignedInClientAsync();
+        await AddAsync(client, Body(name: "Zo\u00E9"));
+
+        var response = await AddAsync(client, Body(name: "Zoe\u0301"));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("child_name_taken", (await ReadAsync(response)).GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task AddChild_DuplicateNameIgnoringCaseAndSpaces_Returns409ChildNameTaken()
     {
         using var client = await fixture.CreateSignedInClientAsync();

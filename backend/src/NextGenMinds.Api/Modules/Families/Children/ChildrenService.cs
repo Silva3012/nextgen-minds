@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families.Model;
@@ -19,6 +20,7 @@ public sealed partial class ChildrenService(
     public const int MaxChildrenPerFamily = 6;
 
     private const string _uniqueViolation = "23505";
+    private const string _nameIndex = "IX_Children_FamilyId_NormalizedDisplayName";
 
     public async Task<Result<ChildSummary, ChildFailure>> AddChildAsync(
         AddChildRequest request,
@@ -41,7 +43,7 @@ public sealed partial class ChildrenService(
             return Result<ChildSummary, ChildFailure>.Failure(ChildFailure.LimitReached);
         }
 
-        var name = request.DisplayName.Trim();
+        var name = request.DisplayName.Trim().Normalize(NormalizationForm.FormC);
         var normalized = Normalize(name);
         if (await db.Children.AnyAsync(c => c.NormalizedDisplayName == normalized, cancellationToken))
         {
@@ -56,9 +58,10 @@ public sealed partial class ChildrenService(
             NormalizedDisplayName = normalized,
             Avatar = request.Avatar,
             AgeBand = request.AgeBand,
-            PinHash = pinHasher.HashPassword(null!, request.Pin),
+            PinHash = string.Empty,
             CreatedAt = timeProvider.GetUtcNow(),
         };
+        child.PinHash = pinHasher.HashPassword(child, request.Pin);
         db.Children.Add(child);
 
         try
@@ -66,7 +69,7 @@ public sealed partial class ChildrenService(
             await db.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException exception)
-            when (exception.InnerException is PostgresException { SqlState: _uniqueViolation })
+            when (exception.InnerException is PostgresException { SqlState: _uniqueViolation, ConstraintName: _nameIndex })
         {
             // Two adds with the same name at the same moment: the unique index decides.
             return Result<ChildSummary, ChildFailure>.Failure(ChildFailure.NameTaken);

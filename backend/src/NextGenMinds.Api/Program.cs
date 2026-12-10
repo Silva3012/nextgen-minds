@@ -33,7 +33,6 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapHealthEndpoints();
 app.MapFamiliesEndpoints();
-app.MapChildrenEndpoints();
 
 app.Run();
 

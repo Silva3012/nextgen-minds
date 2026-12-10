@@ -30,7 +30,7 @@ public static class ChildrenEndpoints
                         ChildErrorCodes.NameTaken),
                     ChildFailureKind.LimitReached => Problem(
                         StatusCodes.Status409Conflict,
-                        "You can add up to 6 children.",
+                        $"You can add up to {ChildrenService.MaxChildrenPerFamily} children.",
                         ChildErrorCodes.LimitReached),
                     ChildFailureKind.NoFamily => Results.Unauthorized(),
                     _ => Results.ValidationProblem(

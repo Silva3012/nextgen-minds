@@ -18,7 +18,7 @@ public sealed class Child : ITenantOwned
 
     public string AgeBand { get; init; } = string.Empty;
 
-    public string PinHash { get; init; } = string.Empty;
+    public string PinHash { get; set; } = string.Empty;
 
     public DateTimeOffset CreatedAt { get; init; }
 }
