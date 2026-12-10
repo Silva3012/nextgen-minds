@@ -27,8 +27,7 @@ public static class KidModeCheck
             return KidModeStatus.Off;
         }
 
-        var adultIdentity = adult.Identities.FirstOrDefault(
-            identity => identity.IsAuthenticated && identity.HasClaim(c => c.Type == ClaimTypes.NameIdentifier));
+        var adultIdentity = adult.FindAdultIdentity();
         var sameAdult = adultIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value is { } adultId
             && adultId == marker.Principal.FindFirst(AppClaimTypes.AdultId)?.Value;
         var sameFamily = adultIdentity?.FindFirst(AppClaimTypes.FamilyId)?.Value is { } familyId
