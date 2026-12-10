@@ -109,7 +109,7 @@ public static class AuthEndpoints
                             ["code"] = ChildSessionErrorCodes.WrongPin,
                             ["attemptsLeft"] = failure.AttemptsLeft,
                         }),
-                    _ => Results.Problem(
+                    ChildSessionFailureKind.Locked => Results.Problem(
                         statusCode: StatusCodes.Status423Locked,
                         title: "Too many tries. Take a break and try again later.",
                         extensions: new Dictionary<string, object?>
@@ -117,6 +117,7 @@ public static class AuthEndpoints
                             ["code"] = ChildSessionErrorCodes.PinLocked,
                             ["lockedUntil"] = failure.LockedUntil,
                         }),
+                    _ => Results.Problem(statusCode: StatusCodes.Status500InternalServerError),
                 };
             })
             .RequireAuthorization(AuthPolicies.AdultCookie)

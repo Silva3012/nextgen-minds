@@ -28,35 +28,45 @@ public sealed partial class ChildSessionService(
             return Result<ChildSession, ChildSessionFailure>.Failure(ChildSessionFailure.NotSignedIn);
         }
 
+        var now = timeProvider.GetUtcNow();
+
         // The tenant filter limits this to the adult's family: another family's child is simply not found.
-        var child = await db.Children.FirstOrDefaultAsync(c => c.Id == request.ChildId, cancellationToken);
-        if (child is null)
+        var claim = await ClaimAttemptAsync(request.ChildId, now, cancellationToken);
+        if (claim is null)
         {
             return Result<ChildSession, ChildSessionFailure>.Failure(ChildSessionFailure.ChildNotFound);
         }
 
-        var now = timeProvider.GetUtcNow();
-        if (child.PinLockedUntil is { } lockedUntil && lockedUntil > now)
+        if (claim.LockedUntil is { } lockedUntil)
         {
             return Result<ChildSession, ChildSessionFailure>.Failure(ChildSessionFailure.Locked(lockedUntil));
         }
 
-        var verdict = string.IsNullOrEmpty(request.Pin)
-            ? PasswordVerificationResult.Failed
-            : pinHasher.VerifyHashedPassword(child, child.PinHash, request.Pin);
+        var child = claim.Child;
+        var verdict = IsWellFormedPin(request.Pin)
+            ? pinHasher.VerifyHashedPassword(child, child.PinHash, request.Pin!)
+            : PasswordVerificationResult.Failed;
         if (verdict == PasswordVerificationResult.Failed)
         {
-            return await RecordWrongPinAsync(child, now, cancellationToken);
+            return await RecordWrongPinAsync(child.Id, claim.Attempts, now, cancellationToken);
         }
+
+        // Clears the count only if no lock was set after our claim; a lock set by a racing request stays.
+        await db.Children
+            .Where(c => c.Id == child.Id && (c.PinLockedUntil == null || c.PinLockedUntil <= now))
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(c => c.FailedPinAttempts, 0)
+                    .SetProperty(c => c.PinLockedUntil, (DateTimeOffset?)null),
+                cancellationToken);
 
         if (verdict == PasswordVerificationResult.SuccessRehashNeeded)
         {
-            child.PinHash = pinHasher.HashPassword(child, request.Pin!);
+            var rehashed = pinHasher.HashPassword(child, request.Pin!);
+            await db.Children
+                .Where(c => c.Id == child.Id)
+                .ExecuteUpdateAsync(set => set.SetProperty(c => c.PinHash, rehashed), cancellationToken);
         }
-
-        child.FailedPinAttempts = 0;
-        child.PinLockedUntil = null;
-        await db.SaveChangesAsync(cancellationToken);
 
         await cookie.IssueAsync(child.Id, familyId);
         LogLoggedIn(child.Id, familyId);
@@ -82,40 +92,75 @@ public sealed partial class ChildSessionService(
 
     public Task EndAsync() => cookie.ClearAsync();
 
+    /// <summary>
+    /// Takes one of the child's attempts before the (slow) PIN check, under a row lock, so parallel requests cannot
+    /// each get a free guess. Returns null when the child is not in the family.
+    /// </summary>
+    private async Task<AttemptClaim?> ClaimAttemptAsync(Guid childId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var child = await db.Children
+            .FromSql($"""SELECT * FROM families."Children" WHERE "Id" = {childId} FOR UPDATE""")
+            .FirstOrDefaultAsync(cancellationToken);
+        if (child is null)
+        {
+            return null;
+        }
+
+        if (child.PinLockedUntil is { } lockedUntil)
+        {
+            if (lockedUntil > now)
+            {
+                return new AttemptClaim(child, 0, lockedUntil);
+            }
+
+            // The lock has run out: the counter was zeroed when it was set, so a fresh window starts here.
+            child.PinLockedUntil = null;
+            child.FailedPinAttempts = 0;
+        }
+
+        if (child.FailedPinAttempts >= MaxFailedAttempts)
+        {
+            // Attempts are used up and the lock is about to be set by the request that took the last one.
+            return new AttemptClaim(child, 0, now + LockDuration);
+        }
+
+        child.FailedPinAttempts++;
+        var attempts = child.FailedPinAttempts;
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        db.ChangeTracker.Clear();
+        return new AttemptClaim(child, attempts, null);
+    }
+
     private async Task<Result<ChildSession, ChildSessionFailure>> RecordWrongPinAsync(
-        Child child,
+        Guid childId,
+        int claimedAttempts,
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        // Increment in SQL so two parallel guesses both count.
-        await db.Children
-            .Where(c => c.Id == child.Id)
-            .ExecuteUpdateAsync(
-                set => set.SetProperty(c => c.FailedPinAttempts, c => c.FailedPinAttempts + 1),
-                cancellationToken);
-        var failed = await db.Children
-            .AsNoTracking()
-            .Where(c => c.Id == child.Id)
-            .Select(c => c.FailedPinAttempts)
-            .FirstAsync(cancellationToken);
-
-        if (failed < MaxFailedAttempts)
+        if (claimedAttempts < MaxFailedAttempts)
         {
             return Result<ChildSession, ChildSessionFailure>.Failure(
-                ChildSessionFailure.WrongPin(MaxFailedAttempts - failed));
+                ChildSessionFailure.WrongPin(MaxFailedAttempts - claimedAttempts));
         }
 
         var until = now + LockDuration;
         await db.Children
-            .Where(c => c.Id == child.Id)
+            .Where(c => c.Id == childId && c.PinLockedUntil == null && c.FailedPinAttempts >= MaxFailedAttempts)
             .ExecuteUpdateAsync(
                 set => set
                     .SetProperty(c => c.FailedPinAttempts, 0)
                     .SetProperty(c => c.PinLockedUntil, until),
                 cancellationToken);
-        LogLocked(child.Id);
+        LogLocked(childId);
         return Result<ChildSession, ChildSessionFailure>.Failure(ChildSessionFailure.Locked(until));
     }
+
+    private static bool IsWellFormedPin(string? pin) =>
+        pin is { Length: 4 } && pin.All(char.IsAsciiDigit);
+
+    private sealed record AttemptClaim(Child Child, int Attempts, DateTimeOffset? LockedUntil);
 
     private static ChildSession ToSession(Child child) => new(child.Id, child.DisplayName, child.Avatar);
 

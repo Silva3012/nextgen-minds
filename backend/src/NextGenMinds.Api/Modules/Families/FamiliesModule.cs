@@ -111,7 +111,14 @@ public static class FamiliesModule
                     : CookieSecurePolicy.Always);
 
         // HttpContext.User only holds the principals of the schemes a policy lists, so each policy names its own.
+        // The default policy is the Adult one, so a bare RequireAuthorization() can never admit a child session.
         services.AddAuthorizationBuilder()
+            .SetDefaultPolicy(new AuthorizationPolicyBuilder()
+                .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
+                .RequireAuthenticatedUser()
+                .RequireClaim(AppClaimTypes.FamilyId)
+                .AddRequirements(new NoChildSessionRequirement())
+                .Build())
             .AddPolicy(AuthPolicies.AdultCookie, policy => policy
                 .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
                 .RequireAuthenticatedUser()

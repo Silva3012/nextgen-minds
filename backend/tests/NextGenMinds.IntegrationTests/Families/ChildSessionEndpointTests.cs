@@ -234,6 +234,18 @@ public sealed class ChildSessionEndpointTests(ChildSessionApiFixture fixture) : 
     }
 
     [Fact]
+    public async Task CreateChildSession_ParallelWrongPins_AtMostFiveAreCheckedThenTheRestAreLocked()
+    {
+        var (client, childId) = await ParentWithChildAsync();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => LogInAsync(client, childId, "0000")));
+
+        Assert.True(responses.Count(r => r.StatusCode == HttpStatusCode.Unauthorized) <= 4);
+        Assert.Equal(20, responses.Count(r => r.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Locked));
+        Assert.Equal(HttpStatusCode.Locked, (await LogInAsync(client, childId, _pin)).StatusCode);
+    }
+
+    [Fact]
     public async Task CreateChildSession_WhileLocked_WrongPinDoesNotExtendTheLock()
     {
         var (client, childId) = await ParentWithChildAsync();

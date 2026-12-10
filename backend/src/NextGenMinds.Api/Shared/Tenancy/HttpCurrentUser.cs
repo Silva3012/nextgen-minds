@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using NextGenMinds.Api.Modules.Families.ChildSessions;
 
 namespace NextGenMinds.Api.Shared.Tenancy;
 
@@ -14,9 +15,8 @@ public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : 
 
     public Guid? ChildId => ParseGuid(
         httpContextAccessor.HttpContext?.User.Identities
-            .Where(identity => identity.IsAuthenticated)
-            .Select(identity => identity.FindFirst(AppClaimTypes.ChildId)?.Value)
-            .FirstOrDefault(value => value is not null));
+            .FirstOrDefault(identity => identity.IsAuthenticated && identity.AuthenticationType == ChildSessionAuth.Scheme)
+            ?.FindFirst(AppClaimTypes.ChildId)?.Value);
 
     private ClaimsIdentity? AdultIdentity =>
         httpContextAccessor.HttpContext?.User.Identities
