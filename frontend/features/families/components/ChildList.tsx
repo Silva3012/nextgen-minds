@@ -34,7 +34,7 @@ export function ChildList() {
             {data.map((child) => (
                 <li
                     key={child.id}
-                    className="flex w-32 flex-col items-center gap-2.5 rounded-[20px] bg-background px-2 py-4"
+                    className="flex w-32 flex-col items-center gap-2.5 rounded-card-sm bg-background px-2 py-4"
                 >
                     <ChildAvatar
                         name={child.displayName}
