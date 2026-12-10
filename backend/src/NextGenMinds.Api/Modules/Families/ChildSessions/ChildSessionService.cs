@@ -104,6 +104,7 @@ public sealed partial class ChildSessionService(
             .FirstOrDefaultAsync(cancellationToken);
         if (child is null)
         {
+            db.ChangeTracker.Clear();
             return null;
         }
 
@@ -111,6 +112,7 @@ public sealed partial class ChildSessionService(
         {
             if (lockedUntil > now)
             {
+                db.ChangeTracker.Clear();
                 return new AttemptClaim(child, 0, lockedUntil);
             }
 
@@ -121,8 +123,15 @@ public sealed partial class ChildSessionService(
 
         if (child.FailedPinAttempts >= MaxFailedAttempts)
         {
-            // Attempts are used up and the lock is about to be set by the request that took the last one.
-            return new AttemptClaim(child, 0, now + LockDuration);
+            // Attempts are used up but no lock is stored (the request that took the last one never wrote it).
+            // Set the lock here, in the same transaction, so the state always reaches an expiring lock.
+            var until = now + LockDuration;
+            child.PinLockedUntil = until;
+            child.FailedPinAttempts = 0;
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            db.ChangeTracker.Clear();
+            return new AttemptClaim(child, 0, until);
         }
 
         child.FailedPinAttempts++;
@@ -152,7 +161,7 @@ public sealed partial class ChildSessionService(
                 set => set
                     .SetProperty(c => c.FailedPinAttempts, 0)
                     .SetProperty(c => c.PinLockedUntil, until),
-                cancellationToken);
+                CancellationToken.None);
         LogLocked(childId);
         return Result<ChildSession, ChildSessionFailure>.Failure(ChildSessionFailure.Locked(until));
     }

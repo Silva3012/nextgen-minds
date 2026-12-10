@@ -48,6 +48,17 @@ public sealed class ChildSessionApiFixture : IAsyncLifetime
         return (client, email, password);
     }
 
+    /// <summary>Forces a child's lock columns directly in the database, to reproduce states the API alone cannot reach.</summary>
+    internal async Task SetPinStateAsync(Guid childId, int failedAttempts)
+    {
+        var result = await _postgres.ExecScriptAsync(
+            $"""UPDATE families."Children" SET "FailedPinAttempts" = {failedAttempts}, "PinLockedUntil" = NULL WHERE "Id" = '{childId}';""");
+        if (result.ExitCode != 0)
+        {
+            throw new InvalidOperationException(result.Stderr);
+        }
+    }
+
     /// <summary>Adds a child through the API and returns their id.</summary>
     internal static async Task<Guid> AddChildAsync(CookieClient client, string name = "Sipho", string pin = "2486")
     {

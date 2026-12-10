@@ -126,6 +126,21 @@ public sealed class ChildSessionEndpointTests(ChildSessionApiFixture fixture) : 
     }
 
     [Fact]
+    public async Task CreateChildSession_FiveFailuresButNoLockStored_LocksThenRecoversAfterLockDuration()
+    {
+        var (client, childId) = await ParentWithChildAsync();
+        await fixture.SetPinStateAsync(childId, ChildSessionService.MaxFailedAttempts);
+
+        var locked = await LogInAsync(client, childId, _pin);
+
+        Assert.Equal(HttpStatusCode.Locked, locked.StatusCode);
+        Assert.True((await CookieClient.ReadAsync(locked)).GetProperty("lockedUntil").GetDateTimeOffset() > fixture.Clock.GetUtcNow());
+
+        fixture.Clock.Advance(ChildSessionService.LockDuration + TimeSpan.FromSeconds(1));
+        Assert.Equal(HttpStatusCode.OK, (await LogInAsync(client, childId, _pin)).StatusCode);
+    }
+
+    [Fact]
     public async Task CreateChildSession_AfterLockExpires_CountStartsAgainAtFiveTries()
     {
         var (client, childId) = await ParentWithChildAsync();
@@ -403,7 +418,9 @@ public sealed class ChildSessionEndpointTests(ChildSessionApiFixture fixture) : 
         Assert.NotEmpty(fixture.Logs.Lines);
         Assert.DoesNotContain(fixture.Logs.Lines, line => line.Contains("Zanele-Unique-Name", StringComparison.Ordinal));
         Assert.DoesNotContain(fixture.Logs.Lines, line => line.Contains("9753", StringComparison.Ordinal));
-        Assert.DoesNotContain(fixture.Logs.Lines, line => line.Contains(_pin, StringComparison.Ordinal));
+        // Standalone token only: a 4-digit PIN can appear by chance inside GUIDs and timings.
+        var standalonePin = new System.Text.RegularExpressions.Regex($@"(?<![0-9A-Za-z\-.:]){_pin}(?![0-9A-Za-z\-.:])");
+        Assert.DoesNotContain(fixture.Logs.Lines, line => standalonePin.IsMatch(line));
     }
 
     [Fact]
