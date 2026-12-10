@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-09 by Orchestrator
 
 ## Next action
-S1.2 PR open: Ntsika reviews and merges; D-022 waits for a decision.
+S1.2 PR open: Ntsika reviews and merges; then S1.3 starts by moving `pin_too_easy` to `fieldCodes` (D-022).
 
 ## Slices
 
@@ -33,7 +33,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 - None.
 
 ## Decisions pending (Proposed)
-- [D-022](../decisions/D-022-field-error-codes.md) Field-level error codes (raised in S1.2; does not block its PR).
+- None.
 
 ## Milestone exit check (M1)
 - [ ] All slices `done` (PRs merged into `develop`)
