@@ -13,3 +13,6 @@ Found (out of scope, app-wide): a wrong JSON type in a body (e.g. `{"pin": 2486}
 
 ## 2026-12-10 16:50 — frontend handoff
 "New PIN" per child in `ChildList` opens `SetPinForm` (PIN + confirm; one open at a time); success shows "{Name}'s new PIN is saved." PIN checks and error mapping shared with the add-child form. Live at 390 px: easy PIN, mismatch, save, old PIN refused, new PIN logs in. Targets ≥ 44 px. All frontend checks green.
+
+## 2026-12-10 17:00 — QA report: PASS
+All criteria covered by `ChildPinResetTests` and live at 390 px: locked child reset and logs in at once, one form open at a time, child session → 403. No tests added (coverage complete). 418 unit + 111 integration; frontend checks green.
