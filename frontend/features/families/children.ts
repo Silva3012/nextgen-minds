@@ -60,6 +60,17 @@ export function isValidPin(pin: string): boolean {
     return /^\d{4}$/.test(pin);
 }
 
+/** Checks the PIN and its confirmation. Shared by "Add a child" and "New PIN". */
+export function checkPinPair(
+    pin: string,
+    confirmPin: string,
+): AddChildErrors["fields"] {
+    if (!isValidPin(pin)) return { pin: "The PIN must be 4 digits." };
+    if (pin !== confirmPin)
+        return { confirmPin: "The two PINs are not the same." };
+    return {};
+}
+
 /** Checks the form before it is sent. Returns no errors when it is fine to submit. */
 export function checkChildForm(input: {
     displayName: string;
@@ -74,9 +85,7 @@ export function checkChildForm(input: {
         errors.displayName = "Use 1 to 30 letters for the name.";
     if (!input.avatar) errors.avatar = "Pick a colour.";
     if (!input.ageBand) errors.ageBand = "Pick an age.";
-    if (!isValidPin(input.pin)) errors.pin = "The PIN must be 4 digits.";
-    else if (input.pin !== input.confirmPin)
-        errors.confirmPin = "The two PINs are not the same.";
+    Object.assign(errors, checkPinPair(input.pin, input.confirmPin));
     return { fields: errors };
 }
 
@@ -100,6 +109,11 @@ export function toAddChildErrors(
             };
     }
 
+    return toFieldErrors(status, body);
+}
+
+/** Reads 400 field errors (and D-022 `fieldCodes`) into messages. */
+function toFieldErrors(status: number, body: unknown): AddChildErrors {
     const found: AddChildErrors["fields"] = {};
     if (status === 400 && isRecord(body) && isRecord(body.errors)) {
         for (const [key, value] of Object.entries(body.errors)) {
@@ -122,4 +136,14 @@ export function toAddChildErrors(
     }
     if (Object.keys(found).length > 0) return { fields: found };
     return { fields: {}, form: "Something went wrong. Please try again." };
+}
+
+/** Turns a failed "New PIN" response into messages the form can show. */
+export function toSetPinErrors(status: number, body: unknown): AddChildErrors {
+    if (status === 404 && problemCode(body) === "child_not_found")
+        return {
+            fields: {},
+            form: "We could not find this child. Refresh the page.",
+        };
+    return toFieldErrors(status, body);
 }

@@ -6,4 +6,5 @@ public enum ChildFailureKind
     NameTaken,
     LimitReached,
     NoFamily,
+    NotFound,
 }

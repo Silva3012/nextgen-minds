@@ -59,6 +59,18 @@ both exist. About 10 weeks part-time in total.
 - **Tests:** lockout; no child session without an adult session; child can't call adult-only endpoints.
 - **Done when:** a child logs in with a PIN on a phone-width browser on staging.
 
+### S1.4 Parent resets a child's PIN (added 2026-12-10, after M1)
+- **Backend:** `PUT /children/{id}/pin` (`Adult` policy): new PIN with the same rules as S1.2; clears the lockout; other family's child → 404.
+- **Frontend:** "New PIN" for each child in "My children" (PIN + confirm).
+- **Tests:** tenancy; lockout cleared; easy PIN refused; the old PIN stops working.
+- **Done when:** a parent changes a locked child's PIN and the child logs in with it right away.
+
+### S1.5 Kid mode (added 2026-12-10, after M1)
+- **Backend:** "Let a child log in" puts the browser in kid mode; while it is on, adult-only endpoints need the parent's password again, even after a child logs out. A successful adult sign-in ends kid mode.
+- **Frontend:** the parent area shows the grown-ups gate whenever kid mode is on.
+- **Tests:** after a child logs out, adult endpoints still refuse until the parent signs in again.
+- **Done when:** a child who logs out cannot open the parent area without the parent's password.
+
 ---
 
 ## M2 — Generate and approve Quests (weeks 4–5)

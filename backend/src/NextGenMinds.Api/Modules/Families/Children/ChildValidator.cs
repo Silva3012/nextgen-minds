@@ -45,6 +45,24 @@ public static class ChildValidator
         return new ChildValidation(errors, codes);
     }
 
+    /// <summary>Checks only the PIN, with the same rules as <see cref="Validate(AddChildRequest)"/>.</summary>
+    public static ChildValidation Validate(SetChildPinRequest request)
+    {
+        var (pinError, pinCode) = ValidatePin(request?.Pin);
+        if (pinError is null)
+        {
+            return new ChildValidation(new Dictionary<string, string[]>(), new Dictionary<string, string>());
+        }
+
+        var codes = new Dictionary<string, string>();
+        if (pinCode is not null)
+        {
+            codes[ChildFields.Pin] = pinCode;
+        }
+
+        return new ChildValidation(new Dictionary<string, string[]> { [ChildFields.Pin] = [pinError] }, codes);
+    }
+
     /// <summary>True for a 4-digit PIN that is a repeat (1111) or a run of consecutive digits up or down (1234, 4321).</summary>
     public static bool IsEasyPin(string pin)
     {

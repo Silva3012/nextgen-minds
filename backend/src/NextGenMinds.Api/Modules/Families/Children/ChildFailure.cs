@@ -11,6 +11,8 @@ public sealed record ChildFailure(
 
     public static ChildFailure NoFamily { get; } = Of(ChildFailureKind.NoFamily);
 
+    public static ChildFailure NotFound { get; } = Of(ChildFailureKind.NotFound);
+
     public static ChildFailure Invalid(ChildValidation validation) =>
         new(ChildFailureKind.Validation, validation.Errors, validation.Codes);
 

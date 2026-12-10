@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { useChildren } from "../hooks/useChildren";
 import { ChildAvatar } from "./ChildAvatar";
+import { SetPinForm } from "./SetPinForm";
 
 export function ChildList() {
     const { data, isPending, isError, refetch } = useChildren();
+    const [openId, setOpenId] = useState<string>();
+    const [savedName, setSavedName] = useState<string>();
 
     if (isPending) return <p className="text-muted">Loading your children…</p>;
     if (isError)
@@ -30,24 +34,55 @@ export function ChildList() {
         );
 
     return (
-        <ul className="flex flex-wrap gap-4">
-            {data.map((child) => (
-                <li
-                    key={child.id}
-                    className="flex w-32 flex-col items-center gap-2.5 rounded-card-sm bg-background px-2 py-4"
-                >
-                    <ChildAvatar
-                        name={child.displayName}
-                        avatar={child.avatar}
-                    />
-                    <span className="max-w-full break-words text-center text-[15px] font-semibold">
-                        {child.displayName}
-                    </span>
-                    <span className="text-xs text-muted">
-                        Age {child.ageBand}
-                    </span>
-                </li>
-            ))}
-        </ul>
+        <div className="flex flex-col gap-4">
+            <p role="status" className="text-sm text-build">
+                {savedName ? `${savedName}\u2019s new PIN is saved.` : null}
+            </p>
+            <ul className="flex flex-wrap gap-4">
+                {data.map((child) => {
+                    const isOpen = openId === child.id;
+                    return (
+                        <li
+                            key={child.id}
+                            className={`flex flex-col items-center gap-2.5 rounded-card-sm bg-background px-2 py-4 ${isOpen ? "w-full px-4" : "w-32"}`}
+                        >
+                            <ChildAvatar
+                                name={child.displayName}
+                                avatar={child.avatar}
+                            />
+                            <span className="max-w-full break-words text-center text-[15px] font-semibold">
+                                {child.displayName}
+                            </span>
+                            <span className="text-xs text-muted">
+                                Age {child.ageBand}
+                            </span>
+                            {isOpen ? (
+                                <SetPinForm
+                                    childId={child.id}
+                                    childName={child.displayName}
+                                    onCancel={() => setOpenId(undefined)}
+                                    onSaved={() => {
+                                        setOpenId(undefined);
+                                        setSavedName(child.displayName);
+                                    }}
+                                />
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSavedName(undefined);
+                                        setOpenId(child.id);
+                                    }}
+                                    aria-label={`New PIN for ${child.displayName}`}
+                                    className="min-h-11 rounded-full border border-input-border px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                >
+                                    New PIN
+                                </button>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
     );
 }
