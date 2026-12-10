@@ -24,16 +24,22 @@ public sealed class ChildAwareAuthorizationResultHandler : IAuthorizationMiddlew
 
         if (authorizeResult.Forbidden && failed.OfType<NoKidModeRequirement>().Any())
         {
-            var status = await KidModeCheck.GetStatusAsync(context, context.User);
-            var code = status == KidModeStatus.ChildSessionActive
-                ? ChildSessionErrorCodes.ChildSessionActive
-                : ChildSessionErrorCodes.KidModeOn;
-            await Results.Problem(
-                    statusCode: StatusCodes.Status403Forbidden,
-                    title: "A grown-up needs to sign in again to use this.",
-                    extensions: new Dictionary<string, object?> { ["code"] = code })
-                .ExecuteAsync(context);
-            return;
+            var code = await KidModeCheck.GetStatusAsync(context, context.User) switch
+            {
+                KidModeStatus.ChildSessionActive => ChildSessionErrorCodes.ChildSessionActive,
+                KidModeStatus.KidModeOn => ChildSessionErrorCodes.KidModeOn,
+                _ => null,
+            };
+
+            if (code is not null)
+            {
+                await Results.Problem(
+                        statusCode: StatusCodes.Status403Forbidden,
+                        title: "A grown-up needs to sign in again to use this.",
+                        extensions: new Dictionary<string, object?> { ["code"] = code })
+                    .ExecuteAsync(context);
+                return;
+            }
         }
 
         if (authorizeResult.Forbidden && failed.OfType<ChildSessionRequirement>().Any())
