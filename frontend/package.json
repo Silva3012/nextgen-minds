@@ -14,6 +14,7 @@
     "api:generate": "openapi-typescript \"${OPENAPI_URL:-http://localhost:5100/openapi/v1.json}\" -o lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@tanstack/react-query": "5.108.7",
     "next": "16.5.0",
     "openapi-fetch": "0.17.0",
     "react": "19.3.1",

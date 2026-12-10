@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { problemCode, toSignInError, toSignUpErrors } from "./problems";
+
+describe("problemCode", () => {
+    it("reads the code extension", () => {
+        expect(problemCode({ code: "email_taken" })).toBe("email_taken");
+    });
+
+    it.each([null, undefined, "x", 4, {}, { code: 1 }])(
+        "returns undefined for %j",
+        (body) => {
+            expect(problemCode(body)).toBeUndefined();
+        },
+    );
+});
+
+describe("toSignUpErrors", () => {
+    it("maps validation errors to their fields, first message each", () => {
+        const result = toSignUpErrors(400, {
+            errors: {
+                consent: ["Please tick the box.", "second"],
+                Password: ["Use at least 10 characters."],
+                other: ["ignored"],
+            },
+        });
+        expect(result.fields).toEqual({
+            consent: "Please tick the box.",
+            password: "Use at least 10 characters.",
+        });
+        expect(result.emailTaken).toBe(false);
+        expect(result.form).toBeUndefined();
+    });
+
+    it("marks a taken email on the email field", () => {
+        const result = toSignUpErrors(409, { code: "email_taken" });
+        expect(result.emailTaken).toBe(true);
+        expect(result.fields.email).toBeDefined();
+    });
+
+    it("falls back to a form message for anything else", () => {
+        expect(toSignUpErrors(500, null).form).toBeDefined();
+        expect(
+            toSignUpErrors(400, { errors: { x: ["y"] } }).form,
+        ).toBeDefined();
+        expect(toSignUpErrors(409, { code: "other" }).form).toBeDefined();
+    });
+});
+
+describe("toSignInError", () => {
+    it("maps 423 to locked_out", () => {
+        expect(toSignInError(423, { code: "locked_out" })).toBe("locked_out");
+    });
+
+    it("maps a locked_out code even on 401", () => {
+        expect(toSignInError(401, { code: "locked_out" })).toBe("locked_out");
+    });
+
+    it("maps 401 to invalid_credentials", () => {
+        expect(toSignInError(401, { code: "invalid_credentials" })).toBe(
+            "invalid_credentials",
+        );
+    });
+
+    it("maps anything else to unknown", () => {
+        expect(toSignInError(500, undefined)).toBe("unknown");
+    });
+});

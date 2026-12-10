@@ -1,0 +1,77 @@
+export type SignUpField = "name" | "email" | "password" | "consent";
+
+export type SignUpErrors = {
+    fields: Partial<Record<SignUpField, string>>;
+    /** True when the email is already used: the form offers a sign-in link. */
+    emailTaken: boolean;
+    /** A message that belongs to the whole form, not one field. */
+    form?: string;
+};
+
+export type SignInError = "invalid_credentials" | "locked_out" | "unknown";
+
+const signUpFields: readonly SignUpField[] = [
+    "name",
+    "email",
+    "password",
+    "consent",
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null;
+}
+
+/** Reads the `code` extension from a ProblemDetails body of unknown shape. */
+export function problemCode(body: unknown): string | undefined {
+    return isRecord(body) && typeof body.code === "string"
+        ? body.code
+        : undefined;
+}
+
+function firstMessage(value: unknown): string | undefined {
+    return Array.isArray(value) && typeof value[0] === "string"
+        ? value[0]
+        : undefined;
+}
+
+/** Turns a failed sign-up response into messages the form can show. */
+export function toSignUpErrors(status: number, body: unknown): SignUpErrors {
+    if (status === 409 && problemCode(body) === "email_taken") {
+        return {
+            fields: { email: "There is already an account with this email." },
+            emailTaken: true,
+        };
+    }
+
+    const fields: SignUpErrors["fields"] = {};
+    if (status === 400 && isRecord(body) && isRecord(body.errors)) {
+        const errors = body.errors;
+        for (const [key, value] of Object.entries(errors)) {
+            const field = signUpFields.find((f) => f === key.toLowerCase());
+            const message = firstMessage(value);
+            if (field && message) fields[field] = message;
+        }
+    }
+
+    if (Object.keys(fields).length > 0) return { fields, emailTaken: false };
+    return {
+        fields,
+        emailTaken: false,
+        form: "Something went wrong. Please try again.",
+    };
+}
+
+/** Turns a failed sign-in response into a kind the form can show. */
+export function toSignInError(status: number, body: unknown): SignInError {
+    const code = problemCode(body);
+    if (status === 423 || code === "locked_out") return "locked_out";
+    if (status === 401 || code === "invalid_credentials")
+        return "invalid_credentials";
+    return "unknown";
+}
+
+export const signInMessages: Record<SignInError, string> = {
+    invalid_credentials: "That email or password is not right. Try again.",
+    locked_out: "Too many tries. Please wait 15 minutes, then try again.",
+    unknown: "Something went wrong. Please try again.",
+};
