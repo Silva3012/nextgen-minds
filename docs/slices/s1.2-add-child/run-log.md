@@ -16,3 +16,8 @@ S1.1 merged (PR #17). Brief written. Orchestrator choices within the approved pl
 ## 2026-12-10 15:15 — QA report: PASS
 Every criterion covered by tests or a live check. Live with two browser contexts: family B never saw family A's children and vice versa, across reloads. Seventh child refused (list stays at 6). Keyboard-only add-child works with visible focus. Touch targets ≥ 44 px. Added `ChildrenHardeningTests` (401 is not a redirect; name and PIN never in logs). 404 unit + 63 integration, frontend 36 tests, all checks green.
 Observations: seventh-child race not prevented (accepted); no committed Playwright spec yet (the plan's one E2E flow needs `@playwright/test`, a dependency to ask for later).
+
+## 2026-12-10 15:35 — review verdict: APPROVE
+No blocking items. Tenancy, PIN handling, validation, migration and frontend standards confirmed. Tidy-ups done anyway: PIN hashed with the real `Child`, limit title from the constant, 23505 mapped only for the name index, names with control/format characters rejected and normalised to NFC, children endpoints mapped from the Families module, card radius token. 407 unit + 64 integration green.
+Raised: [D-022](../../decisions/D-022-field-error-codes.md) (Proposed) — move `pin_too_easy` from the message prefix to a `fieldCodes` extension. Does not block this PR.
+For S1.3 (from review): `/auth/me` should use `AuthPolicies.Adult` once the child scheme exists; `HttpCurrentUser` must read the child principal's `FamilyId` on child endpoints.

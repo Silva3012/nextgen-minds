@@ -43,3 +43,4 @@ Entry format:
 - 2026-12-10 14:20 — D-021 — accepted (local development migrates on start) — [D-021](../decisions/D-021-local-migrations.md)
 - 2026-12-10 14:30 — S1.1 — merged into develop (PR #17) — [S1.1](../slices/s1.1-parent-signup/run-log.md)
 - 2026-12-10 14:35 — S1.2 — slice started — [S1.2](../slices/s1.2-add-child/run-log.md)
+- 2026-12-10 15:40 — D-022 — proposed (field-level error codes) — [D-022](../decisions/D-022-field-error-codes.md)

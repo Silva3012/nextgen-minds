@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-09 by Orchestrator
 
 ## Next action
-S1.2 review.
+S1.2 PR open: Ntsika reviews and merges; D-022 waits for a decision.
 
 ## Slices
 
@@ -24,7 +24,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S0.3 | Generation pipeline | BE | S0.2 | done | `feature/s0.3-generation-pipeline` | [#13](https://github.com/Silva3012/nextgen-minds/pull/13) | [s0.3-generation-pipeline](../slices/s0.3-generation-pipeline/) | D-010 accepted: Anthropic API, Haiku 5.5 |
 | S0.4 | Eval runner + human ratings | BE · QA | S0.3 | done | `feature/s0.4-eval-runner` | [#14](https://github.com/Silva3012/nextgen-minds/pull/14) | [s0.4-eval-runner](../slices/s0.4-eval-runner/) | Bar: ≥ 80%; adds request-fidelity check |
 | S1.1 | Parent signs up with consent | BE · FE | M0 done | done | `feature/s1.1-parent-signup` | [#17](https://github.com/Silva3012/nextgen-minds/pull/17) | [s1.1-parent-signup](../slices/s1.1-parent-signup/) | Design screen 1; D-019, D-020 |
-| S1.2 | Parent adds a child | BE · FE | S1.1 | review | `feature/s1.2-add-child` | | [s1.2-add-child](../slices/s1.2-add-child/) | |
+| S1.2 | Parent adds a child | BE · FE | S1.1 | pr-open | `feature/s1.2-add-child` | | [s1.2-add-child](../slices/s1.2-add-child/) | |
 | S1.3 | Child logs in with a PIN | BE · FE | S1.2 | todo | | | | Design screen 2 |
 
 (Slices for M2–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
@@ -33,7 +33,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 - None.
 
 ## Decisions pending (Proposed)
-- None.
+- [D-022](../decisions/D-022-field-error-codes.md) Field-level error codes (raised in S1.2; does not block its PR).
 
 ## Milestone exit check (M1)
 - [ ] All slices `done` (PRs merged into `develop`)
