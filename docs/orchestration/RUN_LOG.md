@@ -46,3 +46,5 @@ Entry format:
 - 2026-12-10 15:40 — D-022 — proposed (field-level error codes) — [D-022](../decisions/D-022-field-error-codes.md)
 - 2026-12-10 15:45 — S1.2 — PR opened — [PR #18](https://github.com/Silva3012/nextgen-minds/pull/18)
 - 2026-12-10 15:00 — D-022 — accepted (field-level error codes in `fieldCodes`) — [D-022](../decisions/D-022-field-error-codes.md)
+- 2026-12-10 15:04 — S1.2 — merged into develop (PR #18) — [S1.2](../slices/s1.2-add-child/run-log.md)
+- 2026-12-10 15:15 — S1.3 — slice started — [S1.3](../slices/s1.3-child-login/run-log.md)
