@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-09 by Orchestrator
 
 ## Next action
-S1.4 PR open (Ntsika merges); next S1.5 kid mode. Waiting on Ntsika: M1 staging check and `m1-done` tag; Playwright timing.
+S1.5 backend part (kid mode). S1.4 PR #20 waits for Ntsika. Then S1.6 Playwright smoke test (approved 2026-12-10).
 
 ## Slices
 
