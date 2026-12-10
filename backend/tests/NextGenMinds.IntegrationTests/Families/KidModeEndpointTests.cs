@@ -71,6 +71,18 @@ public sealed class KidModeEndpointTests(ChildSessionApiFixture fixture) : IClas
     }
 
     [Fact]
+    public async Task ResetPin_KidModeOn_Returns403KidModeOn()
+    {
+        var (client, _, _, childId) = await ParentWithChildAsync();
+        await client.PostAsync("/auth/kid-mode");
+
+        var response = await client.PutAsync($"/children/{childId}/pin", new { pin = "7391" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("kid_mode_on", await CodeAsync(response));
+    }
+
+    [Fact]
     public async Task AdultEndpoints_KidModeOnWithoutAdultCookie_Return401()
     {
         var (client, _, _, _) = await ParentWithChildAsync();
