@@ -15,3 +15,10 @@ Closes S1.3's known gap (a child could log out, then open the parent area). Desi
 - `GET /auth/child-session/choices` (AdultCookie) → `ChildChoice[] {childId, displayName, avatar}`, tenant-filtered, `/children` order.
 - Tests: `KidModeEndpointTests` (16). 408 unit + 111 integration green; build 0 warnings; format clean.
 - For frontend/QA: after a child logs out, `/auth/me` and `/children` return 403 until the parent signs in again.
+
+## 2026-12-10 — frontend handoff (done)
+- Regenerated `lib/api` from the running API. `toAdultLock` in `problems.ts` maps 403 `child_session_active`/`kid_mode_on` to a lock (Vitest cases).
+- `AdultState` gains `kid-mode`; `(parent)` layout/page show the grown-ups gate for both locks, with kid-mode copy.
+- `LetChildLogInButton` POSTs `/auth/kid-mode`, then opens `/login/child`; replaces the link in `ParentWelcome`.
+- Picker reads `GET /auth/child-session/choices` (`useChildChoices`); `/login/child` renders in kid mode, redirects to `/` with a child session.
+- No new packages. lint, typecheck, format, build clean; 57 Vitest tests pass. Manual Playwright: sign-up → button → picker → /parent gate → sign-in back to /parent. Child login/logout round trip not driven by hand (left to QA).
