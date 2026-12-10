@@ -10,7 +10,7 @@ export default async function ParentPage() {
     const state = await getAdultState();
     // Layouts do not guard their pages (they render in parallel), so check here too.
     if (state.status === "signed-out") redirect("/signin");
-    // A child session is active: the layout shows the grown-ups gate instead.
-    if (state.status === "child-session") return null;
+    // A child session or kid mode locks the area: the layout shows the grown-ups gate instead.
+    if (state.status !== "adult") return null;
     return <ParentWelcome displayName={state.adult.displayName} />;
 }

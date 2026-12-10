@@ -12,12 +12,12 @@ export default async function ParentLayout({
     const state = await getAdultState();
     if (state.status === "signed-out") redirect("/signin");
 
-    if (state.status === "child-session")
+    if (state.status === "child-session" || state.status === "kid-mode")
         return (
             <>
                 <TopNav />
                 <main className="mx-auto flex max-w-[1200px] justify-center px-6 pt-10 pb-16">
-                    <GrownUpsGate />
+                    <GrownUpsGate kidMode={state.status === "kid-mode"} />
                 </main>
             </>
         );

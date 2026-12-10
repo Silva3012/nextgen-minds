@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { problemCode, toSignInError, toSignUpErrors } from "./problems";
+import {
+    problemCode,
+    toAdultLock,
+    toSignInError,
+    toSignUpErrors,
+} from "./problems";
 
 describe("problemCode", () => {
     it("reads the code extension", () => {
@@ -63,5 +68,23 @@ describe("toSignInError", () => {
 
     it("maps anything else to unknown", () => {
         expect(toSignInError(500, undefined)).toBe("unknown");
+    });
+});
+
+describe("toAdultLock", () => {
+    it("maps child_session_active on 403", () => {
+        expect(toAdultLock(403, { code: "child_session_active" })).toBe(
+            "child-session",
+        );
+    });
+
+    it("maps kid_mode_on on 403", () => {
+        expect(toAdultLock(403, { code: "kid_mode_on" })).toBe("kid-mode");
+    });
+
+    it("ignores other codes, other statuses and odd bodies", () => {
+        expect(toAdultLock(403, { code: "other" })).toBeUndefined();
+        expect(toAdultLock(403, undefined)).toBeUndefined();
+        expect(toAdultLock(401, { code: "kid_mode_on" })).toBeUndefined();
     });
 });
