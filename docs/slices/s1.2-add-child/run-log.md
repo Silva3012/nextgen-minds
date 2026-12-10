@@ -21,3 +21,5 @@ Observations: seventh-child race not prevented (accepted); no committed Playwrig
 No blocking items. Tenancy, PIN handling, validation, migration and frontend standards confirmed. Tidy-ups done anyway: PIN hashed with the real `Child`, limit title from the constant, 23505 mapped only for the name index, names with control/format characters rejected and normalised to NFC, children endpoints mapped from the Families module, card radius token. 407 unit + 64 integration green.
 Raised: [D-022](../../decisions/D-022-field-error-codes.md) (Proposed) — move `pin_too_easy` from the message prefix to a `fieldCodes` extension. Does not block this PR.
 For S1.3 (from review): `/auth/me` should use `AuthPolicies.Adult` once the child scheme exists; `HttpCurrentUser` must read the child principal's `FamilyId` on child endpoints.
+
+PR: https://github.com/Silva3012/nextgen-minds/pull/18

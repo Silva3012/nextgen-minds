@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Milestone | M1 |
-| Branch / PR | `feature/s1.2-add-child` / see run log |
+| Branch / PR | `feature/s1.2-add-child` / [#18](https://github.com/Silva3012/nextgen-minds/pull/18) |
 | User story | As a signed-in parent, I can add my children (name, avatar, age band, PIN) and see them listed, so that each child can log in with a PIN next. I never see another family's children. |
 | Relevant decisions | [D-003](../../decisions/D-003-authentication.md), [D-017](../../decisions/D-017-shared-result-shape.md), [D-021](../../decisions/D-021-local-migrations.md), [D-022](../../decisions/D-022-field-error-codes.md) (Proposed) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
