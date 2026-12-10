@@ -48,3 +48,4 @@ PR: https://github.com/Silva3012/nextgen-minds/pull/17
 
 ## 2026-12-10 14:20 — follow-up: local migrate-on-start
 Ntsika's local run failed with `relation "families.Adults" does not exist` (migrations only ran on staging). With Ntsika's approval: `Database:MigrateOnStartup` is now on in `appsettings.Development.json` ([D-021](../../decisions/D-021-local-migrations.md)). The health test factory turns it off explicitly, because `WebApplicationFactory` runs as Development. The write-up's "How to try it" is updated.
+Follow-up 2026-12-10: Identity packages bumped 10.0.15 → 10.0.16 (new advisory GHSA-47j5-f64q-w7xc failed restore in CI); CI api-client job sets `Database__MigrateOnStartup=false` (no database there).

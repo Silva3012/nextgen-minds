@@ -109,7 +109,7 @@ docker compose up -d
 dotnet run --project backend/src/NextGenMinds.Api
 ```
 
-The API creates or updates the tables when it starts ([D-021](../../decisions/D-021-local-migrations.md)). Running `dotnet tool restore` and then `dotnet ef database update --project backend/src/NextGenMinds.Api` still works, but you don't need it.
+The API creates or updates the tables when it starts ([D-021](../../decisions/D-021-local-migrations.md)). CI's `api-client` job, which only exports OpenAPI and has no database, turns it off. Running `dotnet tool restore` and then `dotnet ef database update --project backend/src/NextGenMinds.Api` still works, but you don't need it.
 
 In a second terminal:
 

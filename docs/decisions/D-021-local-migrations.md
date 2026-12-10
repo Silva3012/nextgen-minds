@@ -7,6 +7,6 @@
 - b) Keep it off and document the manual step. One less automatic action, but easy to forget after every new migration.
 **Recommendation:** a). Local runs use one API instance against a throwaway Docker database, so D-019's one-instance condition holds.
 **Decision:** a) (Ntsika, 2026-12-10).
-**Consequences:** `dotnet ef database update` becomes optional locally. `WebApplicationFactory` tests run as Development, so tests that must not migrate (the health tests, which use unreachable or empty databases) set `Database:MigrateOnStartup=false` explicitly. Production still has the switch off. D-019 stands for staging.
+**Consequences:** `dotnet ef database update` becomes optional locally. `WebApplicationFactory` tests run as Development, so tests that must not migrate (the health tests, which use unreachable or empty databases) and the CI `api-client` job (no database) set `Database:MigrateOnStartup=false` explicitly. Production still has the switch off. D-019 stands for staging.
 
 [All decisions](README.md)

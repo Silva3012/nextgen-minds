@@ -74,6 +74,8 @@ jobs:
         env:
           ASPNETCORE_ENVIRONMENT: Development
           ASPNETCORE_URLS: http://localhost:5100
+          # No database in this job: it only exports OpenAPI (D-021 turns migrate-on-start on in Development).
+          Database__MigrateOnStartup: "false"
         run: |
           nohup dotnet run --no-build --project backend/src/NextGenMinds.Api > api.log 2>&1 &
           for i in $(seq 1 30); do
