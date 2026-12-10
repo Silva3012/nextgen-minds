@@ -174,7 +174,7 @@ public sealed class KidModeEndpointTests(ChildSessionApiFixture fixture) : IClas
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var items = (await CookieClient.ReadAsync(response)).EnumerateArray().ToList();
         Assert.Equal(expected, items.Select(i => i.GetProperty("childId").GetGuid()));
-        Assert.Equal([first, second], expected.Order());
+        Assert.Equal(new[] { first, second }.Order(), expected.Order());
         Assert.All(items, i => Assert.Equal(["childId", "displayName", "avatar"], i.EnumerateObject().Select(p => p.Name)));
     }
 
