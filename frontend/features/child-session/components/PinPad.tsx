@@ -47,7 +47,11 @@ export function PinPad({
             const handlers = latest.current;
             if (/^\d$/.test(event.key)) handlers.onDigit(event.key);
             else if (event.key === "Backspace") handlers.onDelete();
-            else if (event.key === "Enter" && handlers.canSubmit) {
+            else if (
+                event.key === "Enter" &&
+                handlers.canSubmit &&
+                !keepsOwnEnter(event.target)
+            ) {
                 // Stop a focused button (e.g. an avatar) from also activating.
                 event.preventDefault();
                 handlers.onSubmit?.();
@@ -81,6 +85,7 @@ export function PinPad({
             <button
                 type="button"
                 aria-label="Delete digit"
+                data-pin-delete
                 disabled={disabled}
                 onClick={onDelete}
                 className="flex h-14 min-w-11 items-center justify-center rounded-full text-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
@@ -100,5 +105,13 @@ export function PinPad({
                 </svg>
             </button>
         </div>
+    );
+}
+
+/** Links and the Delete key keep their own Enter behaviour; anything else submits a complete PIN. */
+function keepsOwnEnter(target: EventTarget | null): boolean {
+    return (
+        target instanceof Element &&
+        target.closest("a, [data-pin-delete]") !== null
     );
 }
