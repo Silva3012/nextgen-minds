@@ -31,10 +31,10 @@ public sealed partial class ChildrenService(
             return Result<ChildSummary, ChildFailure>.Failure(ChildFailure.NoFamily);
         }
 
-        var fieldErrors = ChildValidator.Validate(request);
-        if (fieldErrors.Count > 0)
+        var validation = ChildValidator.Validate(request);
+        if (!validation.IsValid)
         {
-            return Result<ChildSummary, ChildFailure>.Failure(ChildFailure.Invalid(fieldErrors));
+            return Result<ChildSummary, ChildFailure>.Failure(ChildFailure.Invalid(validation));
         }
 
         // The query filter limits both checks to the signed-in family.

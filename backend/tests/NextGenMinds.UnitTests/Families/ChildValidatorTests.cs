@@ -12,32 +12,32 @@ public sealed class ChildValidatorTests
 
     [Fact]
     public void Validate_ValidRequest_HasNoErrors() =>
-        Assert.Empty(ChildValidator.Validate(Valid()));
+        Assert.True(ChildValidator.Validate(Valid()).IsValid);
 
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("1234567890123456789012345678901")]
     public void Validate_NameEmptyOrTooLong_FailsOnDisplayName(string name) =>
-        Assert.Contains(ChildFields.DisplayName, ChildValidator.Validate(Valid(name: name)).Keys);
+        Assert.Contains(ChildFields.DisplayName, ChildValidator.Validate(Valid(name: name)).Errors.Keys);
 
     [Theory]
     [InlineData("Si\npho")]
     [InlineData("Si\tpho")]
     [InlineData("Si\u200Bpho")]
     public void Validate_NameWithControlOrFormatChar_FailsOnDisplayName(string name) =>
-        Assert.Contains(ChildFields.DisplayName, ChildValidator.Validate(Valid(name: name)).Keys);
+        Assert.Contains(ChildFields.DisplayName, ChildValidator.Validate(Valid(name: name)).Errors.Keys);
 
     [Fact]
     public void Validate_NameThirtyCharsAfterTrim_Passes() =>
-        Assert.Empty(ChildValidator.Validate(Valid(name: "  " + new string('a', 30) + "  ")));
+        Assert.True(ChildValidator.Validate(Valid(name: "  " + new string('a', 30) + "  ")).IsValid);
 
     [Theory]
     [InlineData("")]
     [InlineData("dragon")]
     [InlineData("Create")]
     public void Validate_UnknownAvatar_FailsOnAvatar(string avatar) =>
-        Assert.Contains(ChildFields.Avatar, ChildValidator.Validate(Valid(avatar: avatar)).Keys);
+        Assert.Contains(ChildFields.Avatar, ChildValidator.Validate(Valid(avatar: avatar)).Errors.Keys);
 
     [Theory]
     [InlineData("create")]
@@ -47,20 +47,20 @@ public sealed class ChildValidatorTests
     [InlineData("accent")]
     [InlineData("warning")]
     public void Validate_EachKnownAvatar_Passes(string avatar) =>
-        Assert.Empty(ChildValidator.Validate(Valid(avatar: avatar)));
+        Assert.True(ChildValidator.Validate(Valid(avatar: avatar)).IsValid);
 
     [Theory]
     [InlineData("")]
     [InlineData("8-9")]
     [InlineData("13-14")]
     public void Validate_UnknownAgeBand_FailsOnAgeBand(string ageBand) =>
-        Assert.Contains(ChildFields.AgeBand, ChildValidator.Validate(Valid(ageBand: ageBand)).Keys);
+        Assert.Contains(ChildFields.AgeBand, ChildValidator.Validate(Valid(ageBand: ageBand)).Errors.Keys);
 
     [Theory]
     [InlineData("11-12")]
     [InlineData("9-10")]
     public void Validate_KnownAgeBand_Passes(string ageBand) =>
-        Assert.Empty(ChildValidator.Validate(Valid(ageBand: ageBand)));
+        Assert.True(ChildValidator.Validate(Valid(ageBand: ageBand)).IsValid);
 
     [Theory]
     [InlineData("")]
@@ -71,17 +71,18 @@ public sealed class ChildValidatorTests
     [InlineData("٢٤٨٦")]
     public void Validate_PinNotFourAsciiDigits_FailsOnPinWithoutEasyCode(string pin)
     {
-        var errors = ChildValidator.Validate(Valid(pin: pin));
+        var validation = ChildValidator.Validate(Valid(pin: pin));
 
-        Assert.DoesNotContain(ChildErrorCodes.PinTooEasy, errors[ChildFields.Pin][0], StringComparison.Ordinal);
+        Assert.Contains(ChildFields.Pin, validation.Errors.Keys);
+        Assert.DoesNotContain(ChildFields.Pin, validation.Codes.Keys);
     }
 
     [Fact]
     public void Validate_NullFields_ReturnsErrorsInsteadOfThrowing()
     {
-        var errors = ChildValidator.Validate(new AddChildRequest(null!, null!, null!, null!));
+        var validation = ChildValidator.Validate(new AddChildRequest(null!, null!, null!, null!));
 
-        Assert.Equal(4, errors.Count);
+        Assert.Equal(4, validation.Errors.Count);
     }
 
     public static TheoryData<string> EasyPins()
@@ -109,9 +110,10 @@ public sealed class ChildValidatorTests
     [MemberData(nameof(EasyPins))]
     public void Validate_EasyPin_FailsWithPinTooEasyCode(string pin)
     {
-        var errors = ChildValidator.Validate(Valid(pin: pin));
+        var validation = ChildValidator.Validate(Valid(pin: pin));
 
-        Assert.StartsWith(ChildErrorCodes.PinTooEasy, errors[ChildFields.Pin][0], StringComparison.Ordinal);
+        Assert.Equal(ChildErrorCodes.PinTooEasy, validation.Codes[ChildFields.Pin]);
+        Assert.DoesNotContain(ChildErrorCodes.PinTooEasy, validation.Errors[ChildFields.Pin][0], StringComparison.Ordinal);
     }
 
     [Theory]
@@ -122,5 +124,5 @@ public sealed class ChildValidatorTests
     [InlineData("2486")]
     [InlineData("0121")]
     public void Validate_HardEnoughPin_Passes(string pin) =>
-        Assert.Empty(ChildValidator.Validate(Valid(pin: pin)));
+        Assert.True(ChildValidator.Validate(Valid(pin: pin)).IsValid);
 }

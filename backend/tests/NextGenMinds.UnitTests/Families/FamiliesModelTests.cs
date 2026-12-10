@@ -49,5 +49,7 @@ public sealed class FamiliesModelTests
         public Guid? AdultId => null;
 
         public Guid? FamilyId => null;
+
+        public Guid? ChildId => null;
     }
 }

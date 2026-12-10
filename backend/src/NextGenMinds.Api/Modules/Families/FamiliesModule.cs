@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NextGenMinds.Api.Modules.Families.Auth;
+using NextGenMinds.Api.Modules.Families.Authorization;
 using NextGenMinds.Api.Modules.Families.Children;
+using NextGenMinds.Api.Modules.Families.ChildSessions;
 using NextGenMinds.Api.Modules.Families.Model;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.Tenancy;
@@ -73,7 +76,26 @@ public static class FamiliesModule
                 };
             })
             // SecurityStampValidator signs this scheme out on rejection, so it must exist (2FA is not used).
-            .AddCookie(IdentityConstants.TwoFactorRememberMeScheme);
+            .AddCookie(IdentityConstants.TwoFactorRememberMeScheme)
+            // The child cookie: 60 minutes, sliding, only meaningful next to an adult cookie of the same family.
+            .AddCookie(ChildSessionAuth.Scheme, options =>
+            {
+                options.Cookie.Name = ChildSessionAuth.CookieName;
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.ExpireTimeSpan = ChildSessionAuth.Lifetime;
+                options.SlidingExpiration = true;
+                options.Events.OnRedirectToLogin = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                };
+            });
 
         // Secure everywhere except local development over http.
         services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
@@ -82,11 +104,32 @@ public static class FamiliesModule
                     ? CookieSecurePolicy.SameAsRequest
                     : CookieSecurePolicy.Always);
 
+        services.AddOptions<CookieAuthenticationOptions>(ChildSessionAuth.Scheme)
+            .Configure<IWebHostEnvironment>((options, environment) =>
+                options.Cookie.SecurePolicy = environment.IsDevelopment()
+                    ? CookieSecurePolicy.SameAsRequest
+                    : CookieSecurePolicy.Always);
+
+        // HttpContext.User only holds the principals of the schemes a policy lists, so each policy names its own.
         services.AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.AdultCookie, policy => policy
+                .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
+                .RequireAuthenticatedUser()
+                .RequireClaim(AppClaimTypes.FamilyId))
             .AddPolicy(AuthPolicies.Adult, policy => policy
                 .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
                 .RequireAuthenticatedUser()
-                .RequireClaim(AppClaimTypes.FamilyId));
+                .RequireClaim(AppClaimTypes.FamilyId)
+                .AddRequirements(new NoChildSessionRequirement()))
+            .AddPolicy(AuthPolicies.Child, policy => policy
+                .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ChildSessionAuth.Scheme)
+                .RequireAuthenticatedUser()
+                .AddRequirements(new ChildSessionRequirement()));
+        services.AddSingleton<IAuthorizationHandler, NoChildSessionHandler>();
+        services.AddSingleton<IAuthorizationHandler, ChildSessionHandler>();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, ChildAwareAuthorizationResultHandler>();
+        services.AddScoped<ChildSessionCookie>();
+        services.AddScoped<ChildSessionService>();
         services.AddSingleton<IPasswordHasher<Child>, PasswordHasher<Child>>();
         services.AddScoped<ChildrenService>();
         services.AddScoped<SignUpService>();
