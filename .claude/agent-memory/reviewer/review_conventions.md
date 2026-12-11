@@ -11,3 +11,10 @@ metadata:
 - Quest validator only accepts ageBand "9-12" (SchemaStructureRule); child bands (9-10, 11-12) live in Families. Watch S2.4 matching (D-025).
 
 **Why:** learned while reviewing S2.1. **How to apply:** don't flag these as defects; do flag deviations from them.
+
+S2.2 additions (2026-12-11):
+- `useEffect` used only for `router.replace` (signed-out / ready redirects) is accepted; the rule bans useEffect for data *fetching*.
+- Child pages fetch on the client (cookie-bound child session via `browserApi` + TanStack Query), so whole-page client components like `QuestReview` follow the S2.1 precedent.
+- Accepted: regenerate's 202 body is `{ id }` (shared `QuestRequestCreated` DTO), not `requestId`.
+- `QuestParser` checks `schemaVersion` inside the JSON, not the `StoredQuest.SchemaVersion` column; fine while only v1 exists. Flag when a v2 reader arrives (D-023).
+- Daily-limit count runs outside any transaction (S2.1 and S2.2), so concurrent requests can go one over the limit. Known and non-blocking.

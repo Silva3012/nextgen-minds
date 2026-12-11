@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Milestone | M2 — Generate and approve Quests |
-| Branch / PR | `feature/s2.2-review-quest` / see RUN_STATE |
+| Branch / PR | `feature/s2.2-review-quest` / [#24](https://github.com/Silva3012/nextgen-minds/pull/24) |
 | User story | As a child, when my project is ready I can read it, ask for a new idea if I don't like it, and send it to my parent, so that a grown-up can say yes. |
 | Relevant decisions | [D-017](../../decisions/D-017-shared-result-shape.md), [D-022](../../decisions/D-022-field-error-codes.md), [D-023](../../decisions/D-023-quest-storage.md), [D-024](../../decisions/D-024-ai-cost-limits.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
