@@ -37,7 +37,6 @@ public static class QuestRequestEndpoints
             .Produces<QuestRequestCreated>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()
             .Produces(StatusCodes.Status401Unauthorized)
-            .Produces(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         requests.MapGet("/{id:guid}", async (Guid id, QuestRequestService service, CancellationToken cancellationToken) =>
@@ -58,7 +57,6 @@ public static class QuestRequestEndpoints
             .WithName("GetQuestRequest")
             .Produces<QuestRequestStatusResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status401Unauthorized)
-            .Produces(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         return app;
