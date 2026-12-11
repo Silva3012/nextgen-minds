@@ -24,3 +24,8 @@ Ntsika asked why a ready project doesn't show yet: that's this slice. Branched f
 - Rebased on develop after S2.1 merged (PR #23).
 - All criteria at 390/1280 px: Ready → project page; screen-5 content and panel stacking; send (second tab and stale Replaced tab handled kindly; DB AwaitingApproval); regenerate (old Replaced, same inputs, counts toward the daily limit, 6th refused kindly with Quest still Draft); `hasNoticedText` without echoing the text; cross-child/family/random → not found; adult 401/redirect; no buttons on Replaced/AwaitingApproval; an HTML title injected via psql renders as text; 44 px targets; no overflow.
 - Added `frontend/e2e/s2.2-review-quest.spec.ts` (regenerate, Replaced page, second-tab send). 472 unit + 173 integration; e2e 3 passed; all frontend checks clean.
+
+## 2026-12-11 — review: APPROVE
+- No blockers. Taken now: header joins interests with " + " like the design; buttons stay disabled after a new idea is accepted; blank line removed; RUN_LOG order fixed. Vitest 93, format clean.
+- Recorded in the write-up: parser version from JSON (use the column when v2 lands), `show.audience/format` kept for S2.3, daily-count race, test SQL interpolation.
+- Write-up added. PR next.
