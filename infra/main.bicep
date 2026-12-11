@@ -1,5 +1,6 @@
 // NextGen Minds staging (decision D-016). Deploys into an existing resource group.
 // The Key Vault and its 'postgres-admin-password' secret are created by infra/setup-azure.sh.
+// The 'anthropic-api-key' secret is set by hand (see the S2.1 write-up); a deploy fails until it exists.
 
 targetScope = 'resourceGroup'
 
@@ -106,6 +107,7 @@ module apps 'modules/apps.bicep' = {
     postgresDatabase: database.outputs.databaseName
     postgresAdminLogin: database.outputs.adminLogin
     postgresAdminPassword: keyVault.getSecret('postgres-admin-password')
+    anthropicApiKey: keyVault.getSecret('anthropic-api-key')
   }
 }
 
