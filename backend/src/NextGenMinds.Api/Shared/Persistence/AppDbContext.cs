@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families.Model;
 using NextGenMinds.Api.Modules.Families.Persistence;
+using NextGenMinds.Api.Modules.Insights.Model;
+using NextGenMinds.Api.Modules.Insights.Persistence;
+using NextGenMinds.Api.Modules.Quests.Persistence;
+using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Shared.Tenancy;
 
 namespace NextGenMinds.Api.Shared.Persistence;
@@ -17,6 +21,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
 
     public DbSet<Child> Children => Set<Child>();
 
+    public DbSet<QuestRequestRecord> QuestRequests => Set<QuestRequestRecord>();
+
+    public DbSet<StoredQuest> StoredQuests => Set<StoredQuest>();
+
+    public DbSet<AiCallLog> AiCallLogs => Set<AiCallLog>();
+
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     /// <inheritdoc />
@@ -27,6 +37,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
         base.OnModelCreating(builder);
 
         builder.ApplyFamiliesModel();
+        builder.ApplyQuestsModel();
+        builder.ApplyInsightsModel();
         builder.Entity<DataProtectionKey>().ToTable("DataProtectionKeys", PlatformSchema);
 
         // Last, so it sees every entity the modules added.
