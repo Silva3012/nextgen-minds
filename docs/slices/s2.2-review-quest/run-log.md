@@ -19,3 +19,8 @@ Ntsika asked why a ready project doesn't show yet: that's this slice. Branched f
 - Draft: "Send to my parent" / "Give me a new idea"; AwaitingApproval and Replaced show kind states, no buttons. 409/404 refetch; 429 shows the title; 401 → `/login/child`.
 - `questView.ts`, `reviewProblems.ts`, `useQuest`, `useReviewQuest`; components QuestReview, MissionList, QuestSidePanel, QuestActions.
 - e2e smoke now reaches the project page, checks all five tags, sends to parent. lint, typecheck, build, format clean; Vitest 93; e2e 2 passed.
+
+## 2026-12-11 — QA (PASS, round 1)
+- Rebased on develop after S2.1 merged (PR #23).
+- All criteria at 390/1280 px: Ready → project page; screen-5 content and panel stacking; send (second tab and stale Replaced tab handled kindly; DB AwaitingApproval); regenerate (old Replaced, same inputs, counts toward the daily limit, 6th refused kindly with Quest still Draft); `hasNoticedText` without echoing the text; cross-child/family/random → not found; adult 401/redirect; no buttons on Replaced/AwaitingApproval; an HTML title injected via psql renders as text; 44 px targets; no overflow.
+- Added `frontend/e2e/s2.2-review-quest.spec.ts` (regenerate, Replaced page, second-tab send). 472 unit + 173 integration; e2e 3 passed; all frontend checks clean.
