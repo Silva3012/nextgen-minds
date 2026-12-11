@@ -23,3 +23,8 @@ M2 plan approved by Ntsika (decision card, "Go, as recommended"): 5 requests/chi
 - Child nav gains "New project"; one new colour token `--color-selected` (pressed chip, from screen 4).
 - e2e smoke flow now also requests a project (fake generator) and sees it ready.
 - lint, typecheck, build, format clean; Vitest 78; e2e 1 passed (11 s). Hand check at 390/1280 px. Failed and 429 views covered by unit tests only.
+
+## 2026-12-11 — QA (PASS, round 1)
+- All criteria checked at 390/1280 px: full flow to Ready; blocked noticed text refused with no rows written; 6th request 429 (sibling unaffected); monthly cap 429 from seeded `AiCallLogs` (last month ignored); Failed view via a bogus Anthropic key (`generation.providerFailed`, 3 logged calls, no reasons shown); Queued/Generating rows picked up on restart; cross-child/cross-family 404; rule-8 columns only.
+- Added `frontend/e2e/s2.1-request-quest.spec.ts` (blocked word, 5 Ready, kind daily-limit message). e2e 2 passed (13 s). Backend 462 unit + 158 integration; all frontend checks clean.
+- Notes: stored Quest `AgeBand` is "9-12" for a 9-10 child (pipeline default; matters for S2.4 matching). Favicon/manifest 404 (pre-existing, outside the slice).
