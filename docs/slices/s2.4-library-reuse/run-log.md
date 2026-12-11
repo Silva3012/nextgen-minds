@@ -14,3 +14,9 @@ PR #25 (S2.3) merged. Ntsika chose one 9-12 library pool (D-026, card). Branch f
 - Copy = Ready `QuestRequestRecord` + Draft `StoredQuest` (`LibrarySourceQuestId`) in one SaveChanges; validator re-run; no AI call; monthly cap doesn't apply, daily limit does.
 - Differs from brief: added `StoredQuest.ApprovedAt` (stamped by ApprovalService) for "newest approval"; unique filtered index (ChildId, LibrarySourceQuestId) against double taps; request status `Ready` (no `Done`). Migration `AddQuestLibraryCopies`.
 - 506 unit + 227 integration green; 0 warnings; format clean.
+
+## 2026-12-11 — frontend handoff (done)
+- `/projects/new`: submit without noticed text calls match first; 200 → offer card ("A project like this already exists. Try it or make a new one.", title, interests, missions, sessions, minutes; Try it / Make a new one); 204 or other non-400/401 failures → today's flow.
+- Try it → use → `/projects/{questId}`; 404/409 fall back to today's flow; 429 shows the daily-limit message. Logic in `useNewProjectFlow` (TanStack mutations).
+- e2e: new `s2.4-library-reuse.spec.ts` (families A/B/C); shared `e2e/helpers.ts` with `generateNewProject` (presses Make a new one if offered) used by all specs.
+- Lint, typecheck, format, build clean; Vitest 119; e2e 5/5 (twice).
