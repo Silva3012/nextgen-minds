@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Milestone | M2 — Generate and approve Quests |
-| Branch / PR | `feature/s2.1-request-quest` / see RUN_STATE |
+| Branch / PR | `feature/s2.1-request-quest` / [#23](https://github.com/Silva3012/nextgen-minds/pull/23) |
 | User story | As a child, I pick what I'm into, press "Generate my project", and see my project being made and then ready, so that I get a project that fits me. |
 | Relevant decisions | [D-010](../../decisions/D-010-llm-provider.md), [D-017](../../decisions/D-017-shared-result-shape.md), [D-019](../../decisions/D-019-staging-migrations.md), [D-022](../../decisions/D-022-field-error-codes.md), [D-023](../../decisions/D-023-quest-storage.md), [D-024](../../decisions/D-024-ai-cost-limits.md), [D-025](../../decisions/D-025-quest-library-sharing.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
