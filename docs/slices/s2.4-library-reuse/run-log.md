@@ -24,3 +24,7 @@ PR #25 (S2.3) merged. Ntsika chose one 9-12 library pool (D-026, card). Branch f
 ## 2026-12-11 — QA (PASS)
 - All acceptance criteria pass; no defects. Added: copy still needs this family's parent (and the original family can't approve it); an approved copy is never offered to a third child; `TenantFilterBypassTests` guards `IgnoreQueryFilters` to QuestLibrary + the two background-job files.
 - 507 unit + 229 integration; Vitest 119; e2e 5/5 on 4 of 5 full runs (one unexplained failure in "family B sees the offer" on the first, cold run; did not reproduce).
+
+## 2026-12-11 — review (CHANGES REQUESTED)
+- Blockers: debug screenshots to /tmp in the s2.4 e2e spec; library offer copied into `useState` in `useNewProjectFlow`.
+- Taking minors: deterministic `generateNewProject` (wait for the match response), wait-then-fail in `fillNewProject`, `test.slow()` / serial split instead of 120 s, offer branch out of `NewProjectForm`; backend shared daily-limit counter, constraint-name check on the unique violation, ApprovedAt backfill.
