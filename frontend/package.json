@@ -11,6 +11,7 @@
     "test": "vitest run",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
+    "e2e": "playwright test",
     "api:generate": "openapi-typescript \"${OPENAPI_URL:-http://localhost:5100/openapi/v1.json}\" -o lib/api/schema.d.ts"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
