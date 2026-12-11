@@ -13,3 +13,9 @@ Ntsika asked why a ready project doesn't show yet: that's this slice. Branched f
 - Regenerate shares `QuestRequestService` validation and limits; new request + old Quest → Replaced in one transaction with a `Status = Draft` predicate. Send is a conditional ExecuteUpdate (concurrent sends: one 204).
 - 202 body field stays `id` (same DTO as `POST /quest-requests`): accepted by the Orchestrator.
 - 472 unit + 173 integration green; build 0 warnings; format clean.
+
+## 2026-12-11 — frontend handoff (done)
+- Status page redirects (replace) to `/projects/{questId}` on Ready. New `/projects/[questId]` (screen 5): header with interests (+ "and something you noticed"), title, driving question, missions with pillar tags (Show in accent), side panel (You'll need + about R…, Adult helps with, Time) stacking on phones.
+- Draft: "Send to my parent" / "Give me a new idea"; AwaitingApproval and Replaced show kind states, no buttons. 409/404 refetch; 429 shows the title; 401 → `/login/child`.
+- `questView.ts`, `reviewProblems.ts`, `useQuest`, `useReviewQuest`; components QuestReview, MissionList, QuestSidePanel, QuestActions.
+- e2e smoke now reaches the project page, checks all five tags, sends to parent. lint, typecheck, build, format clean; Vitest 93; e2e 2 passed.
