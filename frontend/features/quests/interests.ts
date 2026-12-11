@@ -1,10 +1,12 @@
+import type { components } from "@/lib/api/schema";
+
 export const MAX_INTERESTS = 3;
 
 export const VISIBLE_INTERESTS = 8;
 export const SURPRISE_COUNT = 2;
 
 /** One pickable interest, as the server sends it. */
-export type Interest = { key: string; label: string };
+export type Interest = components["schemas"]["InterestOption"];
 
 /** Returns a number in [0, 1), like `Math.random`. Injected so tests are repeatable. */
 export type RandomSource = () => number;

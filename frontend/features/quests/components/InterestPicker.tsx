@@ -15,7 +15,11 @@ export function InterestPicker({
     onToggle,
 }: InterestPickerProps) {
     return (
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+        <div
+            role="group"
+            aria-label="Interests"
+            className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3"
+        >
             {options.map(({ key, label }) => {
                 const pressed = selected.includes(key);
                 return (

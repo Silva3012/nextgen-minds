@@ -78,7 +78,10 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
             name: "Generate my project",
         });
         await expect(generate).toBeDisabled();
-        const firstChip = page.locator("button[aria-pressed]").first();
+        const firstChip = page
+            .getByRole("group", { name: "Interests" })
+            .getByRole("button")
+            .first();
         const interest = (await firstChip.innerText()).trim();
         await firstChip.click();
         await expect(generate).toBeEnabled();
