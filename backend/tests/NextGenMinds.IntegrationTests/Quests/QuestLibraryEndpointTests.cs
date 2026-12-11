@@ -386,6 +386,49 @@ public sealed class QuestLibraryEndpointTests(QuestRequestApiFixture fixture) : 
             await _fixture.ScalarAsync<long>($"""SELECT COUNT(*) FROM quests."Quests" WHERE "ChildId" = '{taker.ChildId}' AND "LibrarySourceQuestId" IS NOT NULL"""));
     }
 
+    [Fact]
+    public async Task Use_TheCopyStillNeedsThisFamilysParent_NotApprovableAsDraftNorByTheOriginalFamily()
+    {
+        var owner = await _fixture.NewChildAsync("Owner");
+        var libraryId = await ApprovedQuestAsync(owner, ["football"]);
+        var taker = await _fixture.NewChildAsync("Taker");
+        var copyId = (await CookieClient.ReadAsync(await UseAsync(taker, libraryId))).GetProperty("questId").GetGuid();
+
+        var takerParent = _fixture.CreateClient();
+        (await takerParent.PostAsync("/auth/signin", new { email = taker.Email, password = taker.Password })).EnsureSuccessStatusCode();
+        var ownerParent = _fixture.CreateClient();
+        (await ownerParent.PostAsync("/auth/signin", new { email = owner.Email, password = owner.Password })).EnsureSuccessStatusCode();
+
+        // Not approved on arrival, and not approvable before the child sends it.
+        Assert.Equal("Draft", await StatusAsync(copyId));
+        Assert.Equal(HttpStatusCode.Conflict, (await takerParent.PostAsync($"/approvals/{copyId}/approve")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await ownerParent.PostAsync($"/approvals/{copyId}/approve")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await taker.Client.PostAsync($"/quests/{copyId}/send")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await ownerParent.PostAsync($"/approvals/{copyId}/approve")).StatusCode);
+        var list = await CookieClient.ReadAsync(await ownerParent.GetAsync("/approvals"));
+        Assert.DoesNotContain(copyId.ToString(), list.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("AwaitingApproval", await StatusAsync(copyId));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await takerParent.PostAsync($"/approvals/{copyId}/approve")).StatusCode);
+        Assert.Equal("Approved", await StatusAsync(copyId));
+    }
+
+    [Fact]
+    public async Task Match_AnApprovedCopy_IsNeverOfferedToAThirdChild()
+    {
+        var owner = await _fixture.NewChildAsync("Owner");
+        var libraryId = await ApprovedQuestAsync(owner, ["football"]);
+        var taker = await _fixture.NewChildAsync("Taker");
+        var copyId = (await CookieClient.ReadAsync(await UseAsync(taker, libraryId))).GetProperty("questId").GetGuid();
+        await _fixture.ExecuteAsync($"""UPDATE quests."Quests" SET "Status" = 'Approved' WHERE "Id" = '{copyId}'""");
+        await _fixture.ExecuteAsync($"""UPDATE quests."Quests" SET "Status" = 'Rejected' WHERE "Id" = '{libraryId}'""");
+        var third = await _fixture.NewChildAsync("Third");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await MatchAsync(third)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await UseAsync(third, copyId)).StatusCode);
+    }
+
     [Theory]
     [InlineData("Status")]
     [InlineData("Interests")]

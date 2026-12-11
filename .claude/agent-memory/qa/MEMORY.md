@@ -1,0 +1,1 @@
+- [Library slice QA notes](library_qa.md) — S2.4 gotchas: retire Approved quests in InitializeAsync, e2e cold-run flake, tenant-bypass guard test
