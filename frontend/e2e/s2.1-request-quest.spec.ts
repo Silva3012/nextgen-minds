@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { generateNewProject } from "./helpers";
 
 const password = "correct-horse-battery";
 const pin = "2580"; // "1234" is refused as too easy.
@@ -68,7 +69,7 @@ test("a child is stopped by a blocked word and by the daily limit, kindly", asyn
             .first()
             .click();
         for (let i = 0; i < 5; i++) {
-            await generate.click();
+            await generateNewProject(page);
             await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
             await page.goto("/projects/new");
             await page
@@ -77,7 +78,7 @@ test("a child is stopped by a blocked word and by the daily limit, kindly", asyn
                 .first()
                 .click();
         }
-        await generate.click();
+        await generateNewProject(page);
 
         await expect(
             page.getByText(

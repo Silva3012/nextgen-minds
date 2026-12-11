@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { generateNewProject } from "./helpers";
 
 const parentName = "Nomsa Dlamini";
 const password = "correct-horse-battery";
@@ -86,7 +87,7 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
         const interest = (await firstChip.innerText()).trim();
         await firstChip.click();
         await expect(generate).toBeEnabled();
-        await generate.click();
+        await generateNewProject(page);
 
         await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
         await expect(
