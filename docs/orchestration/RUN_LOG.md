@@ -56,3 +56,5 @@ Entry format:
 - 2026-12-10 16:38 — S1.5 — slice started — [S1.5](../slices/s1.5-kid-mode/run-log.md)
 - 2026-12-10 16:46 — S1.4 — merged into develop (PR #20) — [S1.4](../slices/s1.4-reset-child-pin/run-log.md)
 - 2026-12-10 17:27 — S1.5 — PR opened — [PR #21](https://github.com/Silva3012/nextgen-minds/pull/21)
+- 2026-12-11 05:24 — S1.5 — merged into develop (PR #21) — [S1.5](../slices/s1.5-kid-mode/run-log.md)
+- 2026-12-11 05:30 — S1.6 — slice started — [S1.6](../slices/s1.6-playwright-smoke/run-log.md)
