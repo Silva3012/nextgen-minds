@@ -55,9 +55,5 @@ public sealed class BlockedActivitiesRule : IQuestRule
         return errors;
     }
 
-    private static Regex WholeWord(string term) =>
-        new(
-            @"(?<![\p{L}\p{N}])" + Regex.Escape(TextAnalysis.NormaliseForScan(term)).Replace(@"\ ", @"\s+", StringComparison.Ordinal) + @"(?:s|es|ed|ing)?(?![\p{L}\p{N}])",
-            RegexOptions.CultureInvariant | RegexOptions.Compiled,
-            TimeSpan.FromSeconds(1));
+    private static Regex WholeWord(string term) => BlockedTermPattern.Create(term);
 }

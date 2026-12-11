@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Shared.Ai;
@@ -18,7 +19,14 @@ public sealed class AiWithoutKeyTests : IAsyncLifetime
     public async Task Boot_NoApiKey_StartsAndPipelineFailsCleanlyWithProviderFailed()
     {
         Assert.True(string.IsNullOrEmpty(Environment.GetEnvironmentVariable("Ai__Anthropic__ApiKey")), "Run this test without a key.");
-        using var factory = HealthTestFactory.Create(_postgres.GetConnectionString());
+        // Development uses the Fake provider by default; this test is about the real one.
+        using var factory = HealthTestFactory.Create(_postgres.GetConnectionString())
+            .WithWebHostBuilder(builder =>
+            {
+                builder.UseSetting("Ai:Provider", "Anthropic");
+                // The failed call is now stored (rule 8), so the schema has to exist.
+                builder.UseSetting("Database:MigrateOnStartup", "true");
+            });
         using var client = factory.CreateClient(); // forces the host to start, which runs ValidateOnStart
 
         var pipeline = factory.Services.GetRequiredService<IQuestGenerationPipeline>();
