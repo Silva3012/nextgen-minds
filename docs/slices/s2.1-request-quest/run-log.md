@@ -28,3 +28,8 @@ M2 plan approved by Ntsika (decision card, "Go, as recommended"): 5 requests/chi
 - All criteria checked at 390/1280 px: full flow to Ready; blocked noticed text refused with no rows written; 6th request 429 (sibling unaffected); monthly cap 429 from seeded `AiCallLogs` (last month ignored); Failed view via a bogus Anthropic key (`generation.providerFailed`, 3 logged calls, no reasons shown); Queued/Generating rows picked up on restart; cross-child/cross-family 404; rule-8 columns only.
 - Added `frontend/e2e/s2.1-request-quest.spec.ts` (blocked word, 5 Ready, kind daily-limit message). e2e 2 passed (13 s). Backend 462 unit + 158 integration; all frontend checks clean.
 - Notes: stored Quest `AgeBand` is "9-12" for a 9-10 child (pipeline default; matters for S2.4 matching). Favicon/manifest 404 (pre-existing, outside the slice).
+
+## 2026-12-11 — review: APPROVE
+- No blockers. Taken now: AI log write ignores shutdown cancellation; D-019 comment on the read-then-save claim; Error log when requeue gives up; deadline on a polling loop in a test. Affected tests re-run: 377 unit + 46 integration green, format clean.
+- Recorded in the write-up: non-atomic daily count, cap ignores queued jobs, key rotation needs a redeploy, age-band decision for S2.4, suggested personal-details screen for noticed text.
+- Write-up added. PR next.
