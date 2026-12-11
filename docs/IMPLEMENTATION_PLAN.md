@@ -83,6 +83,7 @@ both exist. About 10 weeks part-time in total.
 ### S2.1 Child picks interests and requests a Quest
 - **Backend:** `QuestRequest`; `POST /quest-requests` → `202` + id; `Channel<T>` + `QuestGenerationWorker` running the M0 pipeline; `GET /quest-requests/{id}` status; re-queue unfinished requests on startup.
 - **Frontend:** **Pick interests** page (design screen 4): up to 3 interests or "something I noticed", sessions; "generating" state with polling.
+- **Also (approved with the M2 plan, 2026-12-11):** "something I noticed" is checked against blocked terms before any AI call; every AI call is stored in `AiCallLog` (rule 8); 5 requests per child per day and a monthly US$ cap (D-024).
 - **Tests:** status moves `Queued → Generating → Ready`; a 3-times-failed Quest ends `Failed` with a friendly message.
 - **Done when:** a child requests a Quest and sees it become ready, with a fake generator in tests and the real one on staging.
 
@@ -99,7 +100,7 @@ both exist. About 10 weeks part-time in total.
 - **Done when:** sign-up → child → approved Quest takes a parent under 10 minutes.
 
 ### S2.4 Reuse approved Quests from the library
-- **Backend:** before generating, find an approved, well-rated Quest with the same age band and overlapping interests.
+- **Backend:** before generating, find an approved Quest with the same age band and overlapping interests, made from picked interests only, never from "something I noticed" text (D-025). Ratings join the match when they exist (M5).
 - **Frontend:** show "A project like this already exists. Try it or make a new one."
 - **Done when:** a matching request offers the library Quest without a new AI call.
 
