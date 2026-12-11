@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-11 by Orchestrator
 
 ## Next action
-S1.6 CI check of the e2e job, then review.
+S1.6 PR open, waiting for Ntsika to merge. Then: Ntsika signs off M1 (staging phone check, tag `m1-done`) and the M2 plan.
 
 ## Slices
 
@@ -28,7 +28,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S1.3 | Child logs in with a PIN | BE · FE | S1.2 | done | `feature/s1.3-child-login` | [#19](https://github.com/Silva3012/nextgen-minds/pull/19) | [s1.3-child-login](../slices/s1.3-child-login/) | Design screens 2, 3 (shell) |
 | S1.4 | Parent resets a child's PIN | BE · FE | S1.3 | done | `feature/s1.4-reset-child-pin` | [#20](https://github.com/Silva3012/nextgen-minds/pull/20) | [s1.4-reset-child-pin](../slices/s1.4-reset-child-pin/) | Added after M1 |
 | S1.5 | Kid mode | BE · FE | S1.3 | done | `feature/s1.5-kid-mode` | [#21](https://github.com/Silva3012/nextgen-minds/pull/21) | [s1.5-kid-mode](../slices/s1.5-kid-mode/) | Added after M1 |
-| S1.6 | Playwright smoke test | FE · CI | S1.5 | qa | `feature/s1.6-playwright-smoke` | | [s1.6-playwright-smoke](../slices/s1.6-playwright-smoke/) | Approved 2026-12-10; adds `@playwright/test` |
+| S1.6 | Playwright smoke test | FE · CI | S1.5 | pr-open | `feature/s1.6-playwright-smoke` | | [s1.6-playwright-smoke](../slices/s1.6-playwright-smoke/) | Approved 2026-12-10; adds `@playwright/test` |
 
 (Slices for M2–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
