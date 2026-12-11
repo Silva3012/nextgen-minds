@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Modules.Quests.Generation.Development;
 using NextGenMinds.Api.Modules.Quests.Requests;
+using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Modules.Quests.Validation.Rules;
 using NextGenMinds.Api.Shared.Ai;
@@ -57,6 +58,7 @@ public static class QuestsModule
         services.AddSingleton<QuestJobChannel>();
         services.AddSingleton<IQuestJobDispatcher>(sp => sp.GetRequiredService<QuestJobChannel>());
         services.AddScoped<QuestRequestService>();
+        services.AddScoped<QuestReviewService>();
         services.AddScoped<QuestRequestProcessor>();
         services.AddHostedService<QuestGenerationWorker>();
         return services;
