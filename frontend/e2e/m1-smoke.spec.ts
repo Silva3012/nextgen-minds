@@ -69,6 +69,28 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
         ).toBeVisible();
     });
 
+    await test.step("child asks for a project and sees it is ready", async () => {
+        await page.getByRole("link", { name: "New project" }).first().click();
+        await expect(
+            page.getByRole("heading", { name: "What are you into?" }),
+        ).toBeVisible();
+        const generate = page.getByRole("button", {
+            name: "Generate my project",
+        });
+        await expect(generate).toBeDisabled();
+        await page.getByRole("button", { name: "Music" }).click();
+        await expect(generate).toBeEnabled();
+        await generate.click();
+
+        await expect(
+            page.getByRole("heading", { name: "Your project is ready!" }),
+        ).toBeVisible();
+        await page.getByRole("link", { name: "Back home" }).click();
+        await expect(
+            page.getByRole("heading", { name: `Hi ${childName}` }),
+        ).toBeVisible();
+    });
+
     await test.step("child logs out and the picker shows again", async () => {
         await page.getByRole("button", { name: "Log out" }).click();
 
