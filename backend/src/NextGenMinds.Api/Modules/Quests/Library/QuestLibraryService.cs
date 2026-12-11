@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Npgsql;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Shared.Outcomes;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.Tenancy;
+using Npgsql;
 
 namespace NextGenMinds.Api.Modules.Quests.Library;
 
