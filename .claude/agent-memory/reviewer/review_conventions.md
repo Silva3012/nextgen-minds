@@ -18,3 +18,8 @@ S2.2 additions (2026-12-11):
 - Accepted: regenerate's 202 body is `{ id }` (shared `QuestRequestCreated` DTO), not `requestId`.
 - `QuestParser` checks `schemaVersion` inside the JSON, not the `StoredQuest.SchemaVersion` column; fine while only v1 exists. Flag when a v2 reader arrives (D-023).
 - Daily-limit count runs outside any transaction (S2.1 and S2.2), so concurrent requests can go one over the limit. Known and non-blocking.
+
+S2.1b additions (2026-12-11):
+- Frontend aliases API types from `lib/api/schema.d.ts` (`components["schemas"]["X"]`) in every feature; a hand-written duplicate (e.g. `type Interest = {key,label}`) is a BLOCKING breach of "no hand-written API types".
+- Merged-in slices: check the schema.d.ts merge diff is purely additive vs the first parent (CI diffs regenerated client).
+- No deterministic rule checks evidencePrompt subject (child's face/body); only the prompt + safety review + adult approval. Sport/Dance/Fashion interests raise the risk; revisit in M3 evidence.

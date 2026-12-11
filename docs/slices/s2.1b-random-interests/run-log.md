@@ -18,3 +18,8 @@ Ntsika asked whether the 8 interests drift from the aim (they don't: the validat
 
 ## 2026-12-11 — moved into PR #24
 Ntsika: "You can push to the same open PR". Merged this branch into `feature/s2.2-review-quest`; resolved the API client conflict by regenerating it from the running API, and the docs by hand. The S2.2 project spec now picks the first chip too, and the smoke test reads the chip's label for the header check. Vitest 103, lint, typecheck, format, build clean.
+
+## 2026-12-11 — review: CHANGES REQUESTED → fixed
+- Blocker: hand-written `Interest` type → now `components["schemas"]["InterestOption"]`. Also scoped the chips in a `role="group"` named "Interests" and pointed the e2e specs at it. Vitest 103, e2e 3 passed, lint/typecheck/format/build clean.
+- Recorded in the write-up: child-photo risk from sport/dance/fashion interests (prompt tweak + eval cases suggested to Ntsika), 401 on the list shows "Try again".
+- Write-up added; pushing to PR #24.
