@@ -3,6 +3,7 @@ import {
     toQuestRequestError,
     type QuestRequestError,
 } from "../requestProblems";
+import type { Interest } from "../interests";
 import type { StatusOutcome } from "../questRequestStatus";
 
 export type NewProjectInput = {
@@ -35,4 +36,12 @@ export async function getQuestRequestStatus(
     if (response.status === 404) return { kind: "not_found" };
     if (response.status === 401) return { kind: "signed_out" };
     throw new Error(`Checking the project failed (${response.status})`);
+}
+
+export async function getInterests(): Promise<Interest[]> {
+    const { data, response } = await browserApi.GET(
+        "/quest-requests/interests",
+    );
+    if (data) return data;
+    throw new Error(`Loading the interests failed (${response.status})`);
 }

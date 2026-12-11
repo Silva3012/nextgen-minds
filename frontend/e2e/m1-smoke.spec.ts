@@ -78,7 +78,7 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
             name: "Generate my project",
         });
         await expect(generate).toBeDisabled();
-        await page.getByRole("button", { name: "Music" }).click();
+        await page.locator("button[aria-pressed]").first().click();
         await expect(generate).toBeEnabled();
         await generate.click();
 
