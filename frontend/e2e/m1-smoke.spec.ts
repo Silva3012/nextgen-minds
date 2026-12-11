@@ -26,13 +26,21 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
 
     await test.step("parent adds a child", async () => {
         await page.getByLabel("First name or nickname").fill(childName);
+        // The avatar and age-band radios are visually hidden (sr-only) behind styled labels, so
+        // Playwright can't click them directly; click through, then prove the choice took.
         await page.getByLabel("Teal").check({ force: true });
+        await expect(page.getByLabel("Teal")).toBeChecked();
         await page.getByText("9-10", { exact: true }).click();
+        await expect(page.getByRole("radio", { name: "9-10" })).toBeChecked();
         await page.getByLabel("PIN (4 digits)").fill(pin);
         await page.getByLabel("Type the PIN again").fill(pin);
         await page.getByRole("button", { name: "Add child" }).click();
 
-        await expect(page.getByRole("list").getByText(childName)).toBeVisible();
+        await expect(
+            page
+                .getByRole("list", { name: "Your children" })
+                .getByText(childName),
+        ).toBeVisible();
     });
 
     await test.step("parent lets a child log in", async () => {
@@ -86,6 +94,10 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
         await expect(
             page.getByRole("heading", { name: `Welcome, ${parentName}` }),
         ).toBeVisible();
-        await expect(page.getByRole("list").getByText(childName)).toBeVisible();
+        await expect(
+            page
+                .getByRole("list", { name: "Your children" })
+                .getByText(childName),
+        ).toBeVisible();
     });
 });
