@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { generateNewProject } from "./helpers";
 
 const password = "correct-horse-battery";
 const childName = "Zanele";
@@ -23,7 +24,7 @@ async function sendOneProject(page: Page): Promise<string> {
         .getByRole("button")
         .first()
         .click();
-    await page.getByRole("button", { name: "Generate my project" }).click();
+    await generateNewProject(page);
     await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
     const url = page.url();
     await page.getByRole("button", { name: "Send to my parent" }).click();

@@ -19,6 +19,8 @@ public static class QuestRequestErrorCodes
     public const string NotFound = "quest_request_not_found";
     public const string QuestNotFound = "quest_not_found";
     public const string QuestNotDraft = "quest_not_draft";
+    public const string LibraryQuestNotFound = "library_quest_not_found";
+    public const string LibraryQuestInvalid = "library_quest_invalid";
 
     /// <summary>Failure code stored when the worker hit an unexpected error (not a pipeline failure).</summary>
     public const string Unexpected = "generation.unexpected";

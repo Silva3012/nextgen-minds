@@ -72,3 +72,7 @@ Entry format:
 - 2026-12-11 10:01 — S2.2 + S2.1b — merged into develop (PR #24) — [S2.2](../slices/s2.2-review-quest/run-log.md)
 - 2026-12-11 10:05 — S2.3 — slice started — [S2.3](../slices/s2.3-parent-approval/run-log.md)
 - 2026-12-11 10:24 — S2.3 — reviewed (APPROVE), PR opened — [S2.3](../slices/s2.3-parent-approval/run-log.md)
+- 2026-12-11 11:41 — S2.3 — merged into develop (PR #25) — [S2.3](../slices/s2.3-parent-approval/run-log.md)
+- 2026-12-11 12:41 — S2.4 — D-026 accepted (one 9-12 library pool) — [D-026](../decisions/D-026-library-age-band.md)
+- 2026-12-11 12:50 — S2.4 — slice started — [S2.4](../slices/s2.4-library-reuse/run-log.md)
+- 2026-12-11 13:29 — S2.4 — reviewed (APPROVE), PR opened — [S2.4](../slices/s2.4-library-reuse/run-log.md)

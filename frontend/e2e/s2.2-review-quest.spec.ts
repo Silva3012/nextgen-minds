@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { generateNewProject } from "./helpers";
 
 const pin = "2580";
 const childName = "Thandi";
@@ -37,7 +38,7 @@ test("a child asks for a new idea, then sends the new one; a second tab is told 
         .getByRole("button")
         .first()
         .click();
-    await page.getByRole("button", { name: "Generate my project" }).click();
+    await generateNewProject(page);
     await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
     const firstUrl = page.url();
     const send = page.getByRole("button", { name: "Send to my parent" });

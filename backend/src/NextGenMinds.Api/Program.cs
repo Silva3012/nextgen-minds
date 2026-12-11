@@ -5,6 +5,7 @@ using NextGenMinds.Api.Modules.Insights;
 using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Quests;
 using NextGenMinds.Api.Modules.Quests.Approval;
+using NextGenMinds.Api.Modules.Quests.Library;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Shared.Health;
@@ -44,6 +45,7 @@ app.MapFamiliesEndpoints();
 app.MapQuestRequestEndpoints();
 app.MapQuestEndpoints();
 app.MapApprovalEndpoints();
+app.MapQuestLibraryEndpoints();
 
 app.Run();
 

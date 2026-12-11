@@ -17,6 +17,7 @@ public sealed partial class ApprovalService(
     QuestParser parser,
     IFamilyChildren children,
     IQuestAssignments assignments,
+    TimeProvider timeProvider,
     ILogger<ApprovalService> logger)
 {
     private const string _unnamedChild = "Your child";
@@ -127,10 +128,17 @@ public sealed partial class ApprovalService(
         return Result<Guid, ApprovalFailure>.Success(questId);
     }
 
-    private Task<int> SetStatusAsync(Guid questId, QuestStatus to, CancellationToken cancellationToken) =>
-        db.StoredQuests
+    private Task<int> SetStatusAsync(Guid questId, QuestStatus to, CancellationToken cancellationToken)
+    {
+        var approvedAt = to == QuestStatus.Approved ? timeProvider.GetUtcNow() : (DateTimeOffset?)null;
+        return db.StoredQuests
             .Where(q => q.Id == questId && q.Status == QuestStatus.AwaitingApproval)
-            .ExecuteUpdateAsync(set => set.SetProperty(q => q.Status, to), cancellationToken);
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(q => q.Status, to)
+                    .SetProperty(q => q.ApprovedAt, approvedAt),
+                cancellationToken);
+    }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Quest {QuestId} answered by a parent: {Status}")]
     private partial void LogAnswered(Guid questId, QuestStatus status);

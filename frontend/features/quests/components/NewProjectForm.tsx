@@ -1,11 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TextField } from "@/components/TextField";
 import { FormMessage } from "@/features/families/components/FormMessage";
 import { useInterests } from "../hooks/useInterests";
-import { useCreateQuestRequest } from "../hooks/useCreateQuestRequest";
+import { useNewProjectFlow } from "../hooks/useNewProjectFlow";
 import {
     DEFAULT_MINUTES,
     DEFAULT_SESSIONS,
@@ -14,20 +13,19 @@ import {
     limitMessage,
     toggleInterest,
 } from "../interests";
-import { genericMessage, type QuestRequestError } from "../requestProblems";
+import { genericMessage } from "../requestProblems";
 import { InterestChooser } from "./InterestChooser";
+import { NewProjectOffer } from "./NewProjectOffer";
 import { TimeChoice } from "./TimeChoice";
 
 export function NewProjectForm() {
-    const router = useRouter();
-    const create = useCreateQuestRequest();
+    const flow = useNewProjectFlow();
     const [selected, setSelected] = useState<readonly string[]>([]);
     const [notice, setNotice] = useState("");
     const interests = useInterests();
     const [noticed, setNoticed] = useState("");
     const [sessions, setSessions] = useState(DEFAULT_SESSIONS);
     const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
-    const [error, setError] = useState<QuestRequestError | undefined>();
 
     function onToggle(key: string) {
         const result = toggleInterest(selected, key);
@@ -42,36 +40,36 @@ export function NewProjectForm() {
 
     function onSubmit(event: React.SyntheticEvent) {
         event.preventDefault();
-        setError(undefined);
         const text = noticed.trim();
-        create.mutate(
-            {
-                interests: [...selected],
-                noticed: text.length > 0 ? text : undefined,
-                sessions,
-                minutesPerSession: minutes,
-            },
-            {
-                onSuccess: (outcome) => {
-                    if (outcome.ok) {
-                        router.replace(`/projects/new/${outcome.id}`);
-                    } else if (outcome.error.kind === "signed_out") {
-                        router.replace("/login/child");
-                    } else {
-                        setError(outcome.error);
-                    }
-                },
-            },
-        );
+        flow.submit({
+            interests: [...selected],
+            noticed: text.length > 0 ? text : undefined,
+            sessions,
+            minutesPerSession: minutes,
+        });
     }
 
+    const { error, offer } = flow;
     const fields = error?.kind === "fields" ? error.fields : {};
     const formMessage =
         error?.kind === "limit"
             ? error.message
-            : error?.kind === "unknown" || create.isError
+            : error?.kind === "unknown" || flow.createFailed
               ? genericMessage
               : undefined;
+
+    if (offer) {
+        return (
+            <NewProjectOffer
+                offer={offer}
+                busy={flow.busy}
+                offerError={flow.offerError}
+                failed={flow.copyFailed || flow.createFailed}
+                onTry={flow.tryIt}
+                onMakeNew={flow.makeNewFromOffer}
+            />
+        );
+    }
 
     return (
         <form
@@ -142,11 +140,15 @@ export function NewProjectForm() {
                 <button
                     type="submit"
                     disabled={
-                        !canGenerate(selected, noticed) || create.isPending
+                        !canGenerate(selected, noticed) ||
+                        flow.checking ||
+                        flow.busy
                     }
                     className="h-[52px] rounded-full bg-accent px-7 text-base font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    {create.isPending ? "Sending…" : "Generate my project"}
+                    {flow.checking || flow.busy
+                        ? "Sending…"
+                        : "Generate my project"}
                 </button>
             </aside>
         </form>

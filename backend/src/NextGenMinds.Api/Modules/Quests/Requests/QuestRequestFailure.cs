@@ -17,6 +17,10 @@ public sealed record QuestRequestFailure(
 
     public static QuestRequestFailure QuestNotDraft { get; } = Of(QuestRequestFailureKind.QuestNotDraft);
 
+    public static QuestRequestFailure LibraryQuestNotFound { get; } = Of(QuestRequestFailureKind.LibraryQuestNotFound);
+
+    public static QuestRequestFailure LibraryQuestInvalid { get; } = Of(QuestRequestFailureKind.LibraryQuestInvalid);
+
     public static QuestRequestFailure Invalid(QuestRequestValidation validation) =>
         new(QuestRequestFailureKind.Validation, validation.Errors, validation.Codes);
 

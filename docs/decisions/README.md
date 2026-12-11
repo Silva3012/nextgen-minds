@@ -35,3 +35,4 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-023 | [Quest storage](D-023-quest-storage.md) | A Quest is one row with filter columns plus the whole Quest as versioned `jsonb` | Accepted |
 | D-024 | [AI cost limits](D-024-ai-cost-limits.md) | 5 Quest requests per child per day and a monthly US$ cap from `AiCallLog` | Accepted |
 | D-025 | [Quest library sharing](D-025-quest-library-sharing.md) | The library reuses only approved Quests made from picked interests, never free text | Accepted |
+| D-026 | [Library age band](D-026-library-age-band.md) | One library pool for all children aged 9–12 | Accepted |

@@ -17,6 +17,7 @@ public sealed partial class QuestRequestService(
     QuestRequestValidator validator,
     IAiSpendReader spendReader,
     IQuestJobDispatcher queue,
+    DailyRequestLimit dailyLimit,
     IOptions<QuestLimitsOptions> limits,
     TimeProvider timeProvider,
     ILogger<QuestRequestService> logger)
@@ -84,11 +85,7 @@ public sealed partial class QuestRequestService(
         }
 
         var now = timeProvider.GetUtcNow();
-        var today = QuestLimitWindows.DayStart(now);
-        var askedToday = await db.QuestRequests
-            .AsNoTracking()
-            .CountAsync(r => r.ChildId == childId && r.CreatedAt >= today, cancellationToken);
-        if (askedToday >= limits.Value.RequestsPerChildPerDay)
+        if (await dailyLimit.IsReachedAsync(childId, now, cancellationToken))
         {
             return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.DailyLimit);
         }

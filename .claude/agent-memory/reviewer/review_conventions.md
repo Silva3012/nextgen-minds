@@ -23,3 +23,14 @@ S2.1b additions (2026-12-11):
 - Frontend aliases API types from `lib/api/schema.d.ts` (`components["schemas"]["X"]`) in every feature; a hand-written duplicate (e.g. `type Interest = {key,label}`) is a BLOCKING breach of "no hand-written API types".
 - Merged-in slices: check the schema.d.ts merge diff is purely additive vs the first parent (CI diffs regenerated client).
 - No deterministic rule checks evidencePrompt subject (child's face/body); only the prompt + safety review + adult approval. Sport/Dance/Fashion interests raise the risk; revisit in M3 evidence.
+
+S2.4 additions (2026-12-11):
+- Cross-family reads are allowed only in `Modules/Quests/Library/QuestLibrary.cs` (D-025); `TenantFilterBypassTests` allow-lists IgnoreQueryFilters files. A new bypass elsewhere needs a decision + allow-list entry.
+- `libraryQuestId` (the other family's Quest id) in the match offer is accepted by the brief; family/child/request ids are not.
+- Recurring e2e smell: debug `page.screenshot` to /tmp left in specs, and `isVisible()` (non-waiting) used in polls/loops right after a click. Flag both.
+- Frontend: offers/results from a TanStack mutation copied into `useState` breach "never copy server data into useState"; derive from `mutation.data`/`variables`, clear with `reset()`.
+
+S2.4 re-review (2026-12-11):
+- Accepted fix shapes: `DailyRequestLimit` shared by request + library paths; unique-violation catch narrowed by `ConstraintName` const; derived offer from `match.data`/`match.variables` with `match.reset()`.
+- e2e `generateNewProject` waits on the `/quest-library/match` response (200 = offer); it would hang if a caller typed a "noticed" idea (no match call). Watch new callers.
+- Integration suite has an intermittent single failure (~1 in 4 runs, passes on rerun); treat as pre-existing flake unless it repeats on the same test.

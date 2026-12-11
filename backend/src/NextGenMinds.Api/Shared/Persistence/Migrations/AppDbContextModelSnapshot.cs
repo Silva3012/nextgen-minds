@@ -407,6 +407,9 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("ChildId")
                         .HasColumnType("uuid");
 
@@ -423,6 +426,9 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.PrimitiveCollection<string[]>("Interests")
                         .IsRequired()
                         .HasColumnType("text[]");
+
+                    b.Property<Guid?>("LibrarySourceQuestId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("QuestRequestId")
                         .HasColumnType("uuid");
@@ -442,6 +448,12 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
 
                     b.HasIndex("QuestRequestId")
                         .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("ChildId", "LibrarySourceQuestId")
+                        .IsUnique()
+                        .HasFilter("\"LibrarySourceQuestId\" IS NOT NULL");
 
                     b.HasIndex("FamilyId", "ChildId");
 

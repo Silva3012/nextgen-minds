@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Modules.Quests.Generation.Development;
+using NextGenMinds.Api.Modules.Quests.Library;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Modules.Quests.Validation;
@@ -61,6 +62,9 @@ public static class QuestsModule
         services.AddScoped<QuestRequestService>();
         services.AddScoped<QuestReviewService>();
         services.AddScoped<ApprovalService>();
+        services.AddScoped<QuestLibrary>();
+        services.AddScoped<DailyRequestLimit>();
+        services.AddScoped<QuestLibraryService>();
         services.AddScoped<QuestRequestProcessor>();
         services.AddHostedService<QuestGenerationWorker>();
         return services;
