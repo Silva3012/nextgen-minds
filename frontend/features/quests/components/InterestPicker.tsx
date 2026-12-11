@@ -1,17 +1,26 @@
 "use client";
 
-import { interestOptions } from "../interests";
+import type { Interest } from "../interests";
 
 type InterestPickerProps = {
+    options: readonly Interest[];
     selected: readonly string[];
     onToggle: (key: string) => void;
 };
 
-/** Eight toggle buttons. Pressed ones get a yellow border and a tick (not colour alone). */
-export function InterestPicker({ selected, onToggle }: InterestPickerProps) {
+/** Toggle buttons. Pressed ones get a yellow border and a tick (not colour alone). */
+export function InterestPicker({
+    options,
+    selected,
+    onToggle,
+}: InterestPickerProps) {
     return (
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
-            {interestOptions.map(({ key, label }) => {
+        <div
+            role="group"
+            aria-label="Interests"
+            className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3"
+        >
+            {options.map(({ key, label }) => {
                 const pressed = selected.includes(key);
                 return (
                     <button

@@ -62,14 +62,20 @@ test("a child is stopped by a blocked word and by the daily limit, kindly", asyn
 
     await test.step("five projects are fine, the sixth waits for tomorrow", async () => {
         await page.getByLabel(/something you noticed/i).fill("");
-        await page.getByRole("button", { name: "Music" }).click();
+        await page
+            .getByRole("group", { name: "Interests" })
+            .getByRole("button")
+            .first()
+            .click();
         for (let i = 0; i < 5; i++) {
             await generate.click();
-            await expect(
-                page.getByRole("heading", { name: "Your project is ready!" }),
-            ).toBeVisible();
+            await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
             await page.goto("/projects/new");
-            await page.getByRole("button", { name: "Music" }).click();
+            await page
+                .getByRole("group", { name: "Interests" })
+                .getByRole("button")
+                .first()
+                .click();
         }
         await generate.click();
 

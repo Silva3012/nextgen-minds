@@ -39,6 +39,11 @@ public static class QuestRequestEndpoints
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
+        requests.MapGet("/interests", () => Results.Ok(QuestInterests.All))
+            .WithName("ListQuestInterests")
+            .Produces<IReadOnlyList<InterestOption>>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized);
+
         requests.MapGet("/{id:guid}", async (Guid id, QuestRequestService service, CancellationToken cancellationToken) =>
             {
                 var result = await service.GetStatusAsync(id, cancellationToken);

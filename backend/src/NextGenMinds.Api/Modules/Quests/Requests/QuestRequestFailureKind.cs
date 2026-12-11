@@ -7,4 +7,6 @@ public enum QuestRequestFailureKind
     DailyLimit,
     MonthlyCap,
     NotFound,
+    QuestNotFound,
+    QuestNotDraft,
 }

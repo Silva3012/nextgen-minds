@@ -4,6 +4,7 @@ using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Insights;
 using NextGenMinds.Api.Modules.Quests;
 using NextGenMinds.Api.Modules.Quests.Requests;
+using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Shared.Health;
 using NextGenMinds.Api.Shared.Persistence;
 
@@ -38,6 +39,7 @@ app.MapOpenApi();
 app.MapHealthEndpoints();
 app.MapFamiliesEndpoints();
 app.MapQuestRequestEndpoints();
+app.MapQuestEndpoints();
 
 app.Run();
 

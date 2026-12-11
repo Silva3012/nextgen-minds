@@ -14,10 +14,14 @@ const linkButton =
 export function RequestStatus({ requestId }: RequestStatusProps) {
     const router = useRouter();
     const { view, query } = useQuestRequestStatus(requestId);
+    const questId =
+        query.data?.kind === "found" ? query.data.request.questId : null;
 
     useEffect(() => {
         if (view.kind === "signed_out") router.replace("/login/child");
-    }, [view.kind, router]);
+        if (view.kind === "ready" && questId)
+            router.replace(`/projects/${questId}`);
+    }, [view.kind, questId, router]);
 
     if (query.isError && !query.data)
         return (
@@ -50,8 +54,11 @@ export function RequestStatus({ requestId }: RequestStatusProps) {
             return (
                 <Card title="Your project is ready!">
                     <p className="text-muted">Great news. It is all made.</p>
-                    <Link href="/" className={linkButton}>
-                        Back home
+                    <Link
+                        href={questId ? `/projects/${questId}` : "/"}
+                        className={linkButton}
+                    >
+                        {questId ? "See my project" : "Back home"}
                     </Link>
                 </Card>
             );

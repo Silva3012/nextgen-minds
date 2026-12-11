@@ -11,12 +11,23 @@ namespace NextGenMinds.UnitTests.Quests.Requests;
 
 public sealed class DevelopmentProviderTests
 {
+    public static TheoryData<string, int, int> EverySampleAndSize()
+    {
+        var data = new TheoryData<string, int, int>();
+        foreach (var sample in DevelopmentSamples.All)
+        {
+            foreach (var (sessions, minutes) in new[] { (3, 15), (6, 45), (10, 90), (4, 31) })
+            {
+                data.Add(sample.Keywords[0], sessions, minutes);
+            }
+        }
+
+        return data;
+    }
+
     [Theory]
-    [InlineData(6, 45)]
-    [InlineData(3, 15)]
-    [InlineData(10, 90)]
-    [InlineData(4, 31)]
-    public async Task Pipeline_FakeProvider_ReturnsAQuestThatPassesEveryCheckForAnyAllowedRequest(int sessions, int minutes)
+    [MemberData(nameof(EverySampleAndSize))]
+    public async Task Pipeline_FakeProvider_ReturnsASampleThatPassesEveryCheckForAnyAllowedRequest(string interest, int sessions, int minutes)
     {
         var pipeline = new QuestGenerationPipeline(
             new DevelopmentQuestGenerator(),
@@ -28,12 +39,60 @@ public sealed class DevelopmentProviderTests
             QuestFixtures.DefaultOptions,
             NullLogger<QuestGenerationPipeline>.Instance);
 
-        var result = await pipeline.GenerateAsync(new QuestRequest(["Football", "how ants find sugar"], sessions, minutes), CancellationToken.None);
+        var result = await pipeline.GenerateAsync(new QuestRequest([interest, "the sugar in my cereal"], sessions, minutes), CancellationToken.None);
 
         Assert.True(result.IsSuccess, result.IsFailure ? string.Join("; ", result.Error.Reasons) : string.Empty);
         Assert.Equal(sessions, result.Value.Sessions);
-        Assert.Equal(["Football", "how ants find sugar"], result.Value.Interests);
+        Assert.Equal([interest, "the sugar in my cereal"], result.Value.Interests);
     }
+
+    [Theory]
+    [InlineData("Football", "Goal Machine")]
+    [InlineData("Netball", "Goal Machine")]
+    [InlineData("Cricket", "Goal Machine")]
+    [InlineData("Birds", "Bird Caf")]
+    [InlineData("Animals", "Bird Caf")]
+    [InlineData("Space", "Mars Rover Lab")]
+    [InlineData("Robots", "Mars Rover Lab")]
+    [InlineData("Inventions", "Mars Rover Lab")]
+    [InlineData("Food", "Juice Lab")]
+    public void Create_InterestMatchesASample_UsesThatSample(string interest, string titleStart)
+    {
+        var quest = DevelopmentQuestFactory.Create(Draft([interest]));
+
+        Assert.StartsWith(titleStart, quest.Title, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Create_InterestsMatchSeveralSamples_UsesTheOneWithMostMatches()
+    {
+        var quest = DevelopmentQuestFactory.Create(Draft(["Music", "Space", "Robots"]));
+
+        Assert.StartsWith("Mars Rover Lab", quest.Title, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Create_NoInterestMatches_IsRepeatableForTheSameRequest()
+    {
+        var first = DevelopmentQuestFactory.Create(Draft(["how ants find sugar"]));
+        var second = DevelopmentQuestFactory.Create(Draft(["how ants find sugar"]));
+
+        Assert.Equal(first.Title, second.Title);
+    }
+
+    [Fact]
+    public void Create_NoInterestMatches_SpreadsAcrossSamples()
+    {
+        var titles = Enumerable.Range(0, 40)
+            .Select(i => DevelopmentQuestFactory.Create(Draft([$"my own idea {i}"])).Title)
+            .Distinct()
+            .Count();
+
+        Assert.True(titles > 1);
+    }
+
+    private static QuestDraftRequest Draft(IReadOnlyList<string> interests) =>
+        new(interests, 6, 45, "9-12", "en", new Dictionary<string, string>(), null);
 
     [Fact]
     public async Task GenerateAsync_Fake_RecordsAFreeCallThatHasNoPromptOrReply()
