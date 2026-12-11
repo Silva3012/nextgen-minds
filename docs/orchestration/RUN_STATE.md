@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M2 — Generate and approve Quests
 **Milestone plan approved:** yes (2026-12-11)
-**Slice in flight:** S2.1
+**Slice in flight:** S2.2
 **Last updated:** 2026-12-11 by Orchestrator
 
 ## Next action
-S2.1 PR open. Ntsika adds the `anthropic-api-key` secret to staging Key Vault, then merges. Next: S2.2. Ntsika must add the `anthropic-api-key` secret to staging Key Vault before S2.1 merges.
+S2.2 backend part. PR #23 (S2.1) waits for Ntsika: staging key, then merge; rebase S2.2 after.
 
 ## Slices
 
@@ -30,7 +30,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S1.5 | Kid mode | BE · FE | S1.3 | done | `feature/s1.5-kid-mode` | [#21](https://github.com/Silva3012/nextgen-minds/pull/21) | [s1.5-kid-mode](../slices/s1.5-kid-mode/) | Added after M1 |
 | S1.6 | Playwright smoke test | FE · CI | S1.5 | done | `feature/s1.6-playwright-smoke` | [#22](https://github.com/Silva3012/nextgen-minds/pull/22) | [s1.6-playwright-smoke](../slices/s1.6-playwright-smoke/) | Approved 2026-12-10; adds `@playwright/test` |
 | S2.1 | Child asks for a Quest | BE · FE | M1 | pr-open | `feature/s2.1-request-quest` | [#23](https://github.com/Silva3012/nextgen-minds/pull/23) | [s2.1-request-quest](../slices/s2.1-request-quest/) | Design screen 4; D-023, D-024 |
-| S2.2 | Child reviews the Quest and sends it to a parent | BE · FE | S2.1 | todo | | | | Design screen 5 |
+| S2.2 | Child reviews the Quest and sends it to a parent | BE · FE | S2.1 | backend | `feature/s2.2-review-quest` | | [s2.2-review-quest](../slices/s2.2-review-quest/) | Design screen 5 |
 | S2.3 | Parent approves or rejects | BE · FE | S2.2 | todo | | | | Design screen 6 |
 | S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | todo | | | | D-025 |
 
