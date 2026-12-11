@@ -35,6 +35,12 @@ public static class QuestsModelConfiguration
             quest.HasIndex(q => new { q.FamilyId, q.ChildId });
             // The parent's inbox: one family's Quests in a status.
             quest.HasIndex(q => new { q.FamilyId, q.Status });
+            // The library looks across families for approved originals.
+            quest.HasIndex(q => q.Status);
+            // A child can copy a library Quest once; two taps at once cannot make two copies.
+            quest.HasIndex(q => new { q.ChildId, q.LibrarySourceQuestId })
+                .IsUnique()
+                .HasFilter("\"LibrarySourceQuestId\" IS NOT NULL");
         });
 
         return modelBuilder;

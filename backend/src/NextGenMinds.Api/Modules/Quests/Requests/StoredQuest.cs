@@ -32,4 +32,13 @@ public sealed class StoredQuest : ITenantOwned
 
     /// <summary>When the child sent it to a parent. Null until then (and for rows sent before this was recorded).</summary>
     public DateTimeOffset? SentAt { get; set; }
+
+    /// <summary>When a parent approved it. Null until then (and for rows approved before this was recorded). The library prefers the newest.</summary>
+    public DateTimeOffset? ApprovedAt { get; set; }
+
+    /// <summary>
+    /// The library Quest this one is a copy of (S2.4, D-025). Null for an original. Only originals are offered
+    /// by the library, so copies never multiply.
+    /// </summary>
+    public Guid? LibrarySourceQuestId { get; init; }
 }

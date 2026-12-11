@@ -9,4 +9,6 @@ public enum QuestRequestFailureKind
     NotFound,
     QuestNotFound,
     QuestNotDraft,
+    LibraryQuestNotFound,
+    LibraryQuestInvalid,
 }
