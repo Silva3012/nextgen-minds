@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
     fillNewProject,
+    generateNewProject,
     password,
     signUpAndLogInChild,
     uniqueEmail,
@@ -12,8 +13,9 @@ const offerText =
 test("a child can try an approved project from another family, or make a new one", async ({
     browser,
 }) => {
-    // Three families sign up in this one test.
-    test.setTimeout(120_000);
+    // Three families sign up in one test, one after another (each needs the one before),
+    // so they cannot be split. test.slow() triples the default budget and follows config changes.
+    test.slow();
     const emailA = uniqueEmail("s24a");
     const emailB = uniqueEmail("s24b");
     const emailC = uniqueEmail("s24c");
@@ -28,13 +30,8 @@ test("a child can try an approved project from another family, or make a new one
         const page = await context.newPage();
         await signUpAndLogInChild(page, emailA, "Amara");
         interest = await fillNewProject(page, interest);
-        await generate(page).click();
         // An older approved project can match too: ask for a fresh one.
-        const makeNew = page.getByRole("button", { name: "Make a new one" });
-        await expect(
-            makeNew.or(page.getByRole("button", { name: "Send to my parent" })),
-        ).toBeVisible({ timeout: 20_000 });
-        if (await makeNew.isVisible()) await makeNew.click();
+        await generateNewProject(page);
         await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/, {
             timeout: 30_000,
         });
@@ -73,10 +70,6 @@ test("a child can try an approved project from another family, or make a new one
             const box = await button.boundingBox();
             expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
         }
-        await page.screenshot({ path: "/tmp/shots-s24/offer-390.png" });
-        await page.setViewportSize({ width: 1280, height: 800 });
-        await page.screenshot({ path: "/tmp/shots-s24/offer-1280.png" });
-        await page.setViewportSize({ width: 390, height: 844 });
 
         await tryIt.click();
         await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/, {

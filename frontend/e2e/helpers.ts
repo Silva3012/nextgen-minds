@@ -6,19 +6,13 @@ import { expect, type Page } from "@playwright/test";
  * Tests that are about making a new project press "Make a new one".
  */
 export async function generateNewProject(page: Page) {
+    const match = page.waitForResponse((r) =>
+        r.url().includes("/quest-library/match"),
+    );
     await page.getByRole("button", { name: "Generate my project" }).click();
-    const makeNew = page.getByRole("button", { name: "Make a new one" });
-    const form = page.getByRole("button", { name: /Generate my project/ });
-    await expect
-        .poll(
-            async () =>
-                (await makeNew.isVisible()) ||
-                !/\/projects\/new$/.test(page.url()) ||
-                ((await form.isVisible()) && (await form.isEnabled())),
-            { timeout: 20_000 },
-        )
-        .toBe(true);
-    if (await makeNew.isVisible()) await makeNew.click();
+    if ((await match).status() === 200) {
+        await page.getByRole("button", { name: "Make a new one" }).click();
+    }
 }
 
 export const password = "correct-horse-battery";
@@ -72,11 +66,17 @@ export async function fillNewProject(
 ): Promise<string> {
     await page.goto("/projects/new");
     const chips = page.getByRole("group", { name: "Interests" });
+    await expect(chips.getByRole("button").first()).toBeVisible();
     let chip = chips.getByRole("button").first();
     if (interest) {
         chip = chips.getByRole("button", { name: interest, exact: true });
         for (let i = 0; i < 10 && !(await chip.isVisible()); i++) {
             await page.getByRole("button", { name: "Show me others" }).click();
+        }
+        if (!(await chip.isVisible())) {
+            throw new Error(
+                `The interest "${interest}" never showed in the chips after 10 reshuffles.`,
+            );
         }
     }
     const picked = (await chip.innerText()).trim();
