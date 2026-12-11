@@ -20,3 +20,7 @@ PR #24 (S2.2 + S2.1b + fake samples) merged. Branch from `develop`.
 - Child project page: Approved and Rejected states (rejected links to New project).
 - Card avatar is the child's initial (payload has no avatar).
 - Lint, typecheck, format, build clean; Vitest 116; e2e 3/3 (smoke spec extended through approval).
+
+## 2026-12-11 — QA (PASS)
+- All acceptance criteria pass. New e2e spec `s2.3-parent-approval.spec.ts` (two waiting projects: approve one, reject one; badge, status lines, child pages; second tab → "already answered"; keyboard toggle; 44 px targets; child session gate; signed-out redirect).
+- 503 unit + 190 integration; Vitest 116; e2e 4/4. No defects.
