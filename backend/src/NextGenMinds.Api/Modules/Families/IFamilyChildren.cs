@@ -1,0 +1,8 @@
+namespace NextGenMinds.Api.Modules.Families;
+
+/// <summary>What other modules may ask Families about the signed-in family's children. They never query <c>families.Children</c>.</summary>
+public interface IFamilyChildren
+{
+    /// <summary>The first names of the given children, by id. A child who is not in the signed-in family is left out.</summary>
+    Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IReadOnlyCollection<Guid> childIds, CancellationToken cancellationToken);
+}

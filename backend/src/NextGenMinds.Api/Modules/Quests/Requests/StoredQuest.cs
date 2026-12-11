@@ -29,4 +29,7 @@ public sealed class StoredQuest : ITenantOwned
     public string Content { get; init; } = string.Empty;
 
     public DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>When the child sent it to a parent. Null until then (and for rows sent before this was recorded).</summary>
+    public DateTimeOffset? SentAt { get; set; }
 }
