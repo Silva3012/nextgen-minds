@@ -24,15 +24,11 @@ function toNumber(value: number | string): number {
     return Number(value);
 }
 
-/** "Music, Food", plus "and something you noticed" when the child typed their own idea. */
+/** "Music + Food", plus "something you noticed" when the child typed their own idea (design screen 5). */
 export function interestsText(view: QuestView): string {
     const parts = [...view.interests];
     if (view.hasNoticedText) parts.push("something you noticed");
-    if (parts.length <= 1) return parts.join("");
-    const last = parts[parts.length - 1];
-    if (view.hasNoticedText)
-        return `${parts.slice(0, -1).join(", ")} and ${last}`;
-    return parts.join(", ");
+    return parts.join(" + ");
 }
 
 export function headerText(view: QuestView): string {

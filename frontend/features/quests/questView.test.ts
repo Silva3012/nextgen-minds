@@ -58,12 +58,12 @@ describe("pillarTag", () => {
 
 describe("headerText", () => {
     it("lists the interests", () => {
-        expect(headerText(quest())).toBe("Your project idea · Music, Food");
+        expect(headerText(quest())).toBe("Your project idea · Music + Food");
     });
 
     it("adds the noticed idea", () => {
         expect(headerText(quest({ hasNoticedText: true }))).toBe(
-            "Your project idea · Music, Food and something you noticed",
+            "Your project idea · Music + Food + something you noticed",
         );
         expect(headerText(quest({ interests: [], hasNoticedText: true }))).toBe(
             "Your project idea · something you noticed",

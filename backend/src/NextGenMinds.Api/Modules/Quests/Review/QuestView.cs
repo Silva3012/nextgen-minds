@@ -1,4 +1,3 @@
-
 using NextGenMinds.Api.Modules.Quests.Requests;
 
 namespace NextGenMinds.Api.Modules.Quests.Review;

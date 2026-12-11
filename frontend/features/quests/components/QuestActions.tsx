@@ -19,7 +19,11 @@ export function QuestActions({
 }: Readonly<{ questId: string; status: QuestView["status"] }>) {
     const router = useRouter();
     const { send, regenerate } = useReviewQuest(questId);
-    const state = actionState(status, send.isPending || regenerate.isPending);
+    const state = actionState(
+        status,
+        // Stay disabled after a new idea is accepted, until the page navigates away.
+        send.isPending || regenerate.isPending || regenerate.isSuccess,
+    );
 
     const failure: ReviewError | undefined =
         (send.data && !send.data.ok ? send.data.error : undefined) ??
