@@ -294,6 +294,29 @@ public sealed class QuestRequestEndpointTests(QuestRequestApiFixture fixture) : 
     }
 
     [Fact]
+    public async Task ListInterests_Child_ReturnsEveryInterestWithKeyAndLabel()
+    {
+        var child = await _fixture.NewChildAsync();
+
+        var response = await child.Client.GetAsync("/quest-requests/interests");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await CookieClient.ReadAsync(response);
+        Assert.Equal(QuestInterests.All.Count, body.GetArrayLength());
+        var first = body[0];
+        Assert.Equal("football", first.GetProperty("key").GetString());
+        Assert.Equal("Football", first.GetProperty("label").GetString());
+    }
+
+    [Fact]
+    public async Task ListInterests_AdultWithNoChildLoggedIn_Returns401()
+    {
+        var (parent, _, _) = await _fixture.SignUpParentAsync();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await parent.GetAsync("/quest-requests/interests")).StatusCode);
+    }
+
+    [Fact]
     public async Task Get_UnknownId_Returns404()
     {
         var child = await _fixture.NewChildAsync();

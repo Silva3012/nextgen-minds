@@ -22,6 +22,16 @@ public sealed class NoticedTextScreenTests
     }
 
     [Fact]
+    public void IsAllowed_EveryPickableInterest_ReturnsTrue()
+    {
+        // A pickable interest that hit a blocked term could never make a Quest.
+        foreach (var interest in QuestInterests.All)
+        {
+            Assert.True(_screen.IsAllowed(interest.Label), interest.Key);
+        }
+    }
+
+    [Fact]
     public void IsAllowed_BlockedTermInCapitalsWithJoiner_ReturnsFalse()
     {
         var term = QuestFixtures.Data.BlockedTerms.First();
