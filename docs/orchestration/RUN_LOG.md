@@ -69,3 +69,5 @@ Entry format:
 - 2026-12-11 08:53 — S2.2 — PR opened — [PR #24](https://github.com/Silva3012/nextgen-minds/pull/24)
 - 2026-12-11 09:11 — S2.1b — slice started (random interest picks, Ntsika's choice) — [S2.1b](../slices/s2.1b-random-interests/run-log.md)
 - 2026-12-11 09:20 — S2.1b — folded into PR #24 at Ntsika's request — [S2.1b](../slices/s2.1b-random-interests/run-log.md)
+- 2026-12-11 10:01 — S2.2 + S2.1b — merged into develop (PR #24) — [S2.2](../slices/s2.2-review-quest/run-log.md)
+- 2026-12-11 10:05 — S2.3 — slice started — [S2.3](../slices/s2.3-parent-approval/run-log.md)
