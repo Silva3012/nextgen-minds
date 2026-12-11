@@ -52,8 +52,9 @@ export function CardFacts({
             />
             <Fact icon={tick} text="Safety check passed" />
             {help ? <Fact icon={warn} text={help} /> : null}
-            {approval.safetyNotes.map((note) => (
-                <Fact key={note} icon={warn} text={note} />
+            {/* Notes come from the AI and may repeat; the list never reorders, so the index keeps keys unique. */}
+            {approval.safetyNotes.map((note, index) => (
+                <Fact key={`${index}-${note}`} icon={warn} text={note} />
             ))}
         </ul>
     );

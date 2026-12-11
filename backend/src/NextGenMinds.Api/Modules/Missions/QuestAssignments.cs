@@ -27,10 +27,10 @@ public sealed partial class QuestAssignments(
         db.QuestAssignments.Add(assignment);
         await db.SaveChangesAsync(cancellationToken);
 
-        LogAssigned(assignment.Id, questId);
+        LogAssigned(questId, assignment.Id);
         return assignment.Id;
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Quest {QuestId} assigned ({AssignmentId})")]
-    private partial void LogAssigned(Guid assignmentId, Guid questId);
+    private partial void LogAssigned(Guid questId, Guid assignmentId);
 }

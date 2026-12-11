@@ -79,6 +79,8 @@ public sealed partial class ApprovalService(
             return Result<Guid, ApprovalFailure>.Failure(ApprovalFailure.NotAwaitingApproval);
         }
 
+        // A user-started transaction is safe only while no retrying execution strategy (EnableRetryOnFailure) is set.
+        // If one is added, wrap this in db.Database.CreateExecutionStrategy().ExecuteAsync(...).
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         // The predicate is the real guard: when two parents answer at once, the second waits for the first to commit,
@@ -110,8 +112,13 @@ public sealed partial class ApprovalService(
             return Result<Guid, ApprovalFailure>.Failure(ApprovalFailure.NotFound);
         }
 
-        if (!QuestTransitions.CanMove(status.Value, QuestStatus.Rejected)
-            || await SetStatusAsync(questId, QuestStatus.Rejected, cancellationToken) == 0)
+        if (!QuestTransitions.CanMove(status.Value, QuestStatus.Rejected))
+        {
+            return Result<Guid, ApprovalFailure>.Failure(ApprovalFailure.NotAwaitingApproval);
+        }
+
+        var moved = await SetStatusAsync(questId, QuestStatus.Rejected, cancellationToken);
+        if (moved == 0)
         {
             return Result<Guid, ApprovalFailure>.Failure(ApprovalFailure.NotAwaitingApproval);
         }
