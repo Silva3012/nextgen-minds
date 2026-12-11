@@ -28,6 +28,7 @@ public sealed class DbAiCallLogger(IServiceScopeFactory scopeFactory, TimeProvid
             RejectionCodes = [.. call.RejectionCodes],
             CreatedAt = timeProvider.GetUtcNow(),
         });
-        await db.SaveChangesAsync(cancellationToken);
+        // The call has already been paid for: record it even when the app is stopping (rule 8 and the cost cap).
+        await db.SaveChangesAsync(CancellationToken.None);
     }
 }

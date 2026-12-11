@@ -27,6 +27,8 @@ public sealed partial class QuestRequestProcessor(
             return;
         }
 
+        // Read-then-save claim: safe only while one API instance runs the worker (D-019, maxReplicas 1).
+        // Make it an atomic conditional update before scaling out.
         record.Status = QuestRequestStatus.Generating;
         record.UpdatedAt = timeProvider.GetUtcNow();
         await db.SaveChangesAsync(cancellationToken);

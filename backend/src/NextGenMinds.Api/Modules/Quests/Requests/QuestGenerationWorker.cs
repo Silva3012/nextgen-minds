@@ -66,6 +66,11 @@ public sealed partial class QuestGenerationWorker(
                 await DelayAsync(stoppingToken);
             }
         }
+
+        if (!stoppingToken.IsCancellationRequested)
+        {
+            LogRequeueGaveUp(_requeueAttempts);
+        }
     }
 
     private async Task DelayAsync(CancellationToken stoppingToken)
@@ -118,6 +123,9 @@ public sealed partial class QuestGenerationWorker(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not requeue Quest requests (attempt {Attempt})")]
     private partial void LogRequeueFailed(int attempt, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Gave up requeueing unfinished Quest requests after {Attempts} attempts; they wait for the next restart")]
+    private partial void LogRequeueGaveUp(int attempts);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Quest request {QuestRequestId} crashed")]
     private partial void LogJobCrashed(Guid questRequestId, Exception exception);

@@ -42,8 +42,10 @@ public sealed class QuestRequestEndpointTests(QuestRequestApiFixture fixture) : 
 
         // While the generator waits, the worker has marked the request Generating (or is about to).
         JsonElement waiting;
+        var deadline = DateTime.UtcNow.AddSeconds(30);
         do
         {
+            Assert.True(DateTime.UtcNow < deadline, "The worker never picked up the request.");
             await Task.Delay(25);
             waiting = await CookieClient.ReadAsync(await child.Client.GetAsync($"/quest-requests/{id}"));
         }
