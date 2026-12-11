@@ -9,5 +9,9 @@ internal sealed class CollectingAiCallLogger : IAiCallLogger
 
     public IReadOnlyList<AiCallRecord> Calls => _calls;
 
-    public void Log(AiCallRecord call) => _calls.Add(call);
+    public Task LogAsync(AiCallRecord call, CancellationToken cancellationToken)
+    {
+        _calls.Add(call);
+        return Task.CompletedTask;
+    }
 }

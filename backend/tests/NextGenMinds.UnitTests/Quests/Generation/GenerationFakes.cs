@@ -58,5 +58,9 @@ internal sealed class RecordingCallLogger : IAiCallLogger
 {
     public List<AiCallRecord> Calls { get; } = [];
 
-    public void Log(AiCallRecord call) => Calls.Add(call);
+    public Task LogAsync(AiCallRecord call, CancellationToken cancellationToken)
+    {
+        Calls.Add(call);
+        return Task.CompletedTask;
+    }
 }

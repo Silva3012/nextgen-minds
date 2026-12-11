@@ -11,7 +11,11 @@ internal sealed class CollectingAiCallLogger : IAiCallLogger
 {
     private readonly List<AiCallRecord> _calls = [];
 
-    public void Log(AiCallRecord call) => _calls.Add(call);
+    public Task LogAsync(AiCallRecord call, CancellationToken cancellationToken)
+    {
+        _calls.Add(call);
+        return Task.CompletedTask;
+    }
 
     /// <summary>Returns the calls logged since the last drain and forgets them.</summary>
     public IReadOnlyList<AiCallRecord> Drain()
