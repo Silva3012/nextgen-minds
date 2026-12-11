@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Milestone | M1 follow-up (approved 2026-12-10) |
-| Branch / PR | `feature/s1.6-playwright-smoke` / see RUN_STATE |
+| Branch / PR | `feature/s1.6-playwright-smoke` / [#22](https://github.com/Silva3012/nextgen-minds/pull/22) |
 | User story | As the team, we want one browser test of the whole M1 flow running on every PR, so that a change that breaks sign-up, child login or kid mode is caught before it merges. |
 | Relevant decisions | [D-014](../../decisions/D-014-engineering-standards-and-frontend-tests.md), [D-021](../../decisions/D-021-local-migrations.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
