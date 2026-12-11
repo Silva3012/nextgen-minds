@@ -66,7 +66,7 @@ internal static class DevelopmentSamples
         Materials: [new("cardboard box", 0), new("paper", 5), new("balloon", 5), new("masking tape", 10), new("string", 5), new("marker", 8)],
         EstimatedTotalCostZar: 33,
         AdultSteps: ["An adult cuts the cardboard box with scissors to make the goal opening."],
-        SafetyNotes: ["Play with a soft balloon ball and keep a clear space around the game."],
+        SafetyNotes: ["Play with a soft balloon ball and keep a clear space around the game.", "If anyone tastes or eats food during this project, check for food allergies first."],
         Missions:
         [
             new(Pillar.Discover, "Test how a ball flies", "Take a photo of your results table.", ["fair-testing", "measuring"],
@@ -116,7 +116,7 @@ internal static class DevelopmentSamples
         Materials: [new("plastic bottle", 0), new("string", 5), new("seed", 15), new("paper", 5), new("pencil", 0), new("scissors", 0)],
         EstimatedTotalCostZar: 25,
         AdultSteps: ["An adult cuts the holes in the plastic bottle with scissors."],
-        SafetyNotes: ["Wash your hands after you touch the seed or the feeder."],
+        SafetyNotes: ["Wash your hands after you touch the seed or the feeder.", "If anyone tastes or eats food during this project, check for food allergies first."],
         Missions:
         [
             new(Pillar.Discover, "Watch the birds", "Take a photo of your bird tally chart.", ["observing", "counting"],
@@ -166,7 +166,7 @@ internal static class DevelopmentSamples
         Materials: [new("cardboard box", 0), new("bottle cap", 0), new("ice cream stick", 5), new("tape", 5), new("paper", 5), new("string", 5)],
         EstimatedTotalCostZar: 15,
         AdultSteps: ["An adult cuts the cardboard box with scissors to make the rover body."],
-        SafetyNotes: ["Keep small parts like bottle caps away from younger children."],
+        SafetyNotes: ["Keep small parts like bottle caps away from younger children.", "If anyone tastes or eats food during this project, check for food allergies first."],
         Missions:
         [
             new(Pillar.Discover, "Test rough ground", "Take a photo of your test table.", ["fair-testing", "measuring"],

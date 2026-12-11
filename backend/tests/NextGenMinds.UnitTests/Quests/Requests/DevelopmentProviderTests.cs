@@ -39,11 +39,11 @@ public sealed class DevelopmentProviderTests
             QuestFixtures.DefaultOptions,
             NullLogger<QuestGenerationPipeline>.Instance);
 
-        var result = await pipeline.GenerateAsync(new QuestRequest([interest, "how bees build patterns"], sessions, minutes), CancellationToken.None);
+        var result = await pipeline.GenerateAsync(new QuestRequest([interest, "the sugar in my cereal"], sessions, minutes), CancellationToken.None);
 
         Assert.True(result.IsSuccess, result.IsFailure ? string.Join("; ", result.Error.Reasons) : string.Empty);
         Assert.Equal(sessions, result.Value.Sessions);
-        Assert.Equal([interest, "how bees build patterns"], result.Value.Interests);
+        Assert.Equal([interest, "the sugar in my cereal"], result.Value.Interests);
     }
 
     [Theory]
