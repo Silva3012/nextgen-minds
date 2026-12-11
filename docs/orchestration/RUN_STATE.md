@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-11 by Orchestrator
 
 ## Next action
-S2.2 QA (rebased on develop after S2.1 merged). PR #23 (S2.1) waits for Ntsika: staging key, then merge; rebase S2.2 after.
+S2.2 QA (rebased on develop after S2.1 merged).
 
 ## Slices
 
