@@ -8,8 +8,10 @@ import { FormMessage } from "@/features/families/components/FormMessage";
 import { useSignIn } from "@/features/families/hooks/useAuthMutations";
 import { signInMessages } from "@/features/families/problems";
 
-/** Shown in the parent area while a child is logged in. Signing in again ends the child session. */
-export function GrownUpsGate() {
+type GrownUpsGateProps = { kidMode?: boolean };
+
+/** Shown in the parent area while a child is logged in or kid mode is on. Signing in again unlocks it. */
+export function GrownUpsGate({ kidMode = false }: GrownUpsGateProps) {
     const router = useRouter();
     const signIn = useSignIn();
     const [email, setEmail] = useState("");
@@ -37,8 +39,9 @@ export function GrownUpsGate() {
         >
             <h1 className="font-heading text-2xl">Grown-ups only</h1>
             <p className="text-muted">
-                A child is logged in on this device. Enter your password to open
-                the parent area.
+                {kidMode
+                    ? "Kid mode is on. Enter your password to open the parent area."
+                    : "A child is logged in on this device. Enter your password to open the parent area."}
             </p>
             <TextField
                 id="gate-email"

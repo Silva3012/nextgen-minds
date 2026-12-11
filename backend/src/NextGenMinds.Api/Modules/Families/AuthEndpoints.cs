@@ -1,6 +1,7 @@
 using NextGenMinds.Api.Modules.Families.Auth;
 using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Families.ChildSessions;
+using NextGenMinds.Api.Modules.Families.KidMode;
 using NextGenMinds.Api.Shared.Http;
 
 namespace NextGenMinds.Api.Modules.Families;
@@ -73,6 +74,13 @@ public static class AuthEndpoints
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
+        auth.MapPost("/kid-mode", async (KidModeService service) =>
+                (await service.TurnOnAsync()).IsSuccess ? Results.NoContent() : Results.Unauthorized())
+            .RequireAuthorization(AuthPolicies.AdultCookie)
+            .WithName("TurnOnKidMode")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status401Unauthorized);
+
         MapChildSessionEndpoints(auth);
 
         app.MapChildrenEndpoints();
@@ -126,6 +134,13 @@ public static class AuthEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status423Locked);
+
+        auth.MapGet("/child-session/choices", async (ChildSessionService service, CancellationToken cancellationToken) =>
+                Results.Ok(await service.ListChoicesAsync(cancellationToken)))
+            .RequireAuthorization(AuthPolicies.AdultCookie)
+            .WithName("ListChildChoices")
+            .Produces<IReadOnlyList<ChildChoice>>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized);
 
         auth.MapGet("/child-session", async (ChildSessionService service, CancellationToken cancellationToken) =>
             {

@@ -18,6 +18,6 @@ public sealed class DefaultAuthorizationPolicyTests
 
         var policy = await provider.GetRequiredService<IAuthorizationPolicyProvider>().GetDefaultPolicyAsync();
 
-        Assert.Contains(policy.Requirements, r => r is NoChildSessionRequirement);
+        Assert.Contains(policy.Requirements, r => r is NoKidModeRequirement);
     }
 }

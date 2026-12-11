@@ -28,6 +28,21 @@ export function problemCode(body: unknown): string | undefined {
         : undefined;
 }
 
+/** Why an adult-only endpoint refused: a child is logged in, or the browser is in kid mode. */
+export type AdultLock = "child-session" | "kid-mode";
+
+/** Maps a failed adult-only response to the lock that caused it, if any. */
+export function toAdultLock(
+    status: number,
+    body: unknown,
+): AdultLock | undefined {
+    if (status !== 403) return undefined;
+    const code = problemCode(body);
+    if (code === "child_session_active") return "child-session";
+    if (code === "kid_mode_on") return "kid-mode";
+    return undefined;
+}
+
 function firstMessage(value: unknown): string | undefined {
     return Array.isArray(value) && typeof value[0] === "string"
         ? value[0]

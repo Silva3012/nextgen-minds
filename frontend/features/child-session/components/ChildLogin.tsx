@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useChildren } from "@/features/families/hooks/useChildren";
+import { useChildChoices } from "../hooks/useChildChoices";
 import { ChildPicker } from "./ChildPicker";
 import { PinForm } from "./PinForm";
 
@@ -10,7 +10,7 @@ const buttonClass =
     "inline-flex min-h-11 items-center justify-center rounded-full border border-input-border px-5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export function ChildLogin() {
-    const { data, isPending, isError, refetch } = useChildren();
+    const { data, isPending, isError, refetch } = useChildChoices();
     const [chosenId, setChosenId] = useState<string>();
 
     if (isPending)
@@ -47,18 +47,20 @@ export function ChildLogin() {
             </div>
         );
 
-    const selected = data.find((c) => c.id === (chosenId ?? data[0]?.id));
+    const selected = data.find(
+        (c) => c.childId === (chosenId ?? data[0]?.childId),
+    );
     return (
         <>
             <ChildPicker
                 kids={data}
-                selectedId={selected?.id}
+                selectedId={selected?.childId}
                 onSelect={setChosenId}
             />
             {selected ? (
                 <PinForm
-                    key={selected.id}
-                    childId={selected.id}
+                    key={selected.childId}
+                    childId={selected.childId}
                     displayName={selected.displayName}
                 />
             ) : null}

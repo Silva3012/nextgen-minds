@@ -7,4 +7,5 @@ public static class ChildSessionErrorCodes
     public const string PinLocked = "pin_locked";
     public const string ChildNotFound = "child_not_found";
     public const string ChildSessionActive = "child_session_active";
+    public const string KidModeOn = "kid_mode_on";
 }

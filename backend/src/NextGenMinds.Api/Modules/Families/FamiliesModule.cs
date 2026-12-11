@@ -8,6 +8,7 @@ using NextGenMinds.Api.Modules.Families.Auth;
 using NextGenMinds.Api.Modules.Families.Authorization;
 using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Families.ChildSessions;
+using NextGenMinds.Api.Modules.Families.KidMode;
 using NextGenMinds.Api.Modules.Families.Model;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.Tenancy;
@@ -95,6 +96,27 @@ public static class FamiliesModule
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
+            })
+            // The kid-mode marker: persistent and non-sliding with a lifetime far beyond the adult cookie, so a child
+            // cannot end it by waiting. It carries a FamilyId claim, so do NOT add this scheme to any policy's
+            // AuthenticationSchemes: it would then satisfy policies on its own. KidModeCheck authenticates it explicitly.
+            .AddCookie(KidModeAuth.Scheme, options =>
+            {
+                options.Cookie.Name = KidModeAuth.CookieName;
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.ExpireTimeSpan = KidModeAuth.Lifetime;
+                options.SlidingExpiration = false;
+                options.Events.OnRedirectToLogin = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                };
             });
 
         // Secure everywhere except local development over http.
@@ -110,6 +132,12 @@ public static class FamiliesModule
                     ? CookieSecurePolicy.SameAsRequest
                     : CookieSecurePolicy.Always);
 
+        services.AddOptions<CookieAuthenticationOptions>(KidModeAuth.Scheme)
+            .Configure<IWebHostEnvironment>((options, environment) =>
+                options.Cookie.SecurePolicy = environment.IsDevelopment()
+                    ? CookieSecurePolicy.SameAsRequest
+                    : CookieSecurePolicy.Always);
+
         // HttpContext.User only holds the principals of the schemes a policy lists, so each policy names its own.
         // The default policy is the Adult one, so a bare RequireAuthorization() can never admit a child session.
         services.AddAuthorizationBuilder()
@@ -117,7 +145,7 @@ public static class FamiliesModule
                 .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
                 .RequireAuthenticatedUser()
                 .RequireClaim(AppClaimTypes.FamilyId)
-                .AddRequirements(new NoChildSessionRequirement())
+                .AddRequirements(new NoKidModeRequirement())
                 .Build())
             .AddPolicy(AuthPolicies.AdultCookie, policy => policy
                 .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
@@ -127,15 +155,17 @@ public static class FamiliesModule
                 .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
                 .RequireAuthenticatedUser()
                 .RequireClaim(AppClaimTypes.FamilyId)
-                .AddRequirements(new NoChildSessionRequirement()))
+                .AddRequirements(new NoKidModeRequirement()))
             .AddPolicy(AuthPolicies.Child, policy => policy
                 .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme, ChildSessionAuth.Scheme)
                 .RequireAuthenticatedUser()
                 .AddRequirements(new ChildSessionRequirement()));
-        services.AddSingleton<IAuthorizationHandler, NoChildSessionHandler>();
+        services.AddSingleton<IAuthorizationHandler, NoKidModeHandler>();
         services.AddSingleton<IAuthorizationHandler, ChildSessionHandler>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, ChildAwareAuthorizationResultHandler>();
         services.AddScoped<ChildSessionCookie>();
+        services.AddScoped<KidModeCookie>();
+        services.AddScoped<KidModeService>();
         services.AddScoped<ChildSessionService>();
         services.AddSingleton<IPasswordHasher<Child>, PasswordHasher<Child>>();
         services.AddScoped<ChildrenService>();

@@ -1,12 +1,20 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { endChildSession, startChildSession } from "../api/childSessionCalls";
 
 export function useStartChildSession() {
-    return useMutation({ mutationFn: startChildSession });
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: startChildSession,
+        onSuccess: () => queryClient.clear(),
+    });
 }
 
 export function useEndChildSession() {
-    return useMutation({ mutationFn: endChildSession });
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: endChildSession,
+        onSuccess: () => queryClient.clear(),
+    });
 }

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AddChildForm } from "./AddChildForm";
+import { LetChildLogInButton } from "./LetChildLogInButton";
 import { ChildList } from "./ChildList";
 
 type ParentWelcomeProps = { displayName: string };
@@ -22,12 +22,7 @@ export function ParentWelcome({ displayName }: ParentWelcomeProps) {
                         >
                             My children
                         </h2>
-                        <Link
-                            href="/login/child"
-                            className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                        >
-                            Let a child log in
-                        </Link>
+                        <LetChildLogInButton />
                     </div>
                     <ChildList />
                 </section>

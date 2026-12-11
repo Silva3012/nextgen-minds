@@ -71,6 +71,11 @@ both exist. About 10 weeks part-time in total.
 - **Tests:** after a child logs out, adult endpoints still refuse until the parent signs in again.
 - **Done when:** a child who logs out cannot open the parent area without the parent's password.
 
+### S1.6 Playwright smoke test (added 2026-12-10, after M1)
+- **Frontend/CI:** `@playwright/test` in `frontend/e2e/`; one M1 flow: parent signs up, adds a child, turns on kid mode, child logs in with the PIN, child logs out, parent area shows the grown-ups gate.
+- **CI:** a job that starts PostgreSQL, the API and the web app, then runs the flow at phone width.
+- **Done when:** the flow passes in CI on every PR to `develop`.
+
 ---
 
 ## M2 — Generate and approve Quests (weeks 4–5)

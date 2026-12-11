@@ -30,7 +30,7 @@ export function PinForm({ childId, displayName }: PinFormProps) {
             {
                 onSuccess: (result) => {
                     if (result.ok) {
-                        router.push("/");
+                        router.replace("/");
                         router.refresh();
                     } else setPin("");
                 },

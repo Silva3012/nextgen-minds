@@ -1,15 +1,14 @@
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
-using NextGenMinds.Api.Modules.Families.ChildSessions;
+using NextGenMinds.Api.Modules.Families.KidMode;
 
 namespace NextGenMinds.Api.Modules.Families.Authorization;
 
-public sealed class NoChildSessionHandler(IHttpContextAccessor httpContextAccessor)
-    : AuthorizationHandler<NoChildSessionRequirement>
+public sealed class NoKidModeHandler(IHttpContextAccessor httpContextAccessor)
+    : AuthorizationHandler<NoKidModeRequirement>
 {
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
-        NoChildSessionRequirement requirement)
+        NoKidModeRequirement requirement)
     {
         var httpContext = httpContextAccessor.HttpContext;
         if (httpContext is null)
@@ -17,8 +16,7 @@ public sealed class NoChildSessionHandler(IHttpContextAccessor httpContextAccess
             return;
         }
 
-        var child = await httpContext.AuthenticateAsync(ChildSessionAuth.Scheme);
-        if (!child.Succeeded)
+        if (await KidModeCheck.GetStatusAsync(httpContext, context.User) == KidModeStatus.Off)
         {
             context.Succeed(requirement);
         }

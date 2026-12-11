@@ -18,9 +18,7 @@ public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : 
             .FirstOrDefault(identity => identity.IsAuthenticated && identity.AuthenticationType == ChildSessionAuth.Scheme)
             ?.FindFirst(AppClaimTypes.ChildId)?.Value);
 
-    private ClaimsIdentity? AdultIdentity =>
-        httpContextAccessor.HttpContext?.User.Identities
-            .FirstOrDefault(identity => identity.IsAuthenticated && identity.HasClaim(c => c.Type == ClaimTypes.NameIdentifier));
+    private ClaimsIdentity? AdultIdentity => httpContextAccessor.HttpContext?.User.FindAdultIdentity();
 
     private static Guid? ParseGuid(string? value) => Guid.TryParse(value, out var id) ? id : null;
 }

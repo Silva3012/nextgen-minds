@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ChildAvatar } from "@/features/families/components/ChildAvatar";
-import type { ChildSummary } from "@/features/families/api/childCalls";
+import type { ChildChoice } from "../api/childChoicesCalls";
 
 type ChildPickerProps = {
-    kids: readonly ChildSummary[];
+    kids: readonly ChildChoice[];
     selectedId: string | undefined;
     onSelect: (id: string) => void;
 };
@@ -12,13 +12,13 @@ export function ChildPicker({ kids, selectedId, onSelect }: ChildPickerProps) {
     return (
         <ul className="flex flex-wrap justify-center gap-4">
             {kids.map((child) => {
-                const selected = child.id === selectedId;
+                const selected = child.childId === selectedId;
                 return (
-                    <li key={child.id}>
+                    <li key={child.childId}>
                         <button
                             type="button"
                             aria-pressed={selected}
-                            onClick={() => onSelect(child.id)}
+                            onClick={() => onSelect(child.childId)}
                             className={`flex w-32 flex-col items-center gap-2.5 rounded-[20px] border-2 bg-surface px-2 py-4 text-[15px] font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "border-accent" : "border-transparent hover:border-input-border"}`}
                         >
                             <ChildAvatar

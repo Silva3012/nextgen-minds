@@ -391,7 +391,9 @@ public sealed class ChildSessionEndpointTests(ChildSessionApiFixture fixture) : 
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.False(client.Cookies.ContainsKey(_childCookie));
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/auth/me")).StatusCode);
+        // Kid mode (turned on by the child login) keeps the adult area locked.
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/auth/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/auth/child-session/choices")).StatusCode);
     }
 
     [Fact]

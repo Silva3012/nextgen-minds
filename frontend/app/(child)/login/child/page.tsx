@@ -10,6 +10,7 @@ export default async function ChildLoginPage() {
     const state = await getAdultState();
     if (state.status === "signed-out") redirect("/signin");
     if (state.status === "child-session") redirect("/");
+    // `kid-mode` is the normal case here: the picker works while the parent area is locked.
 
     return (
         <>
