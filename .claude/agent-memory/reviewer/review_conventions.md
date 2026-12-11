@@ -29,3 +29,8 @@ S2.4 additions (2026-12-11):
 - `libraryQuestId` (the other family's Quest id) in the match offer is accepted by the brief; family/child/request ids are not.
 - Recurring e2e smell: debug `page.screenshot` to /tmp left in specs, and `isVisible()` (non-waiting) used in polls/loops right after a click. Flag both.
 - Frontend: offers/results from a TanStack mutation copied into `useState` breach "never copy server data into useState"; derive from `mutation.data`/`variables`, clear with `reset()`.
+
+S2.4 re-review (2026-12-11):
+- Accepted fix shapes: `DailyRequestLimit` shared by request + library paths; unique-violation catch narrowed by `ConstraintName` const; derived offer from `match.data`/`match.variables` with `match.reset()`.
+- e2e `generateNewProject` waits on the `/quest-library/match` response (200 = offer); it would hang if a caller typed a "noticed" idea (no match call). Watch new callers.
+- Integration suite has an intermittent single failure (~1 in 4 runs, passes on rerun); treat as pre-existing flake unless it repeats on the same test.

@@ -4,6 +4,8 @@ import { expect, type Page } from "@playwright/test";
  * Presses "Generate my project". Another family may already have an approved
  * project for the same picks (S2.4), so the library offer can appear first.
  * Tests that are about making a new project press "Make a new one".
+ * Only for requests without "something you noticed": with noticed text the app
+ * skips the library match call, and this helper would wait for it until it times out.
  */
 export async function generateNewProject(page: Page) {
     const match = page.waitForResponse((r) =>
