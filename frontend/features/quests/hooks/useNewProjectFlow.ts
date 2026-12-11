@@ -3,12 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { NewProjectInput } from "../api/questRequestCalls";
-import type { LibraryOffer } from "../libraryOffer";
 import type { QuestRequestError } from "../requestProblems";
 import { useCopyLibraryQuest, useMatchLibraryQuest } from "./useLibraryQuest";
 import { useCreateQuestRequest } from "./useCreateQuestRequest";
-
-type Pending = { offer: LibraryOffer; input: NewProjectInput };
 
 /**
  * What happens when a child presses "Generate my project":
@@ -20,7 +17,9 @@ export function useNewProjectFlow() {
     const create = useCreateQuestRequest();
     const match = useMatchLibraryQuest();
     const copy = useCopyLibraryQuest();
-    const [offered, setOffered] = useState<Pending | undefined>();
+    // The offer and the picks it was made for come from the match mutation itself.
+    const offer = match.data?.kind === "offer" ? match.data.offer : undefined;
+    const offeredInput = offer ? match.variables : undefined;
     const [error, setError] = useState<QuestRequestError | undefined>();
     const [offerError, setOfferError] = useState<
         QuestRequestError | undefined
@@ -35,7 +34,7 @@ export function useNewProjectFlow() {
                     router.replace(`/projects/new/${outcome.id}`);
                     return;
                 }
-                setOffered(undefined);
+                match.reset();
                 if (outcome.error.kind === "signed_out")
                     router.replace("/login/child");
                 else setError(outcome.error);
@@ -48,9 +47,8 @@ export function useNewProjectFlow() {
         if (input.noticed) return makeNew(input);
         match.mutate(input, {
             onSuccess: (outcome) => {
-                if (outcome.kind === "offer")
-                    setOffered({ offer: outcome.offer, input });
-                else if (outcome.kind === "none") makeNew(input);
+                if (outcome.kind === "offer") return;
+                if (outcome.kind === "none") makeNew(input);
                 else if (outcome.error.kind === "signed_out")
                     router.replace("/login/child");
                 else if (outcome.error.kind === "fields")
@@ -63,8 +61,8 @@ export function useNewProjectFlow() {
     }
 
     function tryIt() {
-        if (!offered) return;
-        const { offer, input } = offered;
+        if (!offer || !offeredInput) return;
+        const input = offeredInput;
         setOfferError(undefined);
         copy.mutate(
             { libraryQuestId: offer.libraryQuestId, input },
@@ -82,7 +80,7 @@ export function useNewProjectFlow() {
     }
 
     return {
-        offer: offered?.offer,
+        offer,
         error,
         offerError,
         copyFailed: copy.isError,
@@ -91,6 +89,6 @@ export function useNewProjectFlow() {
         busy: create.isPending || copy.isPending,
         submit,
         tryIt,
-        makeNewFromOffer: () => offered && makeNew(offered.input),
+        makeNewFromOffer: () => offeredInput && makeNew(offeredInput),
     };
 }

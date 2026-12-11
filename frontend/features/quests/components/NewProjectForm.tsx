@@ -15,7 +15,7 @@ import {
 } from "../interests";
 import { genericMessage } from "../requestProblems";
 import { InterestChooser } from "./InterestChooser";
-import { LibraryOfferCard } from "./LibraryOfferCard";
+import { NewProjectOffer } from "./NewProjectOffer";
 import { TimeChoice } from "./TimeChoice";
 
 export function NewProjectForm() {
@@ -59,18 +59,12 @@ export function NewProjectForm() {
               : undefined;
 
     if (offer) {
-        const offerMessage = flow.offerError
-            ? flow.offerError.kind === "limit"
-                ? flow.offerError.message
-                : genericMessage
-            : flow.copyFailed || flow.createFailed
-              ? genericMessage
-              : undefined;
         return (
-            <LibraryOfferCard
+            <NewProjectOffer
                 offer={offer}
-                pending={flow.busy}
-                message={offerMessage}
+                busy={flow.busy}
+                offerError={flow.offerError}
+                failed={flow.copyFailed || flow.createFailed}
                 onTry={flow.tryIt}
                 onMakeNew={flow.makeNewFromOffer}
             />
