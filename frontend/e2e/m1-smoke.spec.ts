@@ -82,9 +82,32 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
         await expect(generate).toBeEnabled();
         await generate.click();
 
+        await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
         await expect(
-            page.getByRole("heading", { name: "Your project is ready!" }),
+            page.getByText("Your project idea · Music", { exact: true }),
         ).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        const missions = page.getByRole("list", { name: "Missions" });
+        for (const tag of ["Create", "Discover", "Engineer", "Build", "Show"]) {
+            await expect(
+                missions.getByText(tag, { exact: true }).first(),
+            ).toBeVisible();
+        }
+        await expect(page.getByText("You'll need")).toBeVisible();
+        await expect(page.getByText("Time", { exact: true })).toBeVisible();
+    });
+
+    await test.step("child sends the project to a parent", async () => {
+        await page.getByRole("button", { name: "Send to my parent" }).click();
+        await expect(
+            page.getByText("Sent! Your parent will check it."),
+        ).toBeVisible();
+        await expect(
+            page.getByRole("button", { name: "Send to my parent" }),
+        ).toHaveCount(0);
+        await expect(
+            page.getByRole("button", { name: "Give me a new idea" }),
+        ).toHaveCount(0);
         await page.getByRole("link", { name: "Back home" }).click();
         await expect(
             page.getByRole("heading", { name: `Hi ${childName}` }),
