@@ -38,7 +38,7 @@ export function ChildList() {
             <p role="status" className="text-sm text-build">
                 {savedName ? `${savedName}\u2019s new PIN is saved.` : null}
             </p>
-            <ul className="flex flex-wrap gap-4">
+            <ul aria-label="Your children" className="flex flex-wrap gap-4">
                 {data.map((child) => {
                     const isOpen = openId === child.id;
                     return (

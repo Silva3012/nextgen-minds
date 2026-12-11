@@ -1,0 +1,103 @@
+import { expect, test } from "@playwright/test";
+
+const parentName = "Nomsa Dlamini";
+const password = "correct-horse-battery";
+const childName = "Lwazi";
+const pin = "2580"; // "1234" is refused as too easy.
+
+test("a parent signs up, a child logs in and out, and kid mode locks the parent area", async ({
+    page,
+}) => {
+    const email = `smoke-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+
+    await test.step("parent signs up with consent", async () => {
+        await page.goto("/signup");
+        await page.getByLabel("Your name").fill(parentName);
+        await page.getByLabel("Email").fill(email);
+        await page.getByLabel("Password").fill(password);
+        await page.getByLabel(/I am this child's parent or guardian/).check();
+        await page.getByRole("button", { name: "Create account" }).click();
+
+        await expect(page).toHaveURL(/\/parent$/);
+        await expect(
+            page.getByRole("heading", { name: `Welcome, ${parentName}` }),
+        ).toBeVisible();
+    });
+
+    await test.step("parent adds a child", async () => {
+        await page.getByLabel("First name or nickname").fill(childName);
+        // The avatar and age-band radios are visually hidden (sr-only) behind styled labels, so
+        // Playwright can't click them directly; click through, then prove the choice took.
+        await page.getByLabel("Teal").check({ force: true });
+        await expect(page.getByLabel("Teal")).toBeChecked();
+        await page.getByText("9-10", { exact: true }).click();
+        await expect(page.getByRole("radio", { name: "9-10" })).toBeChecked();
+        await page.getByLabel("PIN (4 digits)").fill(pin);
+        await page.getByLabel("Type the PIN again").fill(pin);
+        await page.getByRole("button", { name: "Add child" }).click();
+
+        await expect(
+            page
+                .getByRole("list", { name: "Your children" })
+                .getByText(childName),
+        ).toBeVisible();
+    });
+
+    await test.step("parent lets a child log in", async () => {
+        await page.getByRole("button", { name: "Let a child log in" }).click();
+
+        await expect(page).toHaveURL(/\/login\/child$/);
+        await expect(
+            page.getByRole("button", { name: childName }),
+        ).toBeVisible();
+    });
+
+    await test.step("child picks their avatar and enters the PIN", async () => {
+        await page.getByRole("button", { name: childName }).click();
+        await expect(
+            page.getByText(`${childName}, enter your secret PIN`),
+        ).toBeVisible();
+        for (const digit of pin) {
+            await page
+                .getByRole("button", { name: digit, exact: true })
+                .click();
+        }
+        await page.getByRole("button", { name: "Let’s go" }).click();
+
+        await expect(
+            page.getByRole("heading", { name: `Hi ${childName}` }),
+        ).toBeVisible();
+    });
+
+    await test.step("child logs out and the picker shows again", async () => {
+        await page.getByRole("button", { name: "Log out" }).click();
+
+        await expect(page).toHaveURL(/\/login\/child$/);
+        await expect(
+            page.getByRole("button", { name: childName }),
+        ).toBeVisible();
+    });
+
+    await test.step("the parent area is locked in kid mode", async () => {
+        await page.goto("/parent");
+
+        await expect(
+            page.getByRole("heading", { name: "Grown-ups only" }),
+        ).toBeVisible();
+    });
+
+    await test.step("parent unlocks it with the password", async () => {
+        await page.getByLabel("Email").fill(email);
+        await page.getByLabel("Password").fill(password);
+        await page.getByRole("button", { name: "Open parent area" }).click();
+
+        await expect(
+            page.getByRole("heading", { name: `Welcome, ${parentName}` }),
+        ).toBeVisible();
+        await expect(
+            page
+                .getByRole("list", { name: "Your children" })
+                .getByText(childName),
+        ).toBeVisible();
+    });
+});

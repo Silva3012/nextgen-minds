@@ -13,5 +13,7 @@ export default defineConfig([
         "lib/api/**",
         "next-env.d.ts",
         "coverage/**",
+        "playwright-report/**",
+        "test-results/**",
     ]),
 ]);

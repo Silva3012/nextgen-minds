@@ -89,3 +89,57 @@ jobs:
         working-directory: frontend
       - name: Check the generated client is committed and current
         run: git diff --exit-code frontend/lib/api
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_USER: nextgen
+          POSTGRES_PASSWORD: nextgen_ci
+          POSTGRES_DB: nextgenminds
+        options: >-
+          --health-cmd "pg_isready -U nextgen -d nextgenminds"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # The API runs in Development, which migrates the database at start (D-021).
+      # Playwright's webServer (frontend/playwright.config.ts) starts the API and
+      # `next start`, polls their health URLs and prints their logs if they fail.
+      ConnectionStrings__Postgres: Host=localhost;Port=5432;Database=nextgenminds;Username=nextgen;Password=nextgen_ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - run: dotnet build backend/src/NextGenMinds.Api
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
