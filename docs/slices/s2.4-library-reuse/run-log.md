@@ -20,3 +20,7 @@ PR #25 (S2.3) merged. Ntsika chose one 9-12 library pool (D-026, card). Branch f
 - Try it → use → `/projects/{questId}`; 404/409 fall back to today's flow; 429 shows the daily-limit message. Logic in `useNewProjectFlow` (TanStack mutations).
 - e2e: new `s2.4-library-reuse.spec.ts` (families A/B/C); shared `e2e/helpers.ts` with `generateNewProject` (presses Make a new one if offered) used by all specs.
 - Lint, typecheck, format, build clean; Vitest 119; e2e 5/5 (twice).
+
+## 2026-12-11 — QA (PASS)
+- All acceptance criteria pass; no defects. Added: copy still needs this family's parent (and the original family can't approve it); an approved copy is never offered to a third child; `TenantFilterBypassTests` guards `IgnoreQueryFilters` to QuestLibrary + the two background-job files.
+- 507 unit + 229 integration; Vitest 119; e2e 5/5 on 4 of 5 full runs (one unexplained failure in "family B sees the offer" on the first, cold run; did not reproduce).
