@@ -7,6 +7,7 @@ import {
     materialsText,
     needText,
     pillarTag,
+    showNewProjectLink,
     statusNote,
     timeText,
     type QuestView,
@@ -147,5 +148,29 @@ describe("toReviewError", () => {
     it("handles signed out and anything else", () => {
         expect(toReviewError(401, null)).toEqual({ kind: "signed_out" });
         expect(toReviewError(500, null).kind).toBe("unknown");
+    });
+});
+
+describe("approved and rejected projects", () => {
+    it("statusNote_approved_saysYourParentSaidYes", () => {
+        expect(statusNote("Approved")).toBe(
+            "Your parent said yes! You can start soon.",
+        );
+    });
+
+    it("statusNote_rejected_asksForNewIdea", () => {
+        expect(statusNote("Rejected")).toBe(
+            "Your parent asked for a new idea.",
+        );
+    });
+
+    it("actionState_approvedOrRejected_hidesButtons", () => {
+        expect(actionState("Approved", false).showButtons).toBe(false);
+        expect(actionState("Rejected", false).showButtons).toBe(false);
+    });
+
+    it("showNewProjectLink_onlyWhenRejected", () => {
+        expect(showNewProjectLink("Rejected")).toBe(true);
+        expect(showNewProjectLink("Approved")).toBe(false);
     });
 });

@@ -88,7 +88,16 @@ export function statusNote(status: QuestStatus): string | undefined {
             return "Sent! Your parent will check it.";
         case "Replaced":
             return "You asked for a new idea instead.";
+        case "Approved":
+            return "Your parent said yes! You can start soon.";
+        case "Rejected":
+            return "Your parent asked for a new idea.";
         case "Draft":
             return undefined;
     }
+}
+
+/** A rejected project points the child to a fresh start. */
+export function showNewProjectLink(status: QuestStatus): boolean {
+    return status === "Rejected";
 }
