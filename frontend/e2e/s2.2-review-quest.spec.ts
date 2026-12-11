@@ -32,7 +32,7 @@ test("a child asks for a new idea, then sends the new one; a second tab is told 
     ).toBeVisible();
 
     await page.goto("/projects/new");
-    await page.getByRole("button", { name: "Music" }).click();
+    await page.locator("button[aria-pressed]").first().click();
     await page.getByRole("button", { name: "Generate my project" }).click();
     await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
     const firstUrl = page.url();

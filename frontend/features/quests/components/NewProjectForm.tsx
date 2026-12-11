@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { TextField } from "@/components/TextField";
 import { FormMessage } from "@/features/families/components/FormMessage";
+import { useInterests } from "../hooks/useInterests";
 import { useCreateQuestRequest } from "../hooks/useCreateQuestRequest";
 import {
     DEFAULT_MINUTES,
@@ -14,14 +15,15 @@ import {
     toggleInterest,
 } from "../interests";
 import { genericMessage, type QuestRequestError } from "../requestProblems";
-import { InterestPicker } from "./InterestPicker";
+import { InterestChooser } from "./InterestChooser";
 import { TimeChoice } from "./TimeChoice";
 
 export function NewProjectForm() {
     const router = useRouter();
     const create = useCreateQuestRequest();
     const [selected, setSelected] = useState<readonly string[]>([]);
-    const [limitHit, setLimitHit] = useState(false);
+    const [notice, setNotice] = useState("");
+    const interests = useInterests();
     const [noticed, setNoticed] = useState("");
     const [sessions, setSessions] = useState(DEFAULT_SESSIONS);
     const [minutes, setMinutes] = useState(DEFAULT_MINUTES);
@@ -30,7 +32,12 @@ export function NewProjectForm() {
     function onToggle(key: string) {
         const result = toggleInterest(selected, key);
         setSelected(result.selected);
-        setLimitHit(result.blocked);
+        setNotice(result.blocked ? limitMessage : "");
+    }
+
+    function onReplace(keys: readonly string[], message: string) {
+        setSelected(keys);
+        setNotice(message);
     }
 
     function onSubmit(event: React.SyntheticEvent) {
@@ -73,9 +80,39 @@ export function NewProjectForm() {
             noValidate
         >
             <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-3">
-                <InterestPicker selected={selected} onToggle={onToggle} />
-                <p role="status" className="min-h-5 text-sm text-warning">
-                    {limitHit ? limitMessage : ""}
+                {interests.data ? (
+                    <InterestChooser
+                        all={interests.data}
+                        selected={selected}
+                        onToggle={onToggle}
+                        onReplace={onReplace}
+                    />
+                ) : interests.isError ? (
+                    <div
+                        role="alert"
+                        className="flex flex-col items-start gap-3"
+                    >
+                        <p className="text-warning">
+                            We couldn&rsquo;t get the interests. Try again.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => void interests.refetch()}
+                            className="min-h-11 rounded-full border-2 border-input-border px-5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                            Try again
+                        </button>
+                    </div>
+                ) : (
+                    <p role="status" className="text-muted">
+                        Getting interests…
+                    </p>
+                )}
+                <p
+                    role="status"
+                    className={`min-h-5 text-sm ${notice === limitMessage ? "text-warning" : "text-muted"}`}
+                >
+                    {notice}
                 </p>
                 {fields.interests ? (
                     <p role="alert" className="text-sm text-warning">

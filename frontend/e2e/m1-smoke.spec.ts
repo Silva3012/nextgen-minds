@@ -78,13 +78,15 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
             name: "Generate my project",
         });
         await expect(generate).toBeDisabled();
-        await page.getByRole("button", { name: "Music" }).click();
+        const firstChip = page.locator("button[aria-pressed]").first();
+        const interest = (await firstChip.innerText()).trim();
+        await firstChip.click();
         await expect(generate).toBeEnabled();
         await generate.click();
 
         await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
         await expect(
-            page.getByText("Your project idea · Music", { exact: true }),
+            page.getByText(`Your project idea · ${interest}`, { exact: true }),
         ).toBeVisible();
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         const missions = page.getByRole("list", { name: "Missions" });

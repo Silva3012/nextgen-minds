@@ -62,12 +62,12 @@ test("a child is stopped by a blocked word and by the daily limit, kindly", asyn
 
     await test.step("five projects are fine, the sixth waits for tomorrow", async () => {
         await page.getByLabel(/something you noticed/i).fill("");
-        await page.getByRole("button", { name: "Music" }).click();
+        await page.locator("button[aria-pressed]").first().click();
         for (let i = 0; i < 5; i++) {
             await generate.click();
             await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
             await page.goto("/projects/new");
-            await page.getByRole("button", { name: "Music" }).click();
+            await page.locator("button[aria-pressed]").first().click();
         }
         await generate.click();
 
