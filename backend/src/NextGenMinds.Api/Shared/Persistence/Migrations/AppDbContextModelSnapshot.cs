@@ -307,6 +307,39 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.ToTable("AiCallLogs", "insights");
                 });
 
+            modelBuilder.Entity("NextGenMinds.Api.Modules.Missions.Model.QuestAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("QuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestId")
+                        .IsUnique();
+
+                    b.HasIndex("FamilyId", "ChildId");
+
+                    b.ToTable("QuestAssignments", "missions");
+                });
+
             modelBuilder.Entity("NextGenMinds.Api.Modules.Quests.Requests.QuestRequestRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -397,6 +430,9 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.Property<int>("SchemaVersion")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -408,6 +444,8 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("FamilyId", "ChildId");
+
+                    b.HasIndex("FamilyId", "Status");
 
                     b.ToTable("Quests", "quests");
                 });

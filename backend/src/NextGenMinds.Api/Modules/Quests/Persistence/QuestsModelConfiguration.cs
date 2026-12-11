@@ -33,6 +33,8 @@ public static class QuestsModelConfiguration
             quest.HasOne<QuestRequestRecord>().WithMany().HasForeignKey(q => q.QuestRequestId).IsRequired();
             quest.HasIndex(q => q.QuestRequestId).IsUnique();
             quest.HasIndex(q => new { q.FamilyId, q.ChildId });
+            // The parent's inbox: one family's Quests in a status.
+            quest.HasIndex(q => new { q.FamilyId, q.Status });
         });
 
         return modelBuilder;

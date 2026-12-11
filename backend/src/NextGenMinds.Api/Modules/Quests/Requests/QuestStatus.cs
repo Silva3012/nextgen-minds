@@ -14,4 +14,10 @@ public enum QuestStatus
 
     /// <summary>The child asked for a new idea instead. Kept for the record; never shown again.</summary>
     Replaced,
+
+    /// <summary>A parent said yes. The child has an assignment for it.</summary>
+    Approved,
+
+    /// <summary>A parent asked for a new idea instead. Kept for the record.</summary>
+    Rejected,
 }

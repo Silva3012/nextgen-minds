@@ -14,6 +14,7 @@ namespace NextGenMinds.Api.Modules.Quests.Review;
 public sealed partial class QuestReviewService(
     AppDbContext db,
     ICurrentUser currentUser,
+    TimeProvider timeProvider,
     QuestParser parser,
     ILogger<QuestReviewService> logger)
 {
@@ -78,9 +79,14 @@ public sealed partial class QuestReviewService(
             return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.QuestNotDraft);
         }
 
+        var sentAt = timeProvider.GetUtcNow();
         var moved = await db.StoredQuests
             .Where(q => q.Id == id && q.ChildId == childId && q.Status == QuestStatus.Draft)
-            .ExecuteUpdateAsync(set => set.SetProperty(q => q.Status, QuestStatus.AwaitingApproval), cancellationToken);
+            .ExecuteUpdateAsync(
+                set => set
+                    .SetProperty(q => q.Status, QuestStatus.AwaitingApproval)
+                    .SetProperty(q => q.SentAt, sentAt),
+                cancellationToken);
         if (moved == 0)
         {
             return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.QuestNotDraft);

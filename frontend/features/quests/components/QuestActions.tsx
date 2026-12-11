@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useReviewQuest } from "../hooks/useReviewQuest";
-import { actionState, statusNote, type QuestView } from "../questView";
+import {
+    actionState,
+    showNewProjectLink,
+    statusNote,
+    type QuestView,
+} from "../questView";
 import type { ReviewError } from "../reviewProblems";
 
 const primary =
@@ -47,6 +52,14 @@ export function QuestActions({
         return (
             <div role="status" className="flex flex-col gap-3">
                 {note ? <p className="text-base font-bold">{note}</p> : null}
+                {showNewProjectLink(status) ? (
+                    <Link
+                        href="/projects/new"
+                        className="inline-flex h-[52px] items-center justify-center rounded-full bg-accent px-6 text-base font-bold text-on-accent hover:bg-accent-hover hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                        New project
+                    </Link>
+                ) : null}
                 <Link
                     href="/"
                     className="inline-flex min-h-11 items-center font-bold"

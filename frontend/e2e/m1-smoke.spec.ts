@@ -8,6 +8,7 @@ const pin = "2580"; // "1234" is refused as too easy.
 test("a parent signs up, a child logs in and out, and kid mode locks the parent area", async ({
     page,
 }) => {
+    let projectUrl = "";
     const email = `smoke-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 
     await test.step("parent signs up with consent", async () => {
@@ -91,6 +92,7 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
         await expect(
             page.getByText(`Your project idea · ${interest}`, { exact: true }),
         ).toBeVisible();
+        projectUrl = page.url();
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         const missions = page.getByRole("list", { name: "Missions" });
         for (const tag of ["Create", "Discover", "Engineer", "Build", "Show"]) {
@@ -149,5 +151,58 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
                 .getByRole("list", { name: "Your children" })
                 .getByText(childName),
         ).toBeVisible();
+    });
+    await test.step("parent sees the waiting project and approves it", async () => {
+        await expect(
+            page.getByRole("link", { name: "1 waiting — review" }),
+        ).toBeVisible();
+        await page.getByRole("link", { name: "1 waiting — review" }).click();
+
+        await expect(page).toHaveURL(/\/parent\/approvals$/);
+        await expect(
+            page.getByText(`${childName} wants to start`),
+        ).toBeVisible();
+        await expect(page.getByText("Safety check passed")).toBeVisible();
+        const toggle = page.getByRole("button", {
+            name: /View all \d+ missions/,
+        });
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
+        await toggle.click();
+        await expect(
+            page.getByRole("button", { name: "Hide the missions" }),
+        ).toHaveAttribute("aria-expanded", "true");
+
+        await page.getByRole("button", { name: "Approve" }).click();
+
+        await expect(
+            page.getByText(`Approved. ${childName} can start soon.`),
+        ).toBeVisible();
+        await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(
+            0,
+        );
+        await expect(page.getByText("Nothing waiting.")).toBeVisible();
+    });
+
+    await test.step("the child sees that the parent said yes", async () => {
+        await page.getByRole("link", { name: "My children" }).click();
+        await page.getByRole("button", { name: "Let a child log in" }).click();
+        await page.getByRole("button", { name: childName }).click();
+        for (const digit of pin) {
+            await page
+                .getByRole("button", { name: digit, exact: true })
+                .click();
+        }
+        await page.getByRole("button", { name: "Let’s go" }).click();
+        await expect(
+            page.getByRole("heading", { name: `Hi ${childName}` }),
+        ).toBeVisible();
+
+        await page.goto(projectUrl);
+        await expect(
+            page.getByText("Your parent said yes! You can start soon."),
+        ).toBeVisible();
+        await expect(
+            page.getByRole("button", { name: /Send|new idea/ }),
+        ).toHaveCount(0);
     });
 });
