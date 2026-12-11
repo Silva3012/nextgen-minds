@@ -28,3 +28,9 @@ PR #25 (S2.3) merged. Ntsika chose one 9-12 library pool (D-026, card). Branch f
 ## 2026-12-11 — review (CHANGES REQUESTED)
 - Blockers: debug screenshots to /tmp in the s2.4 e2e spec; library offer copied into `useState` in `useNewProjectFlow`.
 - Taking minors: deterministic `generateNewProject` (wait for the match response), wait-then-fail in `fillNewProject`, `test.slow()` / serial split instead of 120 s, offer branch out of `NewProjectForm`; backend shared daily-limit counter, constraint-name check on the unique violation, ApprovedAt backfill.
+
+## 2026-12-11 — fixes and re-review (APPROVE)
+- Frontend: offer derived from the match mutation (`match.data`/`variables`/`reset`), `NewProjectOffer` split out, debug screenshots removed, deterministic `generateNewProject`, `fillNewProject` waits and fails clearly, `test.slow()`. e2e 5/5 twice.
+- Backend: shared `DailyRequestLimit`; unique-violation catch narrowed to the library-copy index; ApprovedAt backfill in the migration. 507 unit + 229 integration.
+- Re-review: APPROVE. One integration run of four failed once (test not identified); watch CI.
+- Write-up added.

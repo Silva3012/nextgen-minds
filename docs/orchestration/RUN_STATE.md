@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-11 by Orchestrator
 
 ## Next action
-S2.4 review.
+S2.4 PR open; waiting on CI and Ntsika merge. Then M2 end-of-milestone check.
 
 ## Slices
 
@@ -33,7 +33,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S2.1b | Random interest picks | BE · FE | S2.1 | done | `feature/s2.2-review-quest` (Ntsika: same PR) | [#24](https://github.com/Silva3012/nextgen-minds/pull/24) | [s2.1b-random-interests](../slices/s2.1b-random-interests/) | Ntsika's choice 2026-12-11 |
 | S2.2 | Child reviews the Quest and sends it to a parent | BE · FE | S2.1 | done | `feature/s2.2-review-quest` | [#24](https://github.com/Silva3012/nextgen-minds/pull/24) | [s2.2-review-quest](../slices/s2.2-review-quest/) | Design screen 5 |
 | S2.3 | Parent approves or rejects | BE · FE | S2.2 | done | `feature/s2.3-parent-approval` | [#25](https://github.com/Silva3012/nextgen-minds/pull/25) | [s2.3-parent-approval](../slices/s2.3-parent-approval/) | Design screen 6 |
-| S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | changes | `feature/s2.4-library-reuse` | | [s2.4-library-reuse](../slices/s2.4-library-reuse/) | D-025, D-026 |
+| S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | pr-open | `feature/s2.4-library-reuse` | | [s2.4-library-reuse](../slices/s2.4-library-reuse/) | D-025, D-026 |
 
 (Slices for M3–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
