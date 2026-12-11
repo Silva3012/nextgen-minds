@@ -62,6 +62,17 @@ public sealed class QuestRequestEndpointTests(QuestRequestApiFixture fixture) : 
     }
 
     [Fact]
+    public async Task Post_OnlyInterests_UsesTheScreenDefaultsOfSixSessionsOfFortyFiveMinutes()
+    {
+        var child = await _fixture.NewChildAsync();
+
+        var id = await PostAsync(child.Client, new { interests = (string[])["music"] });
+
+        Assert.Equal(6, await _fixture.ScalarAsync<int>($"""SELECT "Sessions" FROM quests."QuestRequests" WHERE "Id" = '{id}'"""));
+        Assert.Equal(45, await _fixture.ScalarAsync<int>($"""SELECT "MinutesPerSession" FROM quests."QuestRequests" WHERE "Id" = '{id}'"""));
+    }
+
+    [Fact]
     public async Task Post_Ready_StoresTheWholeQuestAsJsonWithItsSchemaVersionAndOwner()
     {
         var child = await _fixture.NewChildAsync();

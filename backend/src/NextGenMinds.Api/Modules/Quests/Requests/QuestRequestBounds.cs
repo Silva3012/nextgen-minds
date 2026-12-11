@@ -6,6 +6,8 @@ namespace NextGenMinds.Api.Modules.Quests.Requests;
 /// </summary>
 public static class QuestRequestBounds
 {
+    public const int DefaultSessions = 6;
+    public const int DefaultMinutesPerSession = 45;
     public const int MinSessions = 3;
     public const int MaxSessions = 10;
     public const int MinMinutesPerSession = 15;
