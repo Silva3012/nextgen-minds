@@ -29,3 +29,7 @@ Ntsika asked why a ready project doesn't show yet: that's this slice. Branched f
 - No blockers. Taken now: header joins interests with " + " like the design; buttons stay disabled after a new idea is accepted; blank line removed; RUN_LOG order fixed. Vitest 93, format clean.
 - Recorded in the write-up: parser version from JSON (use the column when v2 lands), `show.audience/format` kept for S2.3, daily-count race, test SQL interpolation.
 - Write-up added. PR next.
+
+## 2026-12-11 — fake generator variety (Ntsika's request, same PR)
+- Ntsika saw every local project as a juice stall: that's the Development-only fake. Now 4 hand-written samples (Juice Lab, Goal Machine, Bird Café, Mars Rover Lab), chosen by keyword match on the interests, else a stable FNV-1a hash (no randomness, tests repeatable). Every sample has an allergy note and passes the real validator for 3×15, 6×45, 10×90, 4×31 with a food word in the request.
+- 497 unit + 175 integration (twice, green; one earlier unconfirmed flake in `ChildSessionEndpointTests.Logs_*` did not reproduce).
