@@ -81,12 +81,12 @@ public sealed class GenerationPrivacyTests : IDisposable
     }
 
     [Fact]
-    public void Log_OneCall_WritesAllEightFieldsAsStructuredValues()
+    public async Task Log_OneCall_WritesAllEightFieldsAsStructuredValues()
     {
         using var factory = LoggerFactory.Create(builder => builder.AddProvider(_logs));
         var logger = new LoggerAiCallLogger(factory.CreateLogger<LoggerAiCallLogger>());
 
-        logger.Log(new AiCallRecord("questGeneration", "v1", "claude-haiku-5-5", 1200, 3400, 0.00182m, TimeSpan.FromMilliseconds(2500), "timeout"));
+        await logger.LogAsync(new AiCallRecord("questGeneration", "v1", "claude-haiku-5-5", 1200, 3400, 0.00182m, TimeSpan.FromMilliseconds(2500), "timeout"), CancellationToken.None);
 
         var line = Assert.Single(_logs.Lines);
         foreach (var expected in new[] { "questGeneration", "v1", "claude-haiku-5-5", "1200", "3400", "0.00182", "2500", "timeout" })
@@ -96,15 +96,17 @@ public sealed class GenerationPrivacyTests : IDisposable
     }
 
     [Fact]
-    public void Log_RejectedCall_WritesTheRejectionCodesAndNothingElseAboutTheDraft()
+    public async Task Log_RejectedCall_WritesTheRejectionCodesAndNothingElseAboutTheDraft()
     {
         using var factory = LoggerFactory.Create(builder => builder.AddProvider(_logs));
         var logger = new LoggerAiCallLogger(factory.CreateLogger<LoggerAiCallLogger>());
 
-        logger.Log(new AiCallRecord("quest-generation", "v1", "m", 1, 2, 0.001m, TimeSpan.FromMilliseconds(5), "rejected")
-        {
-            RejectionCodes = ["time.sessionsExceeded", "request.sessionsChanged"],
-        });
+        await logger.LogAsync(
+            new AiCallRecord("quest-generation", "v1", "m", 1, 2, 0.001m, TimeSpan.FromMilliseconds(5), "rejected")
+            {
+                RejectionCodes = ["time.sessionsExceeded", "request.sessionsChanged"],
+            },
+            CancellationToken.None);
 
         var line = Assert.Single(_logs.Lines);
         Assert.Contains("time.sessionsExceeded, request.sessionsChanged", line, StringComparison.Ordinal);

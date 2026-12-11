@@ -59,3 +59,8 @@ Entry format:
 - 2026-12-11 05:24 — S1.5 — merged into develop (PR #21) — [S1.5](../slices/s1.5-kid-mode/run-log.md)
 - 2026-12-11 05:30 — S1.6 — slice started — [S1.6](../slices/s1.6-playwright-smoke/run-log.md)
 - 2026-12-11 05:32 — S1.6 — PR opened — [PR #22](https://github.com/Silva3012/nextgen-minds/pull/22)
+- 2026-12-11 05:41 — S1.6 — merged into develop (PR #22) — [S1.6](../slices/s1.6-playwright-smoke/run-log.md)
+- 2026-12-11 06:06 — M1 — Ntsika checked staging and signed off M1
+- 2026-12-11 06:09 — M2 — milestone plan approved; D-023, D-024, D-025 accepted — [S2.1](../slices/s2.1-request-quest/run-log.md)
+- 2026-12-11 06:20 — S2.1 — slice started — [S2.1](../slices/s2.1-request-quest/run-log.md)
+- 2026-12-11 06:54 — S2.1 — PR opened — [PR #23](https://github.com/Silva3012/nextgen-minds/pull/23)

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ChildAvatar } from "@/features/families/components/ChildAvatar";
+import { ChildNavLink } from "./ChildNavLink";
 import { LogOutButton } from "./LogOutButton";
 
 type ChildHomeNavProps = { displayName: string; avatar: string };
 
-/** Top bar for a child: brand, Home (current) and who is logged in. */
+/** Top bar for a child: brand, Home, New project and who is logged in. */
 export function ChildHomeNav({ displayName, avatar }: ChildHomeNavProps) {
     return (
         <header className="border-b border-border">
@@ -16,13 +17,10 @@ export function ChildHomeNav({ displayName, avatar }: ChildHomeNavProps) {
                     NextGen Minds
                 </Link>
                 <nav aria-label="Main" className="flex flex-1 gap-1.5">
-                    <Link
-                        href="/"
-                        aria-current="page"
-                        className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-[15px] font-semibold text-foreground hover:text-foreground"
-                    >
-                        Home
-                    </Link>
+                    <ChildNavLink href="/">Home</ChildNavLink>
+                    <ChildNavLink href="/projects/new">
+                        New project
+                    </ChildNavLink>
                 </nav>
                 <div className="flex items-center gap-3">
                     <ChildAvatar name={displayName} avatar={avatar} size="md" />

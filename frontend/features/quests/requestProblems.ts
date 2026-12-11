@@ -1,0 +1,82 @@
+import { problemCode } from "@/features/families/problems";
+
+export type RequestField = "interests" | "noticed" | "time";
+
+export type QuestRequestError =
+    | { kind: "fields"; fields: Partial<Record<RequestField, string>> }
+    | { kind: "limit"; message: string }
+    | { kind: "signed_out" }
+    | { kind: "unknown" };
+
+export const genericMessage = "Something went wrong. Please try again.";
+
+const fieldCodeMessages: Record<string, string> = {
+    interests_required:
+        "Pick something you like, or tell us something you noticed.",
+    interests_too_many: "You can pick up to 3.",
+    interest_unknown: "We don't know that one. Pick from the list.",
+    noticed_too_long: "Make it a bit shorter: 100 letters at most.",
+    noticed_not_allowed:
+        "Let's pick something safer to build. Try different words.",
+    sessions_out_of_range: "Choose between 3 and 10 sessions.",
+    minutes_out_of_range: "Choose between 15 and 90 minutes.",
+};
+
+const limitFallbacks: Record<string, string> = {
+    daily_limit_reached:
+        "That's all the new projects for today. Come back tomorrow!",
+    monthly_cap_reached:
+        "We can't make new projects right now. Please try again later.",
+};
+
+function fieldOf(name: string): RequestField | undefined {
+    switch (name.toLowerCase()) {
+        case "interests":
+            return "interests";
+        case "noticed":
+            return "noticed";
+        case "sessions":
+        case "minutespersession":
+            return "time";
+        default:
+            return undefined;
+    }
+}
+
+function record(value: unknown): Record<string, unknown> | undefined {
+    return typeof value === "object" && value !== null
+        ? (value as Record<string, unknown>)
+        : undefined;
+}
+
+/** Turns a failed "new project" response into kind messages the form can show. */
+export function toQuestRequestError(
+    status: number,
+    body: unknown,
+): QuestRequestError {
+    if (status === 401) return { kind: "signed_out" };
+
+    if (status === 429) {
+        const code = problemCode(body);
+        const title = record(body)?.title;
+        const message =
+            typeof title === "string" && title.trim().length > 0
+                ? title
+                : ((code ? limitFallbacks[code] : undefined) ??
+                  limitFallbacks.daily_limit_reached);
+        return { kind: "limit", message };
+    }
+
+    if (status === 400) {
+        const codes = record(record(body)?.fieldCodes);
+        const fields: Partial<Record<RequestField, string>> = {};
+        for (const [name, code] of Object.entries(codes ?? {})) {
+            const field = fieldOf(name);
+            if (field && typeof code === "string")
+                fields[field] = fieldCodeMessages[code] ?? genericMessage;
+        }
+        if (Object.keys(fields).length > 0) return { kind: "fields", fields };
+    }
+
+    return { kind: "unknown" };
+}

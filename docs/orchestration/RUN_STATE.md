@@ -2,13 +2,13 @@
 
 Updated by the Orchestrator after every step. Read this first in every new session.
 
-**Current milestone:** M1 — Accounts (follow-ups S1.4, S1.5, S1.6)
-**Milestone plan approved:** yes (2026-12-09)
-**Slice in flight:** S1.6
+**Current milestone:** M2 — Generate and approve Quests
+**Milestone plan approved:** yes (2026-12-11)
+**Slice in flight:** S2.1
 **Last updated:** 2026-12-11 by Orchestrator
 
 ## Next action
-S1.6 PR open, waiting for Ntsika to merge. Then: Ntsika signs off M1 (staging phone check, tag `m1-done`) and the M2 plan.
+S2.1 PR open. Ntsika adds the `anthropic-api-key` secret to staging Key Vault, then merges. Next: S2.2. Ntsika must add the `anthropic-api-key` secret to staging Key Vault before S2.1 merges.
 
 ## Slices
 
@@ -28,9 +28,13 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S1.3 | Child logs in with a PIN | BE · FE | S1.2 | done | `feature/s1.3-child-login` | [#19](https://github.com/Silva3012/nextgen-minds/pull/19) | [s1.3-child-login](../slices/s1.3-child-login/) | Design screens 2, 3 (shell) |
 | S1.4 | Parent resets a child's PIN | BE · FE | S1.3 | done | `feature/s1.4-reset-child-pin` | [#20](https://github.com/Silva3012/nextgen-minds/pull/20) | [s1.4-reset-child-pin](../slices/s1.4-reset-child-pin/) | Added after M1 |
 | S1.5 | Kid mode | BE · FE | S1.3 | done | `feature/s1.5-kid-mode` | [#21](https://github.com/Silva3012/nextgen-minds/pull/21) | [s1.5-kid-mode](../slices/s1.5-kid-mode/) | Added after M1 |
-| S1.6 | Playwright smoke test | FE · CI | S1.5 | pr-open | `feature/s1.6-playwright-smoke` | [#22](https://github.com/Silva3012/nextgen-minds/pull/22) | [s1.6-playwright-smoke](../slices/s1.6-playwright-smoke/) | Approved 2026-12-10; adds `@playwright/test` |
+| S1.6 | Playwright smoke test | FE · CI | S1.5 | done | `feature/s1.6-playwright-smoke` | [#22](https://github.com/Silva3012/nextgen-minds/pull/22) | [s1.6-playwright-smoke](../slices/s1.6-playwright-smoke/) | Approved 2026-12-10; adds `@playwright/test` |
+| S2.1 | Child asks for a Quest | BE · FE | M1 | pr-open | `feature/s2.1-request-quest` | [#23](https://github.com/Silva3012/nextgen-minds/pull/23) | [s2.1-request-quest](../slices/s2.1-request-quest/) | Design screen 4; D-023, D-024 |
+| S2.2 | Child reviews the Quest and sends it to a parent | BE · FE | S2.1 | todo | | | | Design screen 5 |
+| S2.3 | Parent approves or rejects | BE · FE | S2.2 | todo | | | | Design screen 6 |
+| S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | todo | | | | D-025 |
 
-(Slices for M2–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
+(Slices for M3–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
 ## Blockers
 - None.
@@ -38,10 +42,11 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 ## Decisions pending (Proposed)
 - None.
 
-## Milestone exit check (M1)
+## Milestone exit check (M2)
 - [ ] All slices `done` (PRs merged into `develop`)
-- [ ] A child logs in with a PIN on a phone-width browser on staging
+- [ ] Sign-up → child → approved Quest takes a parent under 10 minutes on staging
 - [ ] CI green; staging deployment healthy
-- [ ] Ntsika sign-off → tag `m1-done` on `develop`
+- [ ] Ntsika sign-off → tag `m2-done` on `develop`
 
+M1 closed 2026-12-11: all slices merged (S1.1–S1.6), Ntsika checked staging and signed off. Tag `m1-done` waits for Ntsika.
 M0 closed 2026-12-09: eval 17/20 = 85% (bar 80%); human ratings waived by Ntsika; PR #16 (generator v2) merged. Tag `m0-done` waits for Ntsika.

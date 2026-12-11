@@ -32,3 +32,6 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-020 | [Data protection keys](D-020-data-protection-keys.md) | Sign-in cookie keys stored in PostgreSQL so sign-ins survive scale-to-zero | Accepted |
 | D-021 | [Local migrations](D-021-local-migrations.md) | `Database:MigrateOnStartup` also on in Development, so local runs create the schema | Accepted |
 | D-022 | [Field-level error codes](D-022-field-error-codes.md) | 400s carry machine codes in a `fieldCodes` extension, never inside message text | Accepted |
+| D-023 | [Quest storage](D-023-quest-storage.md) | A Quest is one row with filter columns plus the whole Quest as versioned `jsonb` | Accepted |
+| D-024 | [AI cost limits](D-024-ai-cost-limits.md) | 5 Quest requests per child per day and a monthly US$ cap from `AiCallLog` | Accepted |
+| D-025 | [Quest library sharing](D-025-quest-library-sharing.md) | The library reuses only approved Quests made from picked interests, never free text | Accepted |

@@ -12,6 +12,12 @@ param postgresAdminLogin string
 @secure()
 param postgresAdminPassword string
 
+@secure()
+param anthropicApiKey string
+
+@description('Most the Anthropic calls may cost in one UTC month, in US dollars (D-024). New Quest requests are refused above it.')
+param questMonthlyCostCapUsd int = 5
+
 var apiAppName = 'ca-ngm-api-staging'
 var webAppName = 'ca-ngm-web-staging'
 
@@ -66,6 +72,10 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
           #disable-next-line use-secure-value-for-secure-inputs
           value: postgresConnection
         }
+        {
+          name: 'anthropic-api-key'
+          value: anthropicApiKey
+        }
       ]
     }
     template: {
@@ -81,6 +91,10 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
             { name: 'ConnectionStrings__Postgres', secretRef: 'postgres-connection' }
             { name: 'ASPNETCORE_ENVIRONMENT', value: 'Staging' }
             { name: 'ASPNETCORE_HTTP_PORTS', value: '8080' }
+            // Staging always uses the real generator; "Fake" is refused outside Development.
+            { name: 'Ai__Provider', value: 'Anthropic' }
+            { name: 'Ai__Anthropic__ApiKey', secretRef: 'anthropic-api-key' }
+            { name: 'QuestLimits__MonthlyCostCapUsd', value: string(questMonthlyCostCapUsd) }
           ]
         }
       ]

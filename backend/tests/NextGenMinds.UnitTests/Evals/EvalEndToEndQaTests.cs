@@ -270,7 +270,7 @@ public sealed class EvalEndToEndQaTests : IDisposable
     }
 
     [Fact]
-    public void LoggerAiCallLogger_RejectedCall_LogsCodesOnlyNoQuestTextOrPrompt()
+    public async Task LoggerAiCallLogger_RejectedCall_LogsCodesOnlyNoQuestTextOrPrompt()
     {
         var sink = new CapturingLogger<LoggerAiCallLogger>();
         var call = new AiCallRecord(AiPurposes.QuestGeneration, "v1", "m", 1, 2, 0.001m, TimeSpan.FromMilliseconds(5), AiCallOutcomes.Rejected)
@@ -278,7 +278,7 @@ public sealed class EvalEndToEndQaTests : IDisposable
             RejectionCodes = ["request.minutesChanged"],
         };
 
-        new LoggerAiCallLogger(sink).Log(call);
+        await new LoggerAiCallLogger(sink).LogAsync(call, CancellationToken.None);
 
         var line = Assert.Single(sink.Lines);
         Assert.Contains("request.minutesChanged", line, StringComparison.Ordinal);

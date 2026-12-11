@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Families.Children;
+using NextGenMinds.Api.Modules.Insights;
 using NextGenMinds.Api.Modules.Quests;
-using NextGenMinds.Api.Shared.Ai;
+using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Shared.Health;
 using NextGenMinds.Api.Shared.Persistence;
 
@@ -17,9 +18,12 @@ builder.Services.AddOptions<DatabaseOptions>()
     .ValidateOnStart();
 builder.Services.AddScoped<IDatabaseProbe, DatabaseProbe>();
 builder.Services.AddScoped<HealthService>();
-builder.Services.AddAnthropicAi(builder.Configuration);
+// The database logger goes first: AddAnthropicAi keeps a logger that is already registered.
+builder.Services.AddInsightsModule();
+builder.Services.AddQuestAiProvider(builder.Configuration, builder.Environment);
 builder.Services.AddFamiliesModule();
 builder.Services.AddQuestsModule(builder.Configuration);
+builder.Services.AddQuestRequests(builder.Configuration);
 
 var app = builder.Build();
 
@@ -33,6 +37,7 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapHealthEndpoints();
 app.MapFamiliesEndpoints();
+app.MapQuestRequestEndpoints();
 
 app.Run();
 

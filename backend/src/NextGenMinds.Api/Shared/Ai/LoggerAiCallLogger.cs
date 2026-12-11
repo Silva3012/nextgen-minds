@@ -5,7 +5,8 @@ namespace NextGenMinds.Api.Shared.Ai;
 /// <summary>v1 <see cref="IAiCallLogger"/>: one structured log entry per call.</summary>
 public sealed partial class LoggerAiCallLogger(ILogger<LoggerAiCallLogger> logger) : IAiCallLogger
 {
-    public void Log(AiCallRecord call) =>
+    public Task LogAsync(AiCallRecord call, CancellationToken cancellationToken)
+    {
         LogCall(
             call.Purpose,
             call.PromptVersion,
@@ -16,6 +17,8 @@ public sealed partial class LoggerAiCallLogger(ILogger<LoggerAiCallLogger> logge
             (long)call.Latency.TotalMilliseconds,
             call.Outcome,
             call.RejectionCodes);
+        return Task.CompletedTask;
+    }
 
     [LoggerMessage(
         Level = LogLevel.Information,

@@ -39,7 +39,7 @@ public sealed partial class QuestGenerationPipeline(
         var review = await safetyReviewer.ReviewAsync(draft.Value.Json, _ruleValues, cancellationToken);
         if (review.IsFailure)
         {
-            callLogger.Log(review.Error.Call);
+            await callLogger.LogAsync(review.Error.Call, cancellationToken);
             LogFailed(QuestGenerationErrorCodes.ProviderFailed);
             return FailQuest(
                 QuestGenerationErrorCodes.ProviderFailed,
@@ -50,7 +50,7 @@ public sealed partial class QuestGenerationPipeline(
         var verdict = review.Value.Value;
         if (!verdict.Safe || verdict.Concerns.Count > 0)
         {
-            callLogger.Log(review.Value.Call with { Outcome = AiCallOutcomes.Unsafe });
+            await callLogger.LogAsync(review.Value.Call with { Outcome = AiCallOutcomes.Unsafe }, cancellationToken);
             LogFailed(QuestGenerationErrorCodes.Unsafe);
             return FailQuest(
                 QuestGenerationErrorCodes.Unsafe,
@@ -58,7 +58,7 @@ public sealed partial class QuestGenerationPipeline(
                 verdict.Concerns.Count > 0 ? verdict.Concerns : ["The safety review marked the Quest as not safe."]);
         }
 
-        callLogger.Log(review.Value.Call);
+        await callLogger.LogAsync(review.Value.Call, cancellationToken);
         LogGenerated();
         return Result<Quest, QuestGenerationFailure>.Success(draft.Value.Quest);
     }
@@ -76,7 +76,7 @@ public sealed partial class QuestGenerationPipeline(
             if (reply.IsFailure)
             {
                 // A timeout or provider error uses up the attempt; the next one retries the same request.
-                callLogger.Log(reply.Error.Call);
+                await callLogger.LogAsync(reply.Error.Call, cancellationToken);
                 providerReasons.Add($"Attempt {attempt}: {reply.Error.Reason}");
                 continue;
             }
@@ -88,15 +88,15 @@ public sealed partial class QuestGenerationPipeline(
             var errors = validation.IsSuccess ? fidelityCheck.Check(request, validation.Value) : validation.Error;
             if (errors.Count == 0)
             {
-                callLogger.Log(reply.Value.Call);
+                await callLogger.LogAsync(reply.Value.Call, cancellationToken);
                 return Result<ValidDraft, QuestGenerationFailure>.Success(new ValidDraft(json, validation.Value));
             }
 
-            callLogger.Log(reply.Value.Call with
+            await callLogger.LogAsync(reply.Value.Call with
             {
                 Outcome = AiCallOutcomes.Rejected,
                 RejectionCodes = errors.Select(error => error.Code).Distinct().ToList(),
-            });
+            }, cancellationToken);
             rejected = new RejectedDraft(json, errors.Select(Describe).ToList());
         }
 
