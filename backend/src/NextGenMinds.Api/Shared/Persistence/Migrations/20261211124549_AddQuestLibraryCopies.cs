@@ -38,6 +38,10 @@ public partial class AddQuestLibraryCopies : Migration
             schema: "quests",
             table: "Quests",
             column: "Status");
+
+        // Status is stored as text. Quests approved before this column existed get the best date we have.
+        migrationBuilder.Sql(
+            "UPDATE quests.\"Quests\" SET \"ApprovedAt\" = COALESCE(\"SentAt\", \"CreatedAt\") WHERE \"Status\" = 'Approved';");
     }
 
     /// <inheritdoc />

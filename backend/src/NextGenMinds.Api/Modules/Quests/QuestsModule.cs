@@ -63,6 +63,7 @@ public static class QuestsModule
         services.AddScoped<QuestReviewService>();
         services.AddScoped<ApprovalService>();
         services.AddScoped<QuestLibrary>();
+        services.AddScoped<DailyRequestLimit>();
         services.AddScoped<QuestLibraryService>();
         services.AddScoped<QuestRequestProcessor>();
         services.AddHostedService<QuestGenerationWorker>();

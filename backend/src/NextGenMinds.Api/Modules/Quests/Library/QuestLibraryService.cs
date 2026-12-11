@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
+using NextGenMinds.Api.Modules.Quests.Persistence;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Shared.Outcomes;
@@ -20,7 +20,7 @@ internal sealed partial class QuestLibraryService(
     QuestLibrary library,
     QuestParser parser,
     IQuestValidator questValidator,
-    IOptions<QuestLimitsOptions> limits,
+    DailyRequestLimit dailyLimit,
     TimeProvider timeProvider,
     ILogger<QuestLibraryService> logger)
 {
@@ -85,11 +85,7 @@ internal sealed partial class QuestLibraryService(
         }
 
         var now = timeProvider.GetUtcNow();
-        var today = QuestLimitWindows.DayStart(now);
-        var askedToday = await db.QuestRequests
-            .AsNoTracking()
-            .CountAsync(r => r.ChildId == childId && r.CreatedAt >= today, cancellationToken);
-        if (askedToday >= limits.Value.RequestsPerChildPerDay)
+        if (await dailyLimit.IsReachedAsync(childId, now, cancellationToken))
         {
             return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.DailyLimit);
         }
@@ -144,7 +140,11 @@ internal sealed partial class QuestLibraryService(
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: QuestsModelConfiguration.LibraryCopyIndexName,
+        })
         {
             // Two taps at once: the other copy won, so this child already has one and the match no longer holds.
             db.ChangeTracker.Clear();
