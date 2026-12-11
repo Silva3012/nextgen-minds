@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Modules.Quests.Generation.Development;
 using NextGenMinds.Api.Modules.Quests.Requests;
@@ -59,6 +60,7 @@ public static class QuestsModule
         services.AddSingleton<IQuestJobDispatcher>(sp => sp.GetRequiredService<QuestJobChannel>());
         services.AddScoped<QuestRequestService>();
         services.AddScoped<QuestReviewService>();
+        services.AddScoped<ApprovalService>();
         services.AddScoped<QuestRequestProcessor>();
         services.AddHostedService<QuestGenerationWorker>();
         return services;

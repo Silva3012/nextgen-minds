@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Insights;
+using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Quests;
+using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Shared.Health;
@@ -23,6 +25,7 @@ builder.Services.AddScoped<HealthService>();
 builder.Services.AddInsightsModule();
 builder.Services.AddQuestAiProvider(builder.Configuration, builder.Environment);
 builder.Services.AddFamiliesModule();
+builder.Services.AddMissionsModule();
 builder.Services.AddQuestsModule(builder.Configuration);
 builder.Services.AddQuestRequests(builder.Configuration);
 
@@ -40,6 +43,7 @@ app.MapHealthEndpoints();
 app.MapFamiliesEndpoints();
 app.MapQuestRequestEndpoints();
 app.MapQuestEndpoints();
+app.MapApprovalEndpoints();
 
 app.Run();
 
