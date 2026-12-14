@@ -84,13 +84,13 @@ public sealed class AnthropicAdaptersTests
     }
 
     [Fact]
-    public void Create_CommittedSchema_RequiresCoachQuestionAndDropsMaxLengthButKeepsTheKeyPattern()
+    public void Create_CommittedSchema_RequiresCoachQuestionAndDropsStringConstraints()
     {
         var mission = QuestOutputSchema.Create("en")["properties"]!["missions"]!["items"]!;
 
         Assert.Contains("coachQuestion", mission["required"]!.AsArray().Select(n => n!.GetValue<string>()));
         Assert.Null(mission["properties"]!["key"]!["maxLength"]);
-        Assert.Equal(MissionKeyFormat.Pattern, mission["properties"]!["key"]!["pattern"]!.GetValue<string>());
+        Assert.Null(mission["properties"]!["key"]!["pattern"]);
     }
 
     [Fact]

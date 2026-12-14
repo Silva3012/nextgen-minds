@@ -6,8 +6,9 @@ namespace NextGenMinds.Api.Shared.Ai.Anthropic;
 /// <summary>
 /// The committed Quest JSON Schema (<c>backend/schemas/quest.v2.schema.json</c>, copied to the build output),
 /// adjusted for the provider: no <c>$schema</c>/<c>title</c> keywords, an explicit <c>type</c> on every enum,
-/// no <c>maxLength</c> (structured output does not accept string length limits; the key <c>pattern</c> keeps the same limit
-/// and the validator checks both), and the language narrowed to the one the request asks for.
+/// no <c>maxLength</c> or <c>pattern</c> (structured output limits string constraints, and a rejected schema costs a paid
+/// call; prompt v3 states the key format and <c>MissionKeyRule</c> enforces it), and the language narrowed to the one the
+/// request asks for.
 /// </summary>
 internal static class QuestOutputSchema
 {
@@ -20,7 +21,7 @@ internal static class QuestOutputSchema
         root.Remove("$schema");
         root.Remove("title");
         AddEnumTypes(root);
-        RemoveMaxLength(root);
+        RemoveStringConstraints(root);
 
         if (root["properties"]?["language"] is JsonObject languageProperty)
         {
@@ -32,22 +33,23 @@ internal static class QuestOutputSchema
 
     private static string DefaultPath => Path.Combine(AppContext.BaseDirectory, "schemas", "quest.v2.schema.json");
 
-    private static void RemoveMaxLength(JsonNode? node)
+    private static void RemoveStringConstraints(JsonNode? node)
     {
         switch (node)
         {
             case JsonObject obj:
                 obj.Remove("maxLength");
+                obj.Remove("pattern");
                 foreach (var (_, child) in obj.ToList())
                 {
-                    RemoveMaxLength(child);
+                    RemoveStringConstraints(child);
                 }
 
                 break;
             case JsonArray array:
                 foreach (var child in array)
                 {
-                    RemoveMaxLength(child);
+                    RemoveStringConstraints(child);
                 }
 
                 break;
