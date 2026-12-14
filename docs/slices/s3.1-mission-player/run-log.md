@@ -18,3 +18,7 @@ M2 signed off (Ntsika, 2026-12-14). M3 plan approved by card with coach question
 - Player: header + progress bar + Save and exit; pillar tag, title, Listen to the steps, numbered steps; side panel with evidence prompt, minutes, Finish mission; pillar strip; finished screen. Every outcome refetches.
 - Home: server-fetched Current project card (failure/204 → today's Home). Project page: Approved → Start missions (note now "Your parent said yes!").
 - Lint, typecheck, format, build clean; Vitest 132; e2e 6/6 (new `s3.1-mission-player.spec.ts`).
+
+## 2026-12-14 — QA (PASS)
+- All criteria pass; no defects. Added: `MissionsModuleBoundaryTests` (Missions never reads `quests.*`), `s3.1-mission-player-extras.spec.ts` (double tap, reload after finish, bad id, 44 px targets, stubbed read-aloud), `getCurrentAssignment.test.ts` (Home never breaks).
+- 515 unit + 246 integration; Vitest 136; e2e 8/8.
