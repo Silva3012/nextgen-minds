@@ -120,7 +120,7 @@ public sealed class QuestParserTests
     }
 
     [Theory]
-    [InlineData(2)]
+    [InlineData(3)]
     [InlineData(0)]
     public void Parse_UnsupportedSchemaVersion_ReturnsOnlyUnsupportedVersion(int version)
     {
