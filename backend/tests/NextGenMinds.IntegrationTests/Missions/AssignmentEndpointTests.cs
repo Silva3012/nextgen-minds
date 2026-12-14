@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using NextGenMinds.Api.Modules.Quests;
+using NextGenMinds.Api.Modules.Quests.Model;
 using NextGenMinds.IntegrationTests.Families;
 using NextGenMinds.IntegrationTests.Portfolio;
 using NextGenMinds.IntegrationTests.Quests;
@@ -92,6 +94,39 @@ public sealed class AssignmentEndpointTests(QuestRequestApiFixture fixture) : IC
         });
         Assert.Equal("Now", States(view)[0]);
         Assert.All(States(view).Skip(1), s => Assert.Equal("Next", s));
+    }
+
+    [Fact]
+    public async Task Get_SchemaV2Quest_ShowsItsOwnCoachQuestionOnEveryMission()
+    {
+        var child = await _fixture.NewChildAsync();
+        var (questId, assignmentId) = await NewAssignmentAsync(child);
+
+        var missions = Missions(await ViewAsync(child.Client, assignmentId));
+
+        Assert.Equal(2, await _fixture.ScalarAsync<int>($"""SELECT "SchemaVersion" FROM quests."Quests" WHERE "Id" = '{questId}'"""));
+        var questions = missions.Select(m => m.GetProperty("coachQuestion").GetString()!).ToList();
+        Assert.All(questions, q => Assert.EndsWith("?", q, StringComparison.Ordinal));
+        Assert.Equal(missions.Count, questions.Distinct().Count());
+        var fallbacks = Enum.GetValues<Pillar>().Select(CoachFallback.For).ToHashSet();
+        Assert.All(questions, q => Assert.DoesNotContain(q, fallbacks));
+    }
+
+    [Fact]
+    public async Task Get_SchemaV1Quest_ShowsTheFixedQuestionForEachPillar()
+    {
+        var child = await _fixture.NewChildAsync();
+        _fixture.Generator.AnswerWithSchemaV1();
+        var (questId, assignmentId) = await NewAssignmentAsync(child);
+
+        var missions = Missions(await ViewAsync(child.Client, assignmentId));
+
+        Assert.Equal(1, await _fixture.ScalarAsync<int>($"""SELECT "SchemaVersion" FROM quests."Quests" WHERE "Id" = '{questId}'"""));
+        Assert.All(missions, m =>
+        {
+            var pillar = Enum.Parse<Pillar>(m.GetProperty("pillar").GetString()!);
+            Assert.Equal(CoachFallback.For(pillar), m.GetProperty("coachQuestion").GetString());
+        });
     }
 
     [Fact]

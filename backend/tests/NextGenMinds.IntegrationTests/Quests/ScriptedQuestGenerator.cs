@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text.Json.Nodes;
 using NextGenMinds.Api.Modules.Quests.Generation.Development;
 using NextGenMinds.Api.Shared.Ai;
 using NextGenMinds.Api.Shared.Outcomes;
@@ -32,6 +33,22 @@ internal sealed class ScriptedQuestGenerator : IQuestGenerator
         Seen.Enqueue(request);
         return Behavior is null ? _default.GenerateAsync(request, cancellationToken) : Behavior(request);
     }
+
+    /// <summary>
+    /// Makes the generator answer with a schema v1 Quest (no coach questions), like every Quest made before S3.3.
+    /// </summary>
+    public void AnswerWithSchemaV1() => Behavior = async request =>
+    {
+        var reply = await Default(request);
+        var quest = JsonNode.Parse(reply.Value.Value)!.AsObject();
+        quest["schemaVersion"] = 1;
+        foreach (var mission in quest["missions"]!.AsArray())
+        {
+            mission!.AsObject().Remove("coachQuestion");
+        }
+
+        return Result<AiOutput<string>, AiFailure>.Success(reply.Value with { Value = quest.ToJsonString() });
+    };
 
     public static Result<AiOutput<string>, AiFailure> ProviderTimeout() =>
         Result<AiOutput<string>, AiFailure>.Failure(new AiFailure(
