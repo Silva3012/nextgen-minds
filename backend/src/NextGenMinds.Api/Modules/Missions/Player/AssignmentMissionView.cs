@@ -11,4 +11,5 @@ public sealed record AssignmentMissionView(
     IReadOnlyList<string> Steps,
     string EvidencePrompt,
     int Minutes,
+    string CoachQuestion,
     MissionState State);

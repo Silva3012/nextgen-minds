@@ -1,4 +1,5 @@
 using NextGenMinds.Api.Modules.Quests.Model;
+using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Shared.Ai;
 
 namespace NextGenMinds.Api.Modules.Quests.Generation.Development;
@@ -15,7 +16,7 @@ internal static class DevelopmentQuestFactory
         var minutes = Math.Max(1, request.MinutesPerSession / 2);
 
         return new Quest(
-            SchemaVersion: 1,
+            SchemaVersion: QuestParser.CurrentSchemaVersion,
             Title: sample.Title,
             DrivingQuestion: sample.DrivingQuestion,
             AgeBand: request.AgeBand,
@@ -28,7 +29,7 @@ internal static class DevelopmentQuestFactory
             AdultSteps: sample.AdultSteps,
             SafetyNotes: sample.SafetyNotes,
             Missions: [.. sample.Missions.Select((m, i) =>
-                new Mission($"m{i + 1}", i + 1, m.Pillar, m.Title, m.Steps, m.EvidencePrompt, m.Skills, minutes))],
+                new Mission($"m{i + 1}", i + 1, m.Pillar, m.Title, m.Steps, m.EvidencePrompt, m.Skills, minutes, m.CoachQuestion))],
             Show: sample.Show);
     }
 }
