@@ -31,7 +31,7 @@ public sealed class AzureEvidenceStorage : IEvidenceStorage, IDisposable
     public async Task<UploadGrant> CreateUploadUrlAsync(string blobName, DateTimeOffset now, CancellationToken cancellationToken)
     {
         await PrepareAsync(cancellationToken);
-        var expires = now + _linkLifetime;
+        var expires = WholeSeconds(now + _linkLifetime); // a SAS holds whole seconds; report exactly what it says
         var sas = new BlobSasBuilder(BlobSasPermissions.Create | BlobSasPermissions.Write, expires)
         {
             BlobContainerName = _container.Name,
@@ -111,4 +111,6 @@ public sealed class AzureEvidenceStorage : IEvidenceStorage, IDisposable
             _prepareLock.Release();
         }
     }
+
+    private static DateTimeOffset WholeSeconds(DateTimeOffset value) => value.AddTicks(-(value.Ticks % TimeSpan.TicksPerSecond));
 }
