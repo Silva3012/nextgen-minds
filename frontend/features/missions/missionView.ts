@@ -73,10 +73,11 @@ export function stripLabel(mission: AssignmentMission): string {
     return `${mission.pillar} ${mission.state.toLowerCase()}`;
 }
 
-/** What the speaker reads: the title, then each numbered step. */
+/** What the speaker reads: the title, each numbered step, then the coach question. */
 export function speechText(mission: AssignmentMission): string {
     const steps = mission.steps.map((s, i) => `Step ${i + 1}. ${s}`);
-    return [mission.title, ...steps].join(". ").replace(/\.\./g, ".");
+    const think = `Think about this: ${mission.coachQuestion}`;
+    return [mission.title, ...steps, think].join(". ").replace(/\.\./g, ".");
 }
 
 /** A kind line for the minutes, e.g. "About 20 minutes". */

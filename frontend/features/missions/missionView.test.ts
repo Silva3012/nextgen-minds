@@ -26,6 +26,7 @@ function mission(
         steps: ["Do this.", "Then that"],
         evidencePrompt: "Tell us.",
         minutes: 20,
+        coachQuestion: "Why does it work?",
         state,
     };
 }
@@ -74,9 +75,9 @@ describe("missionView", () => {
         expect(stripLabel(mission(3, "Next", "Show"))).toBe("Show next");
     });
 
-    it("builds the read-aloud text from the title and numbered steps", () => {
+    it("builds the read-aloud text from the title, numbered steps and the coach question", () => {
         expect(speechText(mission(1, "Now"))).toBe(
-            "Mission 1 title. Step 1. Do this. Step 2. Then that",
+            "Mission 1 title. Step 1. Do this. Step 2. Then that. Think about this: Why does it work?",
         );
     });
 

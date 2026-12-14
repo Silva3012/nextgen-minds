@@ -11,16 +11,24 @@ export function MissionList({
                 return (
                     <li
                         key={mission.key}
-                        className="flex items-center gap-4 rounded-card-sm bg-surface px-[18px] py-3.5"
+                        className="flex flex-col gap-2 rounded-card-sm bg-surface px-[18px] py-3.5"
                     >
-                        <span
-                            className={`w-[76px] shrink-0 rounded-full px-2 py-1 text-center text-xs font-bold ${tag.className}`}
-                        >
-                            {tag.label}
-                        </span>
-                        <span className="min-w-0 text-base">
-                            {mission.title}
-                        </span>
+                        <div className="flex items-center gap-4">
+                            <span
+                                className={`w-[76px] shrink-0 rounded-full px-2 py-1 text-center text-xs font-bold ${tag.className}`}
+                            >
+                                {tag.label}
+                            </span>
+                            <span className="min-w-0 text-base">
+                                {mission.title}
+                            </span>
+                        </div>
+                        <p className="text-sm text-muted">
+                            <span className="font-semibold">
+                                Coach question:
+                            </span>{" "}
+                            {mission.coachQuestion}
+                        </p>
                     </li>
                 );
             })}

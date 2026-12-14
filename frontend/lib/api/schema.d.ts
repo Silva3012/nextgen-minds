@@ -508,6 +508,7 @@ export interface components {
             title: string;
             /** Format: int32 */
             minutes: number | string;
+            coachQuestion: string;
         };
         AssignmentLookup: {
             /** Format: uuid */
@@ -523,6 +524,7 @@ export interface components {
             evidencePrompt: string;
             /** Format: int32 */
             minutes: number | string;
+            coachQuestion: string;
             state: components["schemas"]["MissionState"];
         };
         /** @enum {unknown} */
@@ -671,6 +673,7 @@ export interface components {
             title: string;
             /** Format: int32 */
             minutes: number | string;
+            coachQuestion: string;
         };
         QuestRequestCreated: {
             /** Format: uuid */
