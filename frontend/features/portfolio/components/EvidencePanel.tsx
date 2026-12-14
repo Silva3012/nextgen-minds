@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { photoHint, canAddMore } from "../evidenceView";
 import { problemOf } from "../evidenceProblems";
 import { useMissionEvidence } from "../hooks/useMissionEvidence";
@@ -22,6 +23,13 @@ export function EvidencePanel({
     const query = useMissionEvidence(assignmentId, missionKey);
     const upload = useUploadEvidence(assignmentId, missionKey);
     const remove = useRemoveEvidence(assignmentId, missionKey);
+    // Ask for fresh links at most once per answer from the API, so a storage outage cannot loop.
+    const refreshedFor = useRef<number | null>(null);
+    const refreshLinks = () => {
+        if (refreshedFor.current === query.dataUpdatedAt) return;
+        refreshedFor.current = query.dataUpdatedAt;
+        void query.refetch();
+    };
 
     if (query.isPending)
         return (
@@ -84,7 +92,7 @@ export function EvidencePanel({
                 items={items}
                 removing={remove.isPending ? remove.variables : undefined}
                 onRemove={(id) => remove.mutate(id)}
-                onExpired={() => void query.refetch()}
+                onExpired={refreshLinks}
             />
             {remove.isError ? (
                 <p role="alert" className="text-sm text-warning">
