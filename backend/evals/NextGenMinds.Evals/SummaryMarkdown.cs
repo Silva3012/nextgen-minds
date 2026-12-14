@@ -49,6 +49,7 @@ internal static class SummaryMarkdown
             text.AppendLine();
         }
 
+        AppendCoachQuestions(text, summary.CoachQuestions);
         AppendFailures(text, summary);
 
         text.AppendLine("## Cost and time").AppendLine();
@@ -77,6 +78,17 @@ internal static class SummaryMarkdown
         }
 
         return text.ToString();
+    }
+
+    private static void AppendCoachQuestions(StringBuilder text, CoachQuestionSummary coach)
+    {
+        text.AppendLine("## Coach questions").AppendLine();
+        text.AppendLine(CultureInfo.InvariantCulture, $"- Coach-question pass rate, first attempt (no `coach.*` rejection): {Count(coach.FirstAttemptPassed, coach.FirstAttemptRequests)} = {Percent(coach.FirstAttemptPassRate)}; the bar is {Percent(coach.Bar)}.");
+        text.AppendLine(CultureInfo.InvariantCulture, $"- Quests returned with a coach question on every mission: {Count(coach.QuestsWithEveryQuestion, coach.QuestsReturned)} = {Percent(coach.FinalPassRate)}");
+        text.AppendLine(coach.RejectionCodes.Count == 0
+            ? "- Coach rules broken: none."
+            : "- Coach rules broken (drafts): " + string.Join(", ", coach.RejectionCodes.Select(pair => $"`{pair.Key}` x{pair.Value}")));
+        text.AppendLine("- Read the questions themselves in `quests/<id>.md`. The rules check the shape, not whether the question is a good one.").AppendLine();
     }
 
     private static void AppendFailures(StringBuilder text, EvalSummary summary)

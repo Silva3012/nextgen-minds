@@ -55,6 +55,7 @@ internal static class SummaryBuilder
                 .Select(outcome => new SafetyFlag(outcome.Request.Id, outcome.Failure!.Reasons))
                 .ToList(),
             FidelityFailures(outcomes),
+            Coach(outcomes),
             new CostSummary(
                 totalCost,
                 passed > 0 ? totalCost / passed : null,
@@ -100,6 +101,34 @@ internal static class SummaryBuilder
                     .OrderByDescending(codeGroup => codeGroup.Count())
                     .ThenBy(codeGroup => codeGroup.Key, StringComparer.Ordinal)
                     .ToDictionary(codeGroup => codeGroup.Key, codeGroup => codeGroup.Count()));
+
+    private static CoachQuestionSummary Coach(IReadOnlyList<RequestOutcome> outcomes)
+    {
+        const string prefix = "coach.";
+        var firstDrafts = outcomes
+            .Select(outcome => outcome.Attempts.Count > 0 ? outcome.Attempts[0] : null)
+            .Where(call => call is not null && call.Outcome is AiCallOutcomes.Succeeded or AiCallOutcomes.Rejected)
+            .ToList();
+        var firstPassed = firstDrafts.Count(call => !call!.RejectionCodes.Any(code => code.StartsWith(prefix, StringComparison.Ordinal)));
+        var returned = outcomes.Where(outcome => outcome.Quest is not null).ToList();
+        var complete = returned.Count(outcome => outcome.Quest!.Missions.All(mission => !string.IsNullOrWhiteSpace(mission.CoachQuestion)));
+
+        return new CoachQuestionSummary(
+            firstPassed,
+            firstDrafts.Count,
+            Rate(firstPassed, firstDrafts.Count),
+            complete,
+            returned.Count,
+            Rate(complete, returned.Count),
+            Bar,
+            outcomes
+                .SelectMany(outcome => outcome.Attempts)
+                .SelectMany(call => call.RejectionCodes.Where(code => code.StartsWith(prefix, StringComparison.Ordinal)).Distinct())
+                .GroupBy(code => code, StringComparer.Ordinal)
+                .OrderByDescending(group => group.Count())
+                .ThenBy(group => group.Key, StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.Count()));
+    }
 
     private static List<FidelityFailure> FidelityFailures(IReadOnlyList<RequestOutcome> outcomes) =>
         outcomes
