@@ -24,3 +24,7 @@ PR #28 (S3.2) merged. D-027: coach questions written with the Quest (generator v
 ## 2026-12-14 — QA (PASS)
 - All criteria pass; no defects. Added `CoachQuestionFallbackQaTests` (v1 review fallback, library copy of a v1 Quest, blank stored question), `NoNewAiCallPathTests` (only the generator and safety reviewer call the provider), "address" false-positive pinned + innocent-word cases, `s3.3-coach-read-aloud.spec.ts`.
 - 678 unit + 316 integration; Vitest 171; e2e 11/11. Eval still to be run by Ntsika.
+
+## 2026-12-14 — review (CHANGES REQUESTED)
+- Blocker: generation accepts a v1-shaped draft (no coach questions) and stores it as v1. Fix in the generation path only (RequestFidelityCheck, `schema.unsupportedVersion`), not the shared validator (library re-validates v1). v1 fallback tests must seed real v1 rows; remove `AnswerWithSchemaV1`.
+- Taking minors: yes/no negative contractions + one leading filler word; personal-detail gaps ("yourself", "your house", "your street", "go to school", "'s name") with tests; string constraints removed only on `type: string` nodes; eval coach first-attempt rate ignores unparsed drafts; `parentLogsIn` helper; `expect.poll` in the read-aloud spec.

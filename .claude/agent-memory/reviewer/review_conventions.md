@@ -49,3 +49,11 @@ S3.2 additions (2026-12-14):
 - Evidence limits/confirm/delete run without a transaction (over-by-one and "last item deleted twice" races possible); same non-blocking stance as the daily limit.
 - Azurite image is unpinned in CI and Testcontainers; suggest pinning.
 - appsettings.Development.json was once overwritten by the backend agent (fixed in 38ff49c); always diff it against develop.
+
+S3.3 additions (2026-12-14):
+- QuestParser reads v1 and v2 (CurrentSchemaVersion=2). The shared IQuestValidator is also used by QuestLibraryService to re-check v1 library candidates, so a "must be current version" check belongs in the generation path (pipeline / RequestFidelityCheck), never in the shared validator.
+- Flagged BLOCKING in S3.3: generation pipeline accepted schemaVersion 1 drafts (no coach questions); tests used `ScriptedQuestGenerator.AnswerWithSchemaV1()` to make v1 Quests through the pipeline. Check the fix and that v1 test rows are seeded directly.
+- Coach fallback lives in Quests (`CoachFallback.For(mission)`), applied in QuestMissions, ApprovalMapper, QuestViewMapper; blank stored question also falls back. Accepted placement.
+- Safety review stays v2 (reviews the whole Quest JSON, item 10 covers personal data). Accepted.
+- Provider schema (QuestOutputSchema) strips maxLength/pattern; MissionKeyRule enforces key format. Accepted.
+- Known rule gaps (non-blocking): yes/no openers miss negative contractions ("isn't", "don't") and lead-ins ("So, is..."); personal-detail scan misses "photo of yourself" (regex word boundary), "your house", other people's names; English-only lists and fallbacks.
