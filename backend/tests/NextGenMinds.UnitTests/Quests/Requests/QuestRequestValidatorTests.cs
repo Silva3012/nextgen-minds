@@ -1,10 +1,11 @@
 using NextGenMinds.Api.Modules.Quests.Requests;
+using NextGenMinds.Api.Shared.Safety;
 
 namespace NextGenMinds.UnitTests.Quests.Requests;
 
 public sealed class QuestRequestValidatorTests
 {
-    private readonly QuestRequestValidator _validator = new(new NoticedTextScreen(QuestFixtures.Data));
+    private readonly QuestRequestValidator _validator = new(new BlockedTermScreen(QuestFixtures.Data.BlockedTerms));
 
     private static CreateQuestRequest Valid(
         string[]? interests = null,

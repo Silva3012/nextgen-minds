@@ -1,6 +1,6 @@
 using NextGenMinds.Api.Modules.Portfolio.Evidence;
 using NextGenMinds.Api.Modules.Portfolio.Model;
-using NextGenMinds.Api.Modules.Quests.Requests;
+using NextGenMinds.Api.Shared.Safety;
 using NextGenMinds.UnitTests.Quests;
 
 namespace NextGenMinds.UnitTests.Portfolio;
@@ -9,7 +9,7 @@ public sealed class EvidenceValidatorTests
 {
     private const long _megabyte = 1024 * 1024;
 
-    private readonly EvidenceValidator _validator = new(new ReflectionScreen(new NoticedTextScreen(QuestFixtures.Data)));
+    private readonly EvidenceValidator _validator = new(new ReflectionScreen(new BlockedTermScreen(QuestFixtures.Data.BlockedTerms)));
 
     private static UploadUrlRequest Upload(string? kind = "Photo", string? contentType = "image/jpeg", long size = 1000, string? key = "m1") =>
         new(Guid.NewGuid(), key, kind, contentType, size);

@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using NextGenMinds.Api.Modules.Quests.Model;
+using NextGenMinds.Api.Shared.Safety;
 
 namespace NextGenMinds.Api.Modules.Quests.Validation.Rules;
 

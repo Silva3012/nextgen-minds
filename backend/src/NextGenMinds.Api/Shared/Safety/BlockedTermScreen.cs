@@ -1,25 +1,24 @@
 using System.Text.RegularExpressions;
-using NextGenMinds.Api.Modules.Quests.Validation;
 
-namespace NextGenMinds.Api.Modules.Quests.Requests;
+namespace NextGenMinds.Api.Shared.Safety;
 
 /// <summary>
-/// Checks "something you noticed" against the blocked-activity terms before any AI call, with the same data and the same
-/// matching as <see cref="Validation.Rules.BlockedActivitiesRule"/>.
+/// Checks free text a child types (Quest "something you noticed", mission reflection) against the blocked-activity terms,
+/// with the same data and matching as the Quest rule <c>BlockedActivitiesRule</c>. A cross-module safety rule, so it lives in Shared.
 /// </summary>
-public sealed class NoticedTextScreen
+public sealed class BlockedTermScreen
 {
     private readonly IReadOnlyList<Regex> _blocked;
 
-    public NoticedTextScreen(QuestRuleData data)
+    public BlockedTermScreen(IEnumerable<string> blockedTerms)
     {
-        _blocked = data.BlockedTerms.Select(BlockedTermPattern.Create).ToList();
+        _blocked = blockedTerms.Select(BlockedTermPattern.Create).ToList();
     }
 
     /// <summary>True when the text names no blocked activity.</summary>
     public bool IsAllowed(string text)
     {
-        var scanned = TextAnalysis.NormaliseForScan(text);
+        var scanned = ScanText.NormaliseForScan(text);
         return !_blocked.Any(pattern => pattern.IsMatch(scanned));
     }
 }

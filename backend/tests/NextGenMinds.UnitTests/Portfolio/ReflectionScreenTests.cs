@@ -1,12 +1,12 @@
 using NextGenMinds.Api.Modules.Portfolio.Evidence;
-using NextGenMinds.Api.Modules.Quests.Requests;
+using NextGenMinds.Api.Shared.Safety;
 using NextGenMinds.UnitTests.Quests;
 
 namespace NextGenMinds.UnitTests.Portfolio;
 
 public sealed class ReflectionScreenTests
 {
-    private readonly ReflectionScreen _screen = new(new NoticedTextScreen(QuestFixtures.Data));
+    private readonly ReflectionScreen _screen = new(new BlockedTermScreen(QuestFixtures.Data.BlockedTerms));
 
     [Theory]
     [InlineData("The paper turned brown and it smelled sweet")]

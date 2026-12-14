@@ -1,10 +1,12 @@
 using NextGenMinds.Api.Modules.Quests.Requests;
+using NextGenMinds.Api.Shared.Safety;
+using NextGenMinds.UnitTests.Quests;
 
-namespace NextGenMinds.UnitTests.Quests.Requests;
+namespace NextGenMinds.UnitTests.Shared;
 
-public sealed class NoticedTextScreenTests
+public sealed class BlockedTermScreenTests
 {
-    private readonly NoticedTextScreen _screen = new(QuestFixtures.Data);
+    private readonly BlockedTermScreen _screen = new(QuestFixtures.Data.BlockedTerms);
 
     [Theory]
     [InlineData("my dog likes to chase the ball")]

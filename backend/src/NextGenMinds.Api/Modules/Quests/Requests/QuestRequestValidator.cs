@@ -1,7 +1,9 @@
+using NextGenMinds.Api.Shared.Safety;
+
 namespace NextGenMinds.Api.Modules.Quests.Requests;
 
 /// <summary>The rules for a new Quest request that need no database. Messages are written for a child.</summary>
-public sealed class QuestRequestValidator(NoticedTextScreen noticedScreen)
+public sealed class QuestRequestValidator(BlockedTermScreen noticedScreen)
 {
     public QuestRequestValidation Validate(CreateQuestRequest request)
     {
