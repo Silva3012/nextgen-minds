@@ -22,3 +22,7 @@ M2 signed off (Ntsika, 2026-12-14). M3 plan approved by card with coach question
 ## 2026-12-14 — QA (PASS)
 - All criteria pass; no defects. Added: `MissionsModuleBoundaryTests` (Missions never reads `quests.*`), `s3.1-mission-player-extras.spec.ts` (double tap, reload after finish, bad id, 44 px targets, stubbed read-aloud), `getCurrentAssignment.test.ts` (Home never breaks).
 - 515 unit + 246 integration; Vitest 136; e2e 8/8.
+
+## 2026-12-14 — review (APPROVE) and write-up
+- Reviewer: APPROVE, no blockers. Taken: `MissionKey` as `text` (AI keys have no schema max yet); Try again button styles; stale Finish error hidden; e2e helpers `childLogsIn`/`parentApprovesFirst`; sleep replaced by awaiting `/complete` responses. Left: `CompleteAsync` returns an unused Guid; `Pillar` shared from Quests model.
+- Write-up added.
