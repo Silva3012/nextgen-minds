@@ -20,7 +20,7 @@ public sealed class JuiceLabTests
     }
 
     [Fact]
-    public void AddQuestsModule_Always_RegistersAllEightRules()
+    public void AddQuestsModule_Always_RegistersAllThirteenRules()
     {
         var services = new ServiceCollection();
         services.AddQuestsModule(new ConfigurationBuilder().Build());
@@ -28,7 +28,7 @@ public sealed class JuiceLabTests
 
         var rules = provider.GetServices<IQuestRule>();
 
-        Assert.Equal(8, rules.Count());
+        Assert.Equal(13, rules.Count());
     }
 
     [Fact]

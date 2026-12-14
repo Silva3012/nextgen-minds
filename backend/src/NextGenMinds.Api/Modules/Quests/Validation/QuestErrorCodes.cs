@@ -31,5 +31,14 @@ public static class QuestErrorCodes
     public const string ReadingStepTooLong = "reading.stepTooLong";
     public const string ReadingSentenceTooLong = "reading.sentenceTooLong";
 
+    public const string SchemaInvalidMissionKey = "schema.invalidMissionKey";
+
+    public const string CoachBlank = "coach.blank";
+    public const string CoachNotOneQuestion = "coach.notOneQuestion";
+    public const string CoachTooManySentences = "coach.tooManySentences";
+    public const string CoachTooLong = "coach.tooLong";
+    public const string CoachYesNo = "coach.yesNo";
+    public const string CoachPersonalDetails = "coach.personalDetails";
+
     public const string LanguageMismatch = "language.mismatch";
 }

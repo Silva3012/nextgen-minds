@@ -43,7 +43,7 @@ internal static class QuestText
         return fields;
     }
 
-    /// <summary>Text the child reads: title, question, mission text and the Show plan.</summary>
+    /// <summary>Text the child reads: title, question, mission text (coach question included) and the Show plan.</summary>
     public static IReadOnlyList<TextField> ChildFacing(Quest quest)
     {
         var fields = new List<TextField>
@@ -59,6 +59,10 @@ internal static class QuestText
             fields.Add(new TextField($"missions[{i}].title", mission.Title));
             Add(fields, $"missions[{i}].steps", mission.Steps);
             fields.Add(new TextField($"missions[{i}].evidencePrompt", mission.EvidencePrompt));
+            if (mission.CoachQuestion is not null)
+            {
+                fields.Add(new TextField($"missions[{i}].coachQuestion", mission.CoachQuestion));
+            }
         }
 
         return fields;

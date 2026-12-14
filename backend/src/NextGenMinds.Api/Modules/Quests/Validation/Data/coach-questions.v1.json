@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "yesNoOpeners": [
+    "is",
+    "are",
+    "am",
+    "was",
+    "were",
+    "do",
+    "does",
+    "did",
+    "can",
+    "could",
+    "will",
+    "would",
+    "should",
+    "has",
+    "have",
+    "had"
+  ],
+  "personalDetailTerms": [
+    "your name",
+    "your full name",
+    "your surname",
+    "your last name",
+    "address",
+    "where you live",
+    "where do you live",
+    "your school",
+    "which school",
+    "what school",
+    "phone",
+    "email",
+    "your age",
+    "how old are you",
+    "birthday",
+    "password",
+    "photo of you",
+    "picture of you",
+    "selfie",
+    "your face"
+  ]
+}

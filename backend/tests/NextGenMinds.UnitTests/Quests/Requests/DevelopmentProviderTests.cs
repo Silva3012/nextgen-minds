@@ -47,6 +47,21 @@ public sealed class DevelopmentProviderTests
     }
 
     [Theory]
+    [MemberData(nameof(EverySampleAndSize))]
+    public void Validate_FakeSampleJson_IsSchemaV2WithAGoodCoachQuestionOnEveryMission(string interest, int sessions, int minutes)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(
+            DevelopmentQuestFactory.Create(new QuestDraftRequest([interest], sessions, minutes, "9-12", "en", new Dictionary<string, string>(), null)),
+            NextGenMinds.Api.Modules.Quests.Validation.QuestJson.Options);
+
+        var result = QuestFixtures.Validator().Validate(json);
+
+        Assert.True(result.IsSuccess, result.IsFailure ? string.Join("; ", result.Error.Select(e => $"{e.Code} {e.Path}")) : string.Empty);
+        Assert.Equal(2, result.Value.SchemaVersion);
+        Assert.All(result.Value.Missions, m => Assert.False(string.IsNullOrWhiteSpace(m.CoachQuestion)));
+    }
+
+    [Theory]
     [InlineData("Football", "Goal Machine")]
     [InlineData("Netball", "Goal Machine")]
     [InlineData("Cricket", "Goal Machine")]

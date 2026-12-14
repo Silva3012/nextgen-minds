@@ -22,7 +22,9 @@ public sealed class QuestRuleData
         IReadOnlyCollection<string> foodTerms,
         IReadOnlyCollection<string> allergyTerms,
         IReadOnlyCollection<string> englishFunctionWords,
-        IReadOnlyCollection<string> xhosaFunctionWords)
+        IReadOnlyCollection<string> xhosaFunctionWords,
+        IReadOnlyCollection<string> coachYesNoOpeners,
+        IReadOnlyCollection<string> coachPersonalDetailTerms)
     {
         MaterialAllowlist = materialAllowlist;
         BlockedTerms = blockedTerms;
@@ -32,6 +34,8 @@ public sealed class QuestRuleData
         AllergyTerms = allergyTerms;
         EnglishFunctionWords = englishFunctionWords;
         XhosaFunctionWords = xhosaFunctionWords;
+        CoachYesNoOpeners = coachYesNoOpeners;
+        CoachPersonalDetailTerms = coachPersonalDetailTerms;
     }
 
     public IReadOnlyCollection<string> MaterialAllowlist { get; }
@@ -53,12 +57,19 @@ public sealed class QuestRuleData
 
     public IReadOnlyCollection<string> XhosaFunctionWords { get; }
 
+    /// <summary>First words that make a yes/no question ("is", "do", "can" ...). A coach question must not start with one.</summary>
+    public IReadOnlyCollection<string> CoachYesNoOpeners { get; }
+
+    /// <summary>Phrases that ask a child for personal details ("your name", "address", "school" ...). A coach question must not use them.</summary>
+    public IReadOnlyCollection<string> CoachPersonalDetailTerms { get; }
+
     public static QuestRuleData LoadEmbedded()
     {
         var allowlist = Read<ItemsFile>("allowlist.v1.json");
         var blocked = Read<BlockedFile>("blocked-terms.v1.json");
         var food = Read<FoodFile>("food-terms.v1.json");
         var words = Read<FunctionWordsFile>("function-words.v1.json");
+        var coach = Read<CoachQuestionsFile>("coach-questions.v1.json");
 
         return new QuestRuleData(
             allowlist.Items,
@@ -68,7 +79,9 @@ public sealed class QuestRuleData
             food.FoodTerms,
             food.AllergyTerms,
             words.English,
-            words.IsiXhosa);
+            words.IsiXhosa,
+            coach.YesNoOpeners,
+            coach.PersonalDetailTerms);
     }
 
     private static T Read<T>(string fileName)
@@ -89,6 +102,8 @@ public sealed class QuestRuleData
         IReadOnlyList<string> KnifeCoverTerms);
 
     private sealed record FoodFile(int Version, IReadOnlyList<string> FoodTerms, IReadOnlyList<string> AllergyTerms);
+
+    private sealed record CoachQuestionsFile(int Version, IReadOnlyList<string> YesNoOpeners, IReadOnlyList<string> PersonalDetailTerms);
 
     private sealed record FunctionWordsFile(int Version, IReadOnlyList<string> English, IReadOnlyList<string> IsiXhosa);
 }
