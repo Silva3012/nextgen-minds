@@ -13,4 +13,7 @@ public enum AssignmentFailure
 
     /// <summary>An earlier mission is not finished yet.</summary>
     MissionLocked,
+
+    /// <summary>The mission has no confirmed photo or voice note yet.</summary>
+    EvidenceRequired,
 }

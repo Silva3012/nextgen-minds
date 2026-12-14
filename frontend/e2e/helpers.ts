@@ -1,3 +1,4 @@
+import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 
 /**
@@ -113,4 +114,14 @@ export async function parentApprovesFirst(page: Page, email: string) {
     await expect(page).toHaveURL(/\/parent\/approvals$/);
     await page.getByRole("button", { name: "Approve" }).first().click();
     await expect(page.getByText(/can start soon\./)).toBeVisible();
+}
+
+const photoFixture = path.join(__dirname, "fixtures", "work.jpg");
+
+/** Adds the fixture photo to the mission on screen and waits until its thumbnail shows. */
+export async function addPhoto(page: Page) {
+    const thumbnails = page.getByRole("img", { name: /^Photo \d$/ });
+    const before = await thumbnails.count();
+    await page.getByTestId("photo-input").setInputFiles(photoFixture);
+    await expect(thumbnails).toHaveCount(before + 1);
 }

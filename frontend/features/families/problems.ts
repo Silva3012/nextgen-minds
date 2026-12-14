@@ -28,6 +28,16 @@ export function problemCode(body: unknown): string | undefined {
         : undefined;
 }
 
+/** Reads one coded field error (`fieldCodes.<field>`, matched ignoring case) from a ProblemDetails body of unknown shape. */
+export function fieldCode(body: unknown, field: string): string | undefined {
+    if (!isRecord(body) || !isRecord(body.fieldCodes)) return undefined;
+    const wanted = field.toLowerCase();
+    for (const [key, value] of Object.entries(body.fieldCodes))
+        if (key.toLowerCase() === wanted && typeof value === "string")
+            return value;
+    return undefined;
+}
+
 /** Why an adult-only endpoint refused: a child is logged in, or the browser is in kid mode. */
 export type AdultLock = "child-session" | "kid-mode";
 

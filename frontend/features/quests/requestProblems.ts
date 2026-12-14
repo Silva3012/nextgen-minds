@@ -1,4 +1,4 @@
-import { problemCode } from "@/features/families/problems";
+import { fieldCode, problemCode } from "@/features/families/problems";
 
 export type RequestField = "interests" | "noticed" | "time";
 
@@ -28,6 +28,8 @@ const limitFallbacks: Record<string, string> = {
     monthly_cap_reached:
         "We can't make new projects right now. Please try again later.",
 };
+
+const fieldNames = ["interests", "noticed", "sessions", "minutesPerSession"];
 
 function fieldOf(name: string): RequestField | undefined {
     switch (name.toLowerCase()) {
@@ -68,11 +70,11 @@ export function toQuestRequestError(
     }
 
     if (status === 400) {
-        const codes = record(record(body)?.fieldCodes);
         const fields: Partial<Record<RequestField, string>> = {};
-        for (const [name, code] of Object.entries(codes ?? {})) {
+        for (const name of fieldNames) {
+            const code = fieldCode(body, name);
             const field = fieldOf(name);
-            if (field && typeof code === "string")
+            if (field && code)
                 fields[field] = fieldCodeMessages[code] ?? genericMessage;
         }
         if (Object.keys(fields).length > 0) return { kind: "fields", fields };

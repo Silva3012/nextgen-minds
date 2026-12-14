@@ -16,7 +16,7 @@ services:
       retries: 10
 
   azurite:
-    image: mcr.microsoft.com/azure-storage/azurite
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
     ports:
       - "10000:10000"
       - "10001:10001"

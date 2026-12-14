@@ -81,3 +81,6 @@ Entry format:
 - 2026-12-14 12:32 — M3 — plan approved (card); D-027 accepted (coach questions in the Quest) — [D-027](../decisions/D-027-coach-questions-in-quest.md)
 - 2026-12-14 12:40 — S3.1 — slice started — [S3.1](../slices/s3.1-mission-player/run-log.md)
 - 2026-12-14 13:02 — S3.1 — reviewed (APPROVE), PR opened — [S3.1](../slices/s3.1-mission-player/run-log.md)
+- 2026-12-14 13:12 — S3.1 — merged into develop (PR #27) — [S3.1](../slices/s3.1-mission-player/run-log.md)
+- 2026-12-14 13:20 — S3.2 — slice started; D-028 recorded (evidence uploads) — [S3.2](../slices/s3.2-evidence/run-log.md)
+- 2026-12-14 14:11 — S3.2 — reviewed (APPROVE), PR opened — [S3.2](../slices/s3.2-evidence/run-log.md)

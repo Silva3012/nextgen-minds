@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { finishHint } from "@/features/portfolio/evidenceView";
 import { useAssignment } from "../hooks/useAssignment";
 import { useFinishMission } from "../hooks/useFinishMission";
 import { currentMission, headerText, inOrder } from "../missionView";
@@ -59,11 +60,15 @@ export function MissionPlayer({
             </PlayerMessage>
         );
 
-    const problem =
-        finish.variables === mission.key &&
-        (finish.isError || finish.data?.kind === "not_found")
-            ? "Something went wrong. Please try again."
-            : undefined;
+    const answeredThisMission = finish.variables === mission.key;
+    const failed =
+        answeredThisMission &&
+        (finish.isError || finish.data?.kind === "not_found");
+    const problem = failed
+        ? "Something went wrong. Please try again."
+        : answeredThisMission && finish.data?.kind === "evidence_required"
+          ? finishHint
+          : undefined;
 
     return (
         <div className="flex flex-col gap-8">
@@ -80,6 +85,7 @@ export function MissionPlayer({
             <div className="flex flex-wrap items-start gap-8">
                 <MissionBody mission={mission} />
                 <FinishPanel
+                    assignmentId={assignmentId}
                     mission={mission}
                     pending={finish.isPending}
                     problem={problem}

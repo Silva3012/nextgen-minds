@@ -9,6 +9,7 @@ using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Modules.Quests.Validation.Rules;
 using NextGenMinds.Api.Shared.Ai;
+using NextGenMinds.Api.Shared.Safety;
 
 namespace NextGenMinds.Api.Modules.Quests;
 
@@ -55,7 +56,7 @@ public static class QuestsModule
             .ValidateOnStart();
 
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton<NoticedTextScreen>();
+        services.AddSingleton(sp => new BlockedTermScreen(sp.GetRequiredService<QuestRuleData>().BlockedTerms));
         services.AddSingleton<QuestRequestValidator>();
         services.AddSingleton<QuestJobChannel>();
         services.AddSingleton<IQuestJobDispatcher>(sp => sp.GetRequiredService<QuestJobChannel>());

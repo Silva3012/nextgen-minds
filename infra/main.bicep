@@ -62,7 +62,7 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
   }
 }
 
-// ---- Storage (Blob containers come in a later slice) ------------------------
+// ---- Storage ----------------------------------------------------------------
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   name: 'stngm${suffix}'
   location: location
@@ -75,6 +75,34 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
     supportsHttpsTrafficOnly: true
     minimumTlsVersion: 'TLS1_2'
     allowBlobPublicAccess: false
+  }
+}
+
+// Evidence photos and voice notes (D-028). Private: the browser uploads with a short-lived SAS the API signs with the
+// account key, and reads with another one. CORS lets the web app's origin PUT/GET straight to Blob.
+resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
+  parent: storage
+  name: 'default'
+  properties: {
+    cors: {
+      corsRules: [
+        {
+          allowedOrigins: [apps.outputs.webUrl]
+          allowedMethods: ['PUT', 'GET', 'HEAD', 'OPTIONS']
+          allowedHeaders: ['content-type', 'x-ms-blob-type', 'x-ms-version']
+          exposedHeaders: []
+          maxAgeInSeconds: 3600
+        }
+      ]
+    }
+  }
+}
+
+resource evidenceContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
+  parent: blobService
+  name: 'evidence'
+  properties: {
+    publicAccess: 'None'
   }
 }
 
@@ -108,6 +136,7 @@ module apps 'modules/apps.bicep' = {
     postgresAdminLogin: database.outputs.adminLogin
     postgresAdminPassword: keyVault.getSecret('postgres-admin-password')
     anthropicApiKey: keyVault.getSecret('anthropic-api-key')
+    storageAccountName: storage.name
   }
 }
 

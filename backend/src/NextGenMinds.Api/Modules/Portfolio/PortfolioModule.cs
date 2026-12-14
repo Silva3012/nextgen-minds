@@ -1,0 +1,26 @@
+using NextGenMinds.Api.Modules.Missions;
+using NextGenMinds.Api.Modules.Portfolio.Evidence;
+using NextGenMinds.Api.Modules.Portfolio.Storage;
+
+namespace NextGenMinds.Api.Modules.Portfolio;
+
+public static class PortfolioModule
+{
+    public static IServiceCollection AddPortfolioModule(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<EvidenceStorageOptions>()
+            .Bind(configuration.GetSection(EvidenceStorageOptions.SectionName))
+            .Configure(options => options.ConnectionString = configuration.GetConnectionString(EvidenceStorageOptions.ConnectionStringName) ?? string.Empty)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton<IEvidenceStorage, AzureEvidenceStorage>();
+        services.AddSingleton<ReflectionScreen>();
+        services.AddSingleton<EvidenceValidator>();
+        services.AddScoped<EvidenceService>();
+        services.AddScoped<ReflectionService>();
+        // Missions owns this abstraction (the Finish rule); Portfolio answers it.
+        services.AddScoped<IMissionEvidence, EvidenceFinishCheck>();
+        return services;
+    }
+}

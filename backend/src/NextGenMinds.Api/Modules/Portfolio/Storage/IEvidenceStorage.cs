@@ -1,0 +1,17 @@
+namespace NextGenMinds.Api.Modules.Portfolio.Storage;
+
+/// <summary>Where evidence files live. The API only signs links and checks files: bytes never pass through it.</summary>
+public interface IEvidenceStorage
+{
+    /// <summary>A link the browser may PUT one blob to: create and write only, valid for five minutes.</summary>
+    Task<UploadGrant> CreateUploadUrlAsync(string blobName, DateTimeOffset now, CancellationToken cancellationToken);
+
+    /// <summary>A link that reads one blob: read only, valid for five minutes.</summary>
+    Uri CreateReadUrl(string blobName, DateTimeOffset now);
+
+    /// <summary>The real size and type of a stored blob, or null when there is no such blob.</summary>
+    Task<StoredBlob?> GetPropertiesAsync(string blobName, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a blob. Succeeds when it is already gone.</summary>
+    Task DeleteAsync(string blobName, CancellationToken cancellationToken);
+}

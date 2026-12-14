@@ -6,4 +6,5 @@ public static class AssignmentErrorCodes
     public const string AssignmentNotFound = "assignment_not_found";
     public const string MissionNotFound = "mission_not_found";
     public const string MissionLocked = "mission_locked";
+    public const string EvidenceRequired = "evidence_required";
 }

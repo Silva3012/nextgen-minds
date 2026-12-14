@@ -108,6 +108,12 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      # Blob Storage emulator for evidence uploads. The API's Development settings point at it (127.0.0.1:10000)
+      # and create the container and the browser's CORS rules on first use.
+      azurite:
+        image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+        ports:
+          - 10000:10000
     env:
       # The API runs in Development, which migrates the database at start (D-021).
       # Playwright's webServer (frontend/playwright.config.ts) starts the API and

@@ -4,19 +4,23 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using NextGenMinds.Api.Shared.Ai;
 using NextGenMinds.IntegrationTests.Families;
+using NextGenMinds.IntegrationTests.Portfolio;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
 namespace NextGenMinds.IntegrationTests.Quests;
 
-/// <summary>One PostgreSQL container and API for Quest request tests, with a movable clock and a scripted generator.</summary>
+/// <summary>One PostgreSQL container, one Azurite container and API for Quest request and mission tests, with a movable clock, a scripted generator and captured logs.</summary>
 public sealed class QuestRequestApiFixture : IAsyncLifetime
 {
     private const string _pin = "2486";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17").Build();
+
+    private readonly AzuriteFixture _azurite = new();
 
     private WebApplicationFactory<Program> _factory = null!;
 
@@ -24,19 +28,27 @@ public sealed class QuestRequestApiFixture : IAsyncLifetime
 
     internal ScriptedQuestGenerator Generator { get; } = new();
 
+    internal CapturingLoggerProvider Logs { get; } = new();
+
+    internal string BlobConnectionString => _azurite.ConnectionString;
+
     internal string ConnectionString => _postgres.GetConnectionString();
 
     internal IServiceProvider Services => _factory.Services;
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
+        await Task.WhenAll(_postgres.StartAsync(), _azurite.InitializeAsync());
         _factory = AuthTestFactory.Create(ConnectionString).WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("ConnectionStrings:Blob", _azurite.ConnectionString);
             builder.ConfigureServices(services =>
             {
                 services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
                 services.Replace(ServiceDescriptor.Singleton<IQuestGenerator>(Generator));
-            }));
+            });
+            builder.ConfigureLogging(logging => logging.AddProvider(Logs));
+        });
         _factory.CreateClient().Dispose(); // starts the host, which applies the migrations
     }
 
@@ -44,6 +56,7 @@ public sealed class QuestRequestApiFixture : IAsyncLifetime
     {
         await _factory.DisposeAsync();
         await _postgres.DisposeAsync();
+        await _azurite.DisposeAsync();
     }
 
     internal CookieClient CreateClient() =>
@@ -66,6 +79,25 @@ public sealed class QuestRequestApiFixture : IAsyncLifetime
         var childId = await ChildSessionApiFixture.AddChildAsync(client, name, _pin);
         (await client.PostAsync("/auth/child-session", new { childId, pin = _pin })).EnsureSuccessStatusCode();
         return new ChildLogin(client, childId, name, email, password);
+    }
+
+    /// <summary>The child asks for a project, sends it, and a parent approves it. Returns the Quest id and the child's assignment id.</summary>
+    internal async Task<(Guid QuestId, Guid AssignmentId)> NewAssignmentAsync(ChildLogin child)
+    {
+        var response = await child.Client.PostAsync("/quest-requests", ValidBody(["football", "music"]));
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        var id = (await CookieClient.ReadAsync(response)).GetProperty("id").GetGuid();
+        var done = await WaitUntilFinishedAsync(child.Client, id);
+        var questId = done.GetProperty("questId").GetGuid();
+        Assert.Equal(HttpStatusCode.NoContent, (await child.Client.PostAsync($"/quests/{questId}/send")).StatusCode);
+
+        var parent = CreateClient();
+        (await parent.PostAsync("/auth/signin", new { email = child.Email, password = child.Password })).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.PostAsync($"/approvals/{questId}/approve")).StatusCode);
+
+        var lookup = await child.Client.GetAsync($"/assignments/by-quest/{questId}");
+        Assert.Equal(HttpStatusCode.OK, lookup.StatusCode);
+        return (questId, (await CookieClient.ReadAsync(lookup)).GetProperty("assignmentId").GetGuid());
     }
 
     /// <summary>Another child in the same family as <paramref name="parent"/>, logged in on a fresh browser.</summary>

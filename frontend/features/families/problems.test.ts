@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    fieldCode,
     problemCode,
     toAdultLock,
     toSignInError,
@@ -17,6 +18,25 @@ describe("problemCode", () => {
             expect(problemCode(body)).toBeUndefined();
         },
     );
+});
+
+describe("fieldCode", () => {
+    it("reads a field's code, ignoring the case of the key", () => {
+        expect(fieldCode({ fieldCodes: { Pin: "pin_too_easy" } }, "pin")).toBe(
+            "pin_too_easy",
+        );
+    });
+
+    it.each([
+        null,
+        "x",
+        {},
+        { fieldCodes: null },
+        { fieldCodes: { pin: 1 } },
+        { fieldCodes: { other: "a" } },
+    ])("returns undefined for %j", (body) => {
+        expect(fieldCode(body, "pin")).toBeUndefined();
+    });
 });
 
 describe("toSignUpErrors", () => {

@@ -1,5 +1,6 @@
-using System.Text;
 using System.Text.RegularExpressions;
+
+using NextGenMinds.Api.Shared.Safety;
 
 namespace NextGenMinds.Api.Modules.Quests.Validation;
 
@@ -7,17 +8,10 @@ namespace NextGenMinds.Api.Modules.Quests.Validation;
 internal static partial class TextAnalysis
 {
     /// <summary>Lower-case, straight apostrophes, single spaces, trimmed.</summary>
-    public static string Normalise(string text) =>
-        WhitespaceRegex().Replace(
-            FormatCharRegex().Replace(text.Normalize(NormalizationForm.FormKC), string.Empty).Replace('’', '\'').ToLowerInvariant(),
-            " ").Trim();
+    public static string Normalise(string text) => ScanText.Normalise(text);
 
-    /// <summary>
-    /// Normalise for safety scanning: also treats joiners (- _ / and dash variants) as spaces,
-    /// so "plug-in" and "Craft-knife" read like "plug in" and "craft knife".
-    /// </summary>
-    public static string NormaliseForScan(string text) =>
-        WhitespaceRegex().Replace(JoinerRegex().Replace(Normalise(text), " "), " ").Trim();
+    /// <summary>Normalise for safety scanning (joiners read as spaces). See <see cref="ScanText.NormaliseForScan"/>.</summary>
+    public static string NormaliseForScan(string text) => ScanText.NormaliseForScan(text);
 
     /// <summary>Lower-case words (letters, digits and inner apostrophes only).</summary>
     public static IReadOnlyList<string> Words(string text) =>
@@ -67,15 +61,6 @@ internal static partial class TextAnalysis
         words[^1] = Singular(words[^1]);
         return string.Join(' ', words);
     }
-
-    [GeneratedRegex(@"\p{Cf}")]
-    private static partial Regex FormatCharRegex();
-
-    [GeneratedRegex(@"[-_/\\\u2010-\u2015\u2212]")]
-    private static partial Regex JoinerRegex();
-
-    [GeneratedRegex(@"\s+")]
-    private static partial Regex WhitespaceRegex();
 
     [GeneratedRegex(@"[\p{L}\p{N}]+(?:'[\p{L}]+)*")]
     private static partial Regex WordRegex();

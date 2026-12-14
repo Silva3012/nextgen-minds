@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+    addPhoto,
     fillNewProject,
     generateNewProject,
     childLogsIn,
@@ -99,6 +100,7 @@ test("the player: double tap, reload after finishing, bad id, 44 px targets and 
         calls = await read();
         expect(calls.filter((c) => c.startsWith("speak:"))).toHaveLength(2);
         // Moving to the next mission stops the speech.
+        await addPhoto(page);
         await page.getByRole("button", { name: "Finish mission" }).click();
         await expect(page.getByText(/· Mission 2 of \d+$/)).toBeVisible();
         await expect(
@@ -118,6 +120,7 @@ test("the player: double tap, reload after finishing, bad id, 44 px targets and 
                 settled.push(r.response());
             }
         });
+        await addPhoto(page);
         await page.getByRole("button", { name: "Finish mission" }).dblclick();
         await expect(page.getByText(/· Mission 3 of \d+$/)).toBeVisible();
         await Promise.all(settled);
@@ -130,6 +133,7 @@ test("the player: double tap, reload after finishing, bad id, 44 px targets and 
             await expect(
                 page.getByText(new RegExp(`· Mission ${n} of ${total}$`)),
             ).toBeVisible();
+            await addPhoto(page);
             await page.getByRole("button", { name: "Finish mission" }).click();
         }
         await expect(page.getByText(/^You finished .+!$/)).toBeVisible();

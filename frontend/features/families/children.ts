@@ -1,4 +1,4 @@
-import { problemCode } from "./problems";
+import { fieldCode, problemCode } from "./problems";
 
 export const avatarKeys = [
     "create",
@@ -127,11 +127,7 @@ function toFieldErrors(status: number, body: unknown): AddChildErrors {
             if (field && message) found[field] = message;
         }
         // D-022: coded field errors travel in `fieldCodes`; the message in `errors` is already plain.
-        if (
-            isRecord(body.fieldCodes) &&
-            body.fieldCodes.pin === "pin_too_easy" &&
-            !found.pin
-        )
+        if (fieldCode(body, "pin") === "pin_too_easy" && !found.pin)
             found.pin = easyPinMessage;
     }
     if (Object.keys(found).length > 0) return { fields: found };

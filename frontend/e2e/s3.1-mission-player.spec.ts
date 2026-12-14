@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+    addPhoto,
     fillNewProject,
     generateNewProject,
     childLogsIn,
@@ -55,6 +56,7 @@ test("a child starts missions, finishes them one by one and sees the finished sc
     });
 
     await test.step("finishing a mission moves to the next one", async () => {
+        await addPhoto(page);
         await page.getByRole("button", { name: "Finish mission" }).click();
         await expect(page.getByText(/· Mission 2 of \d+$/)).toBeVisible();
     });
@@ -72,6 +74,7 @@ test("a child starts missions, finishes them one by one and sees the finished sc
             await expect(
                 page.getByText(new RegExp(`· Mission ${n} of ${total}$`)),
             ).toBeVisible();
+            await addPhoto(page);
             await page.getByRole("button", { name: "Finish mission" }).click();
         }
         await expect(page.getByText(/^You finished .+!$/)).toBeVisible();
