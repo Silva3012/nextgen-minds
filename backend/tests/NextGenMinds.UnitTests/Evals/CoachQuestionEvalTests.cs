@@ -61,6 +61,18 @@ public sealed class CoachQuestionEvalTests
         Assert.Equal(0.5, summary.CoachQuestions.FinalPassRate, 3);
     }
 
+    [Theory]
+    [InlineData("schema.invalid")]
+    [InlineData("schema.unsupportedVersion")]
+    public async Task Build_FirstDraftFailedParsing_IsLeftOutOfTheCoachDenominator(string schemaCode)
+    {
+        var summary = await BuildAsync(EvalData.Pass(), EvalData.PassAfterRetry(schemaCode));
+
+        Assert.Equal(1, summary.CoachQuestions.FirstAttemptRequests);
+        Assert.Equal(1, summary.CoachQuestions.FirstAttemptPassed);
+        Assert.Equal(1.0, summary.CoachQuestions.FirstAttemptPassRate, 3);
+    }
+
     [Fact]
     public async Task Build_ProviderFailureOnTheFirstAttempt_IsNotCountedAsACoachDraft()
     {

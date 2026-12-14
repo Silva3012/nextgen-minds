@@ -105,9 +105,12 @@ internal static class SummaryBuilder
     private static CoachQuestionSummary Coach(IReadOnlyList<RequestOutcome> outcomes)
     {
         const string prefix = "coach.";
+        // A first draft that failed parsing (any "schema." code, including a v1 draft with no coach questions) never
+        // reached the coach rules, so it says nothing about them. It is left out of the denominator, not counted as a pass.
         var firstDrafts = outcomes
             .Select(outcome => outcome.Attempts.Count > 0 ? outcome.Attempts[0] : null)
             .Where(call => call is not null && call.Outcome is AiCallOutcomes.Succeeded or AiCallOutcomes.Rejected)
+            .Where(call => !call!.RejectionCodes.Any(code => code.StartsWith("schema.", StringComparison.Ordinal)))
             .ToList();
         var firstPassed = firstDrafts.Count(call => !call!.RejectionCodes.Any(code => code.StartsWith(prefix, StringComparison.Ordinal)));
         var returned = outcomes.Where(outcome => outcome.Quest is not null).ToList();
