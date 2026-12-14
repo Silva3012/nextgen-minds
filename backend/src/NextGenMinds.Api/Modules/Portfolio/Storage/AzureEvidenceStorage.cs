@@ -32,7 +32,7 @@ public sealed class AzureEvidenceStorage : IEvidenceStorage, IDisposable
     {
         await PrepareAsync(cancellationToken);
         var expires = WholeSeconds(now + _linkLifetime); // a SAS holds whole seconds; report exactly what it says
-        var sas = new BlobSasBuilder(BlobSasPermissions.Create | BlobSasPermissions.Write, expires)
+        var sas = new BlobSasBuilder(BlobSasPermissions.Create, expires) // create only: a PUT cannot overwrite a blob that already exists
         {
             BlobContainerName = _container.Name,
             BlobName = blobName,

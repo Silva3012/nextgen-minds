@@ -49,6 +49,24 @@ public sealed class EvidenceHardeningTests(QuestRequestApiFixture fixture) : ICl
     }
 
     [Fact]
+    public async Task Put_AfterConfirm_IsRefusedByStorage()
+    {
+        var (child, assignmentId, keys) = await StartAsync();
+        var original = EvidenceClient.Bytes(1500, 9);
+        var requested = await _evidence.RequestUploadAsync(child.Client, assignmentId, keys[0], sizeBytes: original.Length);
+        var upload = await CookieClient.ReadAsync(requested);
+        Assert.Equal(HttpStatusCode.Created, (await EvidenceClient.PutAsync(upload, original)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await EvidenceClient.ConfirmAsync(child.Client, upload.GetProperty("evidenceId").GetGuid())).StatusCode);
+
+        var again = await EvidenceClient.PutAsync(upload, EvidenceClient.Bytes(200, 1));
+
+        Assert.True(again.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Conflict, $"Overwrite answered {(int)again.StatusCode}");
+        var listed = await CookieClient.ReadAsync(await child.Client.GetAsync($"/assignments/{assignmentId}/missions/{keys[0]}/evidence"));
+        using var http = new HttpClient();
+        Assert.Equal(original, await http.GetByteArrayAsync(listed.GetProperty("items")[0].GetProperty("url").GetString()));
+    }
+
+    [Fact]
     public async Task ReadLink_ForOneBlob_CannotReadAnotherBlob()
     {
         var (child, assignmentId, keys) = await StartAsync();

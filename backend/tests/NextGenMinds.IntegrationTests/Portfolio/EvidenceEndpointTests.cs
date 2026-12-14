@@ -82,7 +82,7 @@ public sealed class EvidenceEndpointTests(QuestRequestApiFixture fixture) : ICla
     }
 
     [Fact]
-    public async Task UploadUrl_Issued_ListsTheHeadersAndIsCreateWriteForFiveMinutes()
+    public async Task UploadUrl_Issued_ListsTheHeadersAndIsCreateOnlyForFiveMinutes()
     {
         var (child, assignmentId, keys) = await StartAsync();
 
@@ -93,7 +93,7 @@ public sealed class EvidenceEndpointTests(QuestRequestApiFixture fixture) : ICla
         Assert.Equal("image/jpeg", upload.GetProperty("headers").GetProperty("Content-Type").GetString());
         var url = new Uri(upload.GetProperty("uploadUrl").GetString()!);
         var query = System.Web.HttpUtility.ParseQueryString(url.Query);
-        Assert.Equal("cw", query["sp"]);
+        Assert.Equal("c", query["sp"]);
         var expires = DateTimeOffset.Parse(query["se"]!, System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(upload.GetProperty("expiresAt").GetDateTimeOffset(), expires);
         Assert.InRange((expires - _fixture.Clock.GetUtcNow()).TotalSeconds, 290, 310);
