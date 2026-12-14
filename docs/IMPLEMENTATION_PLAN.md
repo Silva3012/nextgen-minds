@@ -120,9 +120,9 @@ both exist. About 10 weeks part-time in total.
 - **Done when:** a child uploads a photo on a budget Android phone over mobile data.
 
 ### S3.3 Coach question
-- **Backend:** `GET /assignments/{id}/missions/{key}/coach` returns one Socratic question from `backend/prompts/coach/v1.md`, cached per mission.
+- **Changed by D-027 (2026-12-14):** the Quest generator writes one coach question per mission (prompt v3, schema field, validator rules), so it passes the safety review and parent approval with the Quest. No separate coach call. Older Quests fall back to a fixed question per pillar.
 - **Frontend:** the coach question card on the mission page.
-- **Done when:** each mission shows one relevant question; no free-text chat exists.
+- **Done when:** each mission shows one relevant question; no free-text chat exists; an eval run passes the bar.
 
 ---
 

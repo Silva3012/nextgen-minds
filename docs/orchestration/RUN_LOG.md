@@ -76,3 +76,7 @@ Entry format:
 - 2026-12-11 12:41 — S2.4 — D-026 accepted (one 9-12 library pool) — [D-026](../decisions/D-026-library-age-band.md)
 - 2026-12-11 12:50 — S2.4 — slice started — [S2.4](../slices/s2.4-library-reuse/run-log.md)
 - 2026-12-11 13:29 — S2.4 — reviewed (APPROVE), PR opened — [S2.4](../slices/s2.4-library-reuse/run-log.md)
+- 2026-12-11 23:17 — S2.4 — merged into develop (PR #26); all M2 slices merged — [S2.4](../slices/s2.4-library-reuse/run-log.md)
+- 2026-12-14 12:24 — M2 — signed off by Ntsika
+- 2026-12-14 12:32 — M3 — plan approved (card); D-027 accepted (coach questions in the Quest) — [D-027](../decisions/D-027-coach-questions-in-quest.md)
+- 2026-12-14 12:40 — S3.1 — slice started — [S3.1](../slices/s3.1-mission-player/run-log.md)
