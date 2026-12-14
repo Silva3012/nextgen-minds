@@ -1,4 +1,5 @@
 import { browserApi } from "@/features/families/api/browserClient";
+import { problemCode } from "@/features/families/problems";
 import type { AssignmentView } from "../missionView";
 
 export type AssignmentOutcome =
@@ -8,6 +9,8 @@ export type AssignmentOutcome =
 
 export type FinishOutcome =
     | { kind: "done" }
+    /** The mission has no photo or voice note yet. */
+    | { kind: "evidence_required" }
     /** An earlier mission is not finished yet: look at the real state again. */
     | { kind: "locked" }
     | { kind: "not_found" }
@@ -32,12 +35,15 @@ export async function finishMission(
     id: string,
     key: string,
 ): Promise<FinishOutcome> {
-    const { response } = await browserApi.POST(
+    const { response, error } = await browserApi.POST(
         "/assignments/{id}/missions/{key}/complete",
         { params: { path: { id, key } } },
     );
     if (response.status === 204) return { kind: "done" };
-    if (response.status === 409) return { kind: "locked" };
+    if (response.status === 409)
+        return problemCode(error) === "evidence_required"
+            ? { kind: "evidence_required" }
+            : { kind: "locked" };
     if (response.status === 404) return { kind: "not_found" };
     if (response.status === 401) return { kind: "signed_out" };
     throw new Error(`Finishing the mission failed (${response.status})`);

@@ -10,8 +10,14 @@ export function useFinishMission(assignmentId: string) {
     return useMutation({
         mutationFn: (key: string) => finishMission(assignmentId, key),
         onSettled: () =>
-            queryClient.invalidateQueries({
-                queryKey: assignmentKey(assignmentId),
-            }),
+            Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: assignmentKey(assignmentId),
+                }),
+                // The server may know about evidence this screen does not.
+                queryClient.invalidateQueries({
+                    queryKey: ["evidence", assignmentId],
+                }),
+            ]),
     });
 }
