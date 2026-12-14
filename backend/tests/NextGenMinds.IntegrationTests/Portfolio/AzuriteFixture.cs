@@ -15,7 +15,7 @@ internal sealed class AzuriteFixture
     private const string _account = "devstoreaccount1";
     private const string _key = "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==";
 
-    private readonly IContainer _container = new ContainerBuilder("mcr.microsoft.com/azure-storage/azurite")
+    private readonly IContainer _container = new ContainerBuilder("mcr.microsoft.com/azure-storage/azurite:3.38.0")
         .WithPortBinding(_blobPort, assignRandomHostPort: true)
         .WithCommand("azurite-blob", "--blobHost", "0.0.0.0")
         .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(_blobPort))
