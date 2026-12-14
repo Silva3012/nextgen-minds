@@ -28,3 +28,7 @@ PR #28 (S3.2) merged. D-027: coach questions written with the Quest (generator v
 ## 2026-12-14 — review (CHANGES REQUESTED)
 - Blocker: generation accepts a v1-shaped draft (no coach questions) and stores it as v1. Fix in the generation path only (RequestFidelityCheck, `schema.unsupportedVersion`), not the shared validator (library re-validates v1). v1 fallback tests must seed real v1 rows; remove `AnswerWithSchemaV1`.
 - Taking minors: yes/no negative contractions + one leading filler word; personal-detail gaps ("yourself", "your house", "your street", "go to school", "'s name") with tests; string constraints removed only on `type: string` nodes; eval coach first-attempt rate ignores unparsed drafts; `parentLogsIn` helper; `expect.poll` in the read-aloud spec.
+
+## 2026-12-14 — fixes
+- Backend: `RequestFidelityCheck` rejects non-v2 drafts (`schema.unsupportedVersion`, generation path only; library re-validation of v1 still passes, tested); v1 fallback tests seed real v1 rows (`MakeSchemaV1Async`), `AnswerWithSchemaV1` removed; yes/no contractions + filler skip; more personal-detail terms; string constraints removed only on string nodes; eval coach denominator excludes `schema.*` drafts. 716 unit + 316 integration.
+- e2e: `parentLogsIn` helper; `expect.poll` in the read-aloud spec. Full e2e: 11/11 three times; one earlier full run had `s3.2-evidence.spec.ts` fail once (error not captured; did not reproduce in 4 runs). Watch CI.
