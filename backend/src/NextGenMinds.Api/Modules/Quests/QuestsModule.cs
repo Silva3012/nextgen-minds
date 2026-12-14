@@ -61,6 +61,7 @@ public static class QuestsModule
         services.AddSingleton<IQuestJobDispatcher>(sp => sp.GetRequiredService<QuestJobChannel>());
         services.AddScoped<QuestRequestService>();
         services.AddScoped<QuestReviewService>();
+        services.AddScoped<IQuestMissions, QuestMissions>();
         services.AddScoped<ApprovalService>();
         services.AddScoped<QuestLibrary>();
         services.AddScoped<DailyRequestLimit>();
