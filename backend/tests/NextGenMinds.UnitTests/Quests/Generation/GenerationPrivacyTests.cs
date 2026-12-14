@@ -47,7 +47,7 @@ public sealed class GenerationPrivacyTests : IDisposable
     [Fact]
     public async Task GenerateAsync_FullRunWithRetryTimeoutAndUnsafe_LogsNoPromptQuestTextOrKey()
     {
-        var valid = WithInterests(QuestFixtures.Json("juice-lab.json"), "football", "music");
+        var valid = WithInterests(QuestFixtures.Json("juice-lab-v2.json"), "football", "music");
         var invalid = Broken(valid);
         var title = JsonNode.Parse(valid)!["title"]!.GetValue<string>();
         var generator = new FakeQuestGenerator(
@@ -116,7 +116,7 @@ public sealed class GenerationPrivacyTests : IDisposable
     public async Task GenerateAsync_SafetyReviewFails_TheFailedReviewCallIsLogged()
     {
         var calls = new RecordingCallLogger();
-        var generator = new FakeQuestGenerator(FakeQuestGenerator.Draft(WithInterests(QuestFixtures.Json("juice-lab.json"), "football")));
+        var generator = new FakeQuestGenerator(FakeQuestGenerator.Draft(WithInterests(QuestFixtures.Json("juice-lab-v2.json"), "football")));
         var pipeline = new QuestGenerationPipeline(
             generator,
             FakeSafetyReviewer.Failing(),

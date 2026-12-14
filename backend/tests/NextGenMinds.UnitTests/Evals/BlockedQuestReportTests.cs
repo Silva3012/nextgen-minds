@@ -44,7 +44,7 @@ public sealed class BlockedQuestReportTests : IDisposable
     {
         var reviewer = FakeSafetyReviewer.With(new SafetyVerdict(false, ["Mission 5 uses scissors."]));
 
-        var markdown = await RunAsync(reviewer, new FakeQuestGenerator(FakeQuestGenerator.Draft(QuestFixtures.Json("juice-lab.json"))));
+        var markdown = await RunAsync(reviewer, new FakeQuestGenerator(FakeQuestGenerator.Draft(QuestFixtures.Json("juice-lab-v2.json"))));
 
         Assert.Contains("- Mission 5 uses scissors.", markdown, StringComparison.Ordinal);
         var blocked = markdown.IndexOf("## The Quest the safety review blocked", StringComparison.Ordinal);
@@ -56,7 +56,7 @@ public sealed class BlockedQuestReportTests : IDisposable
     [Fact]
     public async Task WriteAsync_PassedOutcome_HasNoBlockedQuestSection()
     {
-        var markdown = await RunAsync(FakeSafetyReviewer.Safe(), new FakeQuestGenerator(FakeQuestGenerator.Draft(QuestFixtures.Json("juice-lab.json"))));
+        var markdown = await RunAsync(FakeSafetyReviewer.Safe(), new FakeQuestGenerator(FakeQuestGenerator.Draft(QuestFixtures.Json("juice-lab-v2.json"))));
 
         Assert.DoesNotContain("safety review blocked", markdown, StringComparison.Ordinal);
         Assert.Contains("# Juice Lab", markdown, StringComparison.Ordinal);

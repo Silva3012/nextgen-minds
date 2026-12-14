@@ -83,8 +83,8 @@ public sealed class ApprovalEndpointTests(QuestRequestApiFixture fixture) : ICla
     public async Task List_SchemaV1Quest_ShowsTheFixedQuestionForEachPillar()
     {
         var child = await _fixture.NewChildAsync();
-        _fixture.Generator.AnswerWithSchemaV1();
-        await SentQuestAsync(child);
+        var questId = await SentQuestAsync(child);
+        await _fixture.MakeSchemaV1Async(questId);
         var parent = await ParentOfAsync(child);
 
         var card = (await CookieClient.ReadAsync(await parent.GetAsync("/approvals"))).EnumerateArray().Single();

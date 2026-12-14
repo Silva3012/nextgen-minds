@@ -60,8 +60,8 @@ public sealed class CoachQuestionFallbackQaTests(QuestRequestApiFixture fixture)
     public async Task Review_SchemaV1Quest_ShowsTheFixedQuestionForEachPillar()
     {
         var child = await _fixture.NewChildAsync();
-        _fixture.Generator.AnswerWithSchemaV1();
         var questId = await ReadyAsync(child);
+        await _fixture.MakeSchemaV1Async(questId);
 
         var quest = await CookieClient.ReadAsync(await child.Client.GetAsync($"/quests/{questId}"));
 
@@ -72,8 +72,8 @@ public sealed class CoachQuestionFallbackQaTests(QuestRequestApiFixture fixture)
     public async Task LibraryCopyOfSchemaV1Quest_ShowsTheFixedQuestionInReviewApprovalsAndPlayer()
     {
         var owner = await _fixture.NewChildAsync("Owner");
-        _fixture.Generator.AnswerWithSchemaV1();
         var libraryId = await ReadyAsync(owner);
+        await _fixture.MakeSchemaV1Async(libraryId);
         await ApprovedAsync(owner, libraryId);
         var taker = await _fixture.NewChildAsync("Taker");
 

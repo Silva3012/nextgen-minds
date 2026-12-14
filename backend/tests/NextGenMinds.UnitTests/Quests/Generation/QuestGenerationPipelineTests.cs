@@ -11,7 +11,7 @@ public sealed class QuestGenerationPipelineTests
 
     private readonly RecordingCallLogger _calls = new();
 
-    private static string ValidJson() => QuestFixtures.Json("juice-lab.json");
+    private static string ValidJson() => QuestFixtures.Json("juice-lab-v2.json");
 
     // Breaks the "exactly one Show mission, last" rule in a way the real validator reports.
     private static string InvalidJson()
@@ -40,7 +40,7 @@ public sealed class QuestGenerationPipelineTests
         var result = await Pipeline(generator, reviewer).GenerateAsync(_request, CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(QuestFixtures.JuiceLab().Title, result.Value.Title);
+        Assert.Equal(QuestFixtures.JuiceLabV2().Title, result.Value.Title);
         Assert.Single(generator.Requests);
         Assert.Equal(1, reviewer.Calls);
     }
@@ -78,6 +78,23 @@ public sealed class QuestGenerationPipelineTests
         Assert.Equal(bad, retry.Json);
         Assert.NotEmpty(retry.Problems);
         Assert.All(retry.Problems, line => Assert.StartsWith("[", line, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task GenerateAsync_SchemaV1DraftThenV2_RejectsTheV1DraftAndAcceptsTheRetry()
+    {
+        var v1 = QuestFixtures.Json("juice-lab.json");
+        var generator = new FakeQuestGenerator(FakeQuestGenerator.Draft(v1), FakeQuestGenerator.Draft(ValidJson()));
+
+        var result = await Pipeline(generator, FakeSafetyReviewer.Safe()).GenerateAsync(_request, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, generator.Requests.Count);
+        Assert.Equal(2, result.Value.SchemaVersion);
+        var retry = generator.Requests[1].Rejected;
+        Assert.NotNull(retry);
+        Assert.Equal(v1, retry.Json);
+        Assert.Contains(retry.Problems, line => line.StartsWith("[schema.unsupportedVersion]", StringComparison.Ordinal));
     }
 
     [Fact]

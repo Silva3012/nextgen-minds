@@ -116,8 +116,8 @@ public sealed class AssignmentEndpointTests(QuestRequestApiFixture fixture) : IC
     public async Task Get_SchemaV1Quest_ShowsTheFixedQuestionForEachPillar()
     {
         var child = await _fixture.NewChildAsync();
-        _fixture.Generator.AnswerWithSchemaV1();
         var (questId, assignmentId) = await NewAssignmentAsync(child);
+        await _fixture.MakeSchemaV1Async(questId);
 
         var missions = Missions(await ViewAsync(child.Client, assignmentId));
 

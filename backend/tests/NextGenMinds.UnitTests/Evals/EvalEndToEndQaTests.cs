@@ -32,7 +32,7 @@ public sealed class EvalEndToEndQaTests : IDisposable
         Directory.Delete(_root, recursive: true);
     }
 
-    private static string Good() => QuestFixtures.Json("juice-lab.json");
+    private static string Good() => QuestFixtures.Json("juice-lab-v2.json");
 
     private static string With(string property, JsonNode value)
     {
