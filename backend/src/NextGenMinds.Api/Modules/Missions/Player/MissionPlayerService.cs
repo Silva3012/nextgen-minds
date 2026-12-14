@@ -15,6 +15,7 @@ public sealed partial class MissionPlayerService(
     AppDbContext db,
     ICurrentUser currentUser,
     IQuestMissions questMissions,
+    IMissionEvidence missionEvidence,
     TimeProvider timeProvider,
     ILogger<MissionPlayerService> logger)
 {
@@ -97,7 +98,8 @@ public sealed partial class MissionPlayerService(
 
     /// <summary>
     /// Finishes a mission. Only the next unfinished one can be finished; finishing one that is already finished does
-    /// nothing and succeeds. The insert and, after the last mission, the Completed status are one transaction.
+    /// nothing and succeeds. A mission that is about to be finished needs evidence (409 evidence_required). The insert and,
+    /// after the last mission, the Completed status are one transaction.
     /// </summary>
     public async Task<Result<Guid, AssignmentFailure>> CompleteAsync(Guid assignmentId, string missionKey, CancellationToken cancellationToken)
     {
@@ -141,6 +143,12 @@ public sealed partial class MissionPlayerService(
         if (next != missionKey)
         {
             return Result<Guid, AssignmentFailure>.Failure(AssignmentFailure.MissionLocked);
+        }
+
+        // Only a mission that is about to be finished needs evidence: a finished one returned above, a locked one before.
+        if (!await missionEvidence.HasEvidenceAsync(assignmentId, missionKey, cancellationToken))
+        {
+            return Result<Guid, AssignmentFailure>.Failure(AssignmentFailure.EvidenceRequired);
         }
 
         // The unique index is the real guard: when two taps arrive at once, the second waits for the first to commit,

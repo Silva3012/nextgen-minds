@@ -7,6 +7,8 @@ using NextGenMinds.Api.Modules.Insights.Model;
 using NextGenMinds.Api.Modules.Insights.Persistence;
 using NextGenMinds.Api.Modules.Missions.Model;
 using NextGenMinds.Api.Modules.Missions.Persistence;
+using NextGenMinds.Api.Modules.Portfolio.Model;
+using NextGenMinds.Api.Modules.Portfolio.Persistence;
 using NextGenMinds.Api.Modules.Quests.Persistence;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Shared.Tenancy;
@@ -31,6 +33,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
 
     public DbSet<MissionProgress> MissionProgress => Set<MissionProgress>();
 
+    public DbSet<StoredEvidence> Evidence => Set<StoredEvidence>();
+
+    public DbSet<Reflection> Reflections => Set<Reflection>();
+
     public DbSet<AiCallLog> AiCallLogs => Set<AiCallLog>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -45,6 +51,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
         builder.ApplyFamiliesModel();
         builder.ApplyQuestsModel();
         builder.ApplyMissionsModel();
+        builder.ApplyPortfolioModel();
         builder.ApplyInsightsModel();
         builder.Entity<DataProtectionKey>().ToTable("DataProtectionKeys", PlatformSchema);
 

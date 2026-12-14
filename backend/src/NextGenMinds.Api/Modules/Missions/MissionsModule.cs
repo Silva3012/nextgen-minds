@@ -9,6 +9,7 @@ public static class MissionsModule
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IQuestAssignments, QuestAssignments>();
+        services.AddScoped<IMissionLookup, MissionLookup>();
         services.AddScoped<MissionPlayerService>();
         return services;
     }

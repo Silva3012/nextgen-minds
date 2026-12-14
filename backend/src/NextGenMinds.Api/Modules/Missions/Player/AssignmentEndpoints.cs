@@ -72,6 +72,10 @@ public static class AssignmentEndpoints
             StatusCodes.Status409Conflict,
             "Finish the missions before this one first.",
             AssignmentErrorCodes.MissionLocked),
+        AssignmentFailure.EvidenceRequired => Problem(
+            StatusCodes.Status409Conflict,
+            "Add a photo or voice note first.",
+            AssignmentErrorCodes.EvidenceRequired),
         _ => Problem(
             StatusCodes.Status404NotFound,
             "We could not find that project.",

@@ -4,6 +4,8 @@ using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Insights;
 using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Missions.Player;
+using NextGenMinds.Api.Modules.Portfolio;
+using NextGenMinds.Api.Modules.Portfolio.Evidence;
 using NextGenMinds.Api.Modules.Quests;
 using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Library;
@@ -28,6 +30,7 @@ builder.Services.AddInsightsModule();
 builder.Services.AddQuestAiProvider(builder.Configuration, builder.Environment);
 builder.Services.AddFamiliesModule();
 builder.Services.AddMissionsModule();
+builder.Services.AddPortfolioModule(builder.Configuration);
 builder.Services.AddQuestsModule(builder.Configuration);
 builder.Services.AddQuestRequests(builder.Configuration);
 
@@ -47,6 +50,7 @@ app.MapQuestRequestEndpoints();
 app.MapQuestEndpoints();
 app.MapApprovalEndpoints();
 app.MapAssignmentEndpoints();
+app.MapEvidenceEndpoints();
 app.MapQuestLibraryEndpoints();
 
 app.Run();
