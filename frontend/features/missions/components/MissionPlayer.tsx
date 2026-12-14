@@ -9,7 +9,7 @@ import { currentMission, headerText, inOrder } from "../missionView";
 import { FinishPanel } from "./FinishPanel";
 import { MissionBody } from "./MissionBody";
 import { PillarStrip } from "./PillarStrip";
-import { PlayerMessage } from "./PlayerMessage";
+import { PlayerMessage, linkButton } from "./PlayerMessage";
 import { ProgressBar } from "./ProgressBar";
 
 /** Screen 7: work through the missions one at a time. */
@@ -37,7 +37,7 @@ export function MissionPlayer({
                 <button
                     type="button"
                     onClick={() => void query.refetch()}
-                    className="inline-flex h-[52px] items-center rounded-full bg-accent px-7 text-base font-bold text-on-accent"
+                    className={linkButton}
                 >
                     Try again
                 </button>
@@ -60,7 +60,8 @@ export function MissionPlayer({
         );
 
     const problem =
-        finish.isError || finish.data?.kind === "not_found"
+        finish.variables === mission.key &&
+        (finish.isError || finish.data?.kind === "not_found")
             ? "Something went wrong. Please try again."
             : undefined;
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const linkButton =
+export const linkButton =
     "inline-flex h-[52px] items-center justify-center rounded-full bg-accent px-7 text-base font-bold text-on-accent hover:text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** A calm card for loading, errors and the finished screen. */
