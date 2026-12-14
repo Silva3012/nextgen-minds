@@ -20,3 +20,7 @@ PR #28 (S3.2) merged. D-027: coach questions written with the Quest (generator v
 - `CoachCard` under the steps (round "?" badge, text only, `<aside aria-label="Think about this">`); Listen ends with "Think about this: <question>". Approvals disclosure and the project review page show each mission's coach question.
 - Design colour #2E3A2C isn't a token → `surface`.
 - Lint, typecheck, format, build clean; Vitest 171; e2e 10/10 (new `s3.3-coach-question.spec.ts`).
+
+## 2026-12-14 — QA (PASS)
+- All criteria pass; no defects. Added `CoachQuestionFallbackQaTests` (v1 review fallback, library copy of a v1 Quest, blank stored question), `NoNewAiCallPathTests` (only the generator and safety reviewer call the provider), "address" false-positive pinned + innocent-word cases, `s3.3-coach-read-aloud.spec.ts`.
+- 678 unit + 316 integration; Vitest 171; e2e 11/11. Eval still to be run by Ntsika.
