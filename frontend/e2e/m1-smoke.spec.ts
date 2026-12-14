@@ -199,9 +199,7 @@ test("a parent signs up, a child logs in and out, and kid mode locks the parent 
         ).toBeVisible();
 
         await page.goto(projectUrl);
-        await expect(
-            page.getByText("Your parent said yes! You can start soon."),
-        ).toBeVisible();
+        await expect(page.getByText("Your parent said yes!")).toBeVisible();
         await expect(
             page.getByRole("button", { name: /Send|new idea/ }),
         ).toHaveCount(0);

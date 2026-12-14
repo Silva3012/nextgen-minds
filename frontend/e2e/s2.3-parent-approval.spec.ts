@@ -162,9 +162,7 @@ test("a parent answers two waiting projects; a second tab is told kindly; the ga
         const seen: string[] = [];
         for (const url of [firstUrl, secondUrl]) {
             await page.goto(url);
-            const yes = page.getByText(
-                "Your parent said yes! You can start soon.",
-            );
+            const yes = page.getByText("Your parent said yes!");
             const no = page.getByText("Your parent asked for a new idea.");
             await expect(yes.or(no)).toBeVisible();
             seen.push((await yes.count()) > 0 ? "yes" : "no");

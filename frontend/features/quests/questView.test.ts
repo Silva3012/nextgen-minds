@@ -153,9 +153,7 @@ describe("toReviewError", () => {
 
 describe("approved and rejected projects", () => {
     it("statusNote_approved_saysYourParentSaidYes", () => {
-        expect(statusNote("Approved")).toBe(
-            "Your parent said yes! You can start soon.",
-        );
+        expect(statusNote("Approved")).toBe("Your parent said yes!");
     });
 
     it("statusNote_rejected_asksForNewIdea", () => {

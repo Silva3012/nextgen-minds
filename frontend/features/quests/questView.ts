@@ -89,7 +89,7 @@ export function statusNote(status: QuestStatus): string | undefined {
         case "Replaced":
             return "You asked for a new idea instead.";
         case "Approved":
-            return "Your parent said yes! You can start soon.";
+            return "Your parent said yes!";
         case "Rejected":
             return "Your parent asked for a new idea.";
         case "Draft":
