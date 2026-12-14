@@ -129,6 +129,23 @@ public sealed class CoachQuestionRuleTests
     }
 
     [Fact]
+    public void PersonalDetails_AddressUsedInnocently_IsStillFlagged_BecauseTheScanIsWholeWordAndCautious()
+    {
+        // Documented behaviour: "address" is blocked as a whole word, even in "address a problem".
+        // The generator is told not to use it (prompt v3), and a retry rewrites the question.
+        var error = Assert.Single(new CoachQuestionPersonalDetailsRule(QuestFixtures.Data).Evaluate(WithQuestion("How would you address a rude customer?")));
+
+        Assert.Equal(QuestErrorCodes.CoachPersonalDetails, error.Code);
+    }
+
+    [Theory]
+    [InlineData("Why did you choose that colour for the background?")]
+    [InlineData("What would a customer say about your sign?")]
+    [InlineData("How could a smartphone-sized box help?")]
+    public void PersonalDetails_InnocentWordsThatContainATerm_Pass(string question) =>
+        Assert.Empty(new CoachQuestionPersonalDetailsRule(QuestFixtures.Data).Evaluate(WithQuestion(question)));
+
+    [Fact]
     public void PersonalDetails_AllFixtureQuestions_Pass() =>
         Assert.Empty(new CoachQuestionPersonalDetailsRule(QuestFixtures.Data).Evaluate(QuestFixtures.JuiceLabV2()));
 
