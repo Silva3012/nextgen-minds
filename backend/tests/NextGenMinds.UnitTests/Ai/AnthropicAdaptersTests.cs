@@ -94,6 +94,28 @@ public sealed class AnthropicAdaptersTests
     }
 
     [Fact]
+    public void Create_SchemaWithPropertiesNamedPatternAndMaxLength_KeepsThoseProperties()
+    {
+        const string schemaJson = """
+            {
+              "type": "object",
+              "properties": {
+                "pattern": { "type": "string", "maxLength": 5, "pattern": "^a$" },
+                "maxLength": { "type": "integer" },
+                "language": { "type": "string" }
+              }
+            }
+            """;
+
+        var properties = QuestOutputSchema.Create(schemaJson, "en")["properties"]!.AsObject();
+
+        Assert.NotNull(properties["pattern"]);
+        Assert.NotNull(properties["maxLength"]);
+        Assert.Null(properties["pattern"]!["maxLength"]);
+        Assert.Null(properties["pattern"]!["pattern"]);
+    }
+
+    [Fact]
     public void Create_AnyEnumInTheSchema_HasAType()
     {
         var schema = QuestOutputSchema.Create("en");

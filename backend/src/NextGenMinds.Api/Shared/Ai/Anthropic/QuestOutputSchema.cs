@@ -38,8 +38,14 @@ internal static class QuestOutputSchema
         switch (node)
         {
             case JsonObject obj:
-                obj.Remove("maxLength");
-                obj.Remove("pattern");
+                // Only a string schema loses its constraints. A "properties" map can hold a property that is
+                // itself named "pattern" or "maxLength", and that must stay.
+                if (obj["type"] is JsonValue type && type.TryGetValue<string>(out var typeName) && typeName == "string")
+                {
+                    obj.Remove("maxLength");
+                    obj.Remove("pattern");
+                }
+
                 foreach (var (_, child) in obj.ToList())
                 {
                     RemoveStringConstraints(child);
