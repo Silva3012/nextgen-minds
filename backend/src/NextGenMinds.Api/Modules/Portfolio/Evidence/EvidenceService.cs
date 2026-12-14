@@ -59,7 +59,6 @@ public sealed partial class EvidenceService(
 
         var evidenceId = Guid.NewGuid();
         var blobName = EvidenceRules.BlobNameFor(familyId, request.AssignmentId, evidenceId);
-        var grant = await storage.CreateUploadUrlAsync(blobName, now, cancellationToken);
 
         db.Evidence.Add(new StoredEvidence
         {
@@ -77,6 +76,9 @@ public sealed partial class EvidenceService(
         });
         await db.SaveChangesAsync(cancellationToken);
         LogUploadStarted(evidenceId, request.AssignmentId);
+
+        // The link is issued only once the row is saved, so a link never exists for evidence we failed to record.
+        var grant = await storage.CreateUploadUrlAsync(blobName, now, cancellationToken);
 
         return Result<UploadUrlResponse, EvidenceFailure>.Success(new UploadUrlResponse(
             evidenceId,
@@ -100,7 +102,7 @@ public sealed partial class EvidenceService(
             return Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.NoChild);
         }
 
-        var evidence = await db.Evidence.FirstOrDefaultAsync(e => e.Id == evidenceId && e.ChildId == childId, cancellationToken);
+        var evidence = await db.Evidence.AsNoTracking().FirstOrDefaultAsync(e => e.Id == evidenceId && e.ChildId == childId, cancellationToken);
         if (evidence is null)
         {
             return Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.EvidenceNotFound);
@@ -110,6 +112,19 @@ public sealed partial class EvidenceService(
         if (evidence.Status == EvidenceStatus.Ready)
         {
             return Result<EvidenceView, EvidenceFailure>.Success(ToView(evidence, now));
+        }
+
+        // The project may have finished (or the mission gone) since the link was issued.
+        var position = await missions.FindAsync(evidence.AssignmentId, evidence.MissionKey, cancellationToken);
+        if (position is null)
+        {
+            return Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.EvidenceNotFound);
+        }
+
+        if (!position.AssignmentActive)
+        {
+            await DiscardAsync(evidence, cancellationToken);
+            return Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.MissionNotOpen);
         }
 
         var stored = await storage.GetPropertiesAsync(evidence.BlobName, cancellationToken);
@@ -137,12 +152,26 @@ public sealed partial class EvidenceService(
             return Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.LimitReached);
         }
 
-        evidence.SizeBytes = stored.SizeBytes;
-        evidence.Status = EvidenceStatus.Ready;
-        evidence.ConfirmedAt = now;
-        await db.SaveChangesAsync(cancellationToken);
+        // Conditional on Pending: a confirm that races a delete or another confirm never throws.
+        var size = stored.SizeBytes;
+        var updated = await db.Evidence
+            .Where(e => e.Id == evidenceId && e.Status == EvidenceStatus.Pending)
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(e => e.SizeBytes, size)
+                    .SetProperty(e => e.Status, EvidenceStatus.Ready)
+                    .SetProperty(e => e.ConfirmedAt, now),
+                cancellationToken);
+        if (updated == 0)
+        {
+            var current = await db.Evidence.AsNoTracking().FirstOrDefaultAsync(e => e.Id == evidenceId && e.ChildId == childId, cancellationToken);
+            return current is { Status: EvidenceStatus.Ready }
+                ? Result<EvidenceView, EvidenceFailure>.Success(ToView(current, now))
+                : Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.EvidenceNotFound);
+        }
+
         LogConfirmed(evidenceId);
-        return Result<EvidenceView, EvidenceFailure>.Success(ToView(evidence, now));
+        var confirmed = await db.Evidence.AsNoTracking().FirstAsync(e => e.Id == evidenceId, cancellationToken);
+        return Result<EvidenceView, EvidenceFailure>.Success(ToView(confirmed, now));
     }
 
     public async Task<Result<MissionEvidenceView, EvidenceFailure>> ListAsync(Guid assignmentId, string missionKey, CancellationToken cancellationToken)
@@ -245,8 +274,7 @@ public sealed partial class EvidenceService(
     {
         // The file goes first: a row without a file is harmless, a file without a row is never cleaned up.
         await storage.DeleteAsync(evidence.BlobName, cancellationToken);
-        db.Evidence.Remove(evidence);
-        await db.SaveChangesAsync(cancellationToken);
+        await db.Evidence.Where(e => e.Id == evidence.Id).ExecuteDeleteAsync(cancellationToken);
     }
 
     private EvidenceView ToView(StoredEvidence evidence, DateTimeOffset now) =>

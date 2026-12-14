@@ -354,6 +354,44 @@ public sealed class EvidenceEndpointTests(QuestRequestApiFixture fixture) : ICla
         Assert.Equal(3, (await ListAsync(child.Client, assignmentId, keys[0])).GetProperty("items").GetArrayLength());
     }
 
+    [Fact]
+    public async Task Confirm_WhenTheProjectFinishedMeanwhile_DeletesTheFileAndRowAndReturns409MissionNotOpen()
+    {
+        var (child, assignmentId, keys) = await StartAsync();
+        foreach (var key in keys[..^1])
+        {
+            await _evidence.AddAsync(child.Client, assignmentId, key);
+            Assert.Equal(HttpStatusCode.NoContent, (await CompleteAsync(child.Client, assignmentId, key)).StatusCode);
+        }
+
+        var late = await CookieClient.ReadAsync(await _evidence.RequestUploadAsync(child.Client, assignmentId, keys[^1]));
+        Assert.Equal(HttpStatusCode.Created, (await EvidenceClient.PutAsync(late, EvidenceClient.Bytes(100))).StatusCode);
+        await _evidence.AddAsync(child.Client, assignmentId, keys[^1]);
+        Assert.Equal(HttpStatusCode.NoContent, (await CompleteAsync(child.Client, assignmentId, keys[^1])).StatusCode);
+
+        var lateId = late.GetProperty("evidenceId").GetGuid();
+        var response = await EvidenceClient.ConfirmAsync(child.Client, lateId);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("mission_not_open", await CodeAsync(response));
+        Assert.False(await BlobOf(assignmentId, lateId, await FamilyOfAsync(assignmentId)).ExistsAsync());
+        Assert.Equal(HttpStatusCode.NotFound, (await EvidenceClient.ConfirmAsync(child.Client, lateId)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Confirm_EvidenceDeletedMeanwhile_Returns404()
+    {
+        var (child, assignmentId, keys) = await StartAsync();
+        var upload = await CookieClient.ReadAsync(await _evidence.RequestUploadAsync(child.Client, assignmentId, keys[0]));
+        Assert.Equal(HttpStatusCode.Created, (await EvidenceClient.PutAsync(upload, EvidenceClient.Bytes(100))).StatusCode);
+        var id = upload.GetProperty("evidenceId").GetGuid();
+        Assert.Equal(HttpStatusCode.NoContent, (await child.Client.DeleteAsync($"/evidence/{id}")).StatusCode);
+
+        var response = await EvidenceClient.ConfirmAsync(child.Client, id);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     // ---- Which missions and whose ----
 
     [Fact]
