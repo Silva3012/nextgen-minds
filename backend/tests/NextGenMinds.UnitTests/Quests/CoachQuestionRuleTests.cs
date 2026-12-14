@@ -94,6 +94,27 @@ public sealed class CoachQuestionRuleTests
     [InlineData("Will it float?")]
     [InlineData("Would a bigger box help?")]
     [InlineData("  can you make it taller?")]
+    [InlineData("Isn't the shiny side better?")]
+    [InlineData("Aren't the colours the same?")]
+    [InlineData("Wasn't it strong?")]
+    [InlineData("Weren't they flat?")]
+    [InlineData("Don't you want it taller?")]
+    [InlineData("Doesn't the box feel strong?")]
+    [InlineData("Didn't it work?")]
+    [InlineData("Can't you make it taller?")]
+    [InlineData("Couldn't it be stronger?")]
+    [InlineData("Won't it float?")]
+    [InlineData("Wouldn't a bigger box help?")]
+    [InlineData("Shouldn't it be flat?")]
+    [InlineData("Hasn't it dried?")]
+    [InlineData("Haven't you tried it?")]
+    [InlineData("Isn’t the shiny side better?")]
+    [InlineData("So, can you make it taller?")]
+    [InlineData("And do you think it will fall?")]
+    [InlineData("Now is it strong?")]
+    [InlineData("Then will it float?")]
+    [InlineData("Okay, did it work?")]
+    [InlineData("Well, don't you like it?")]
     public void Open_YesNoQuestion_ReturnsYesNo(string question)
     {
         var error = Assert.Single(new CoachQuestionOpenRule(QuestFixtures.Data).Evaluate(WithQuestion(question)));
@@ -107,6 +128,9 @@ public sealed class CoachQuestionRuleTests
     [InlineData("What would happen with dark paper instead?")]
     [InlineData("How could you make it stronger?")]
     [InlineData("Think of your best idea. What makes it special?")]
+    [InlineData("So, why is the top flat?")]
+    [InlineData("Now what would happen with dark paper?")]
+    [InlineData("So now can you say why?")]
     public void Open_OpenQuestion_Passes(string question) =>
         Assert.Empty(new CoachQuestionOpenRule(QuestFixtures.Data).Evaluate(WithQuestion(question)));
 
@@ -120,12 +144,29 @@ public sealed class CoachQuestionRuleTests
     [InlineData("How would a selfie help your sign?", "selfie")]
     [InlineData("Why not put a photo of you on it?", "photo of you")]
     [InlineData("Why would people ask for your Email?", "email")]
+    [InlineData("Why not put a photo of yourself on it?", "photo of yourself")]
+    [InlineData("Why not add a picture of yourself?", "picture of yourself")]
+    [InlineData("Why would you draw your house on it?", "your house")]
+    [InlineData("What is the name of your street and why?", "your street")]
+    [InlineData("What do you like when you go to school?", "go to school")]
+    [InlineData("Why would you put your teacher's name on it?", "your teacher's name")]
+    [InlineData("Why would you write your mum’s name on it?", "your mum's name")]
     public void PersonalDetails_AsksForADetail_ReturnsPersonalDetails(string question, string term)
     {
         var error = Assert.Single(new CoachQuestionPersonalDetailsRule(QuestFixtures.Data).Evaluate(WithQuestion(question)));
 
         Assert.Equal(QuestErrorCodes.CoachPersonalDetails, error.Code);
         Assert.Contains(term, error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void PersonalDetails_WhereYouGoToSchool_IsFlaggedByBothTheLongAndShortTerm()
+    {
+        var errors = new CoachQuestionPersonalDetailsRule(QuestFixtures.Data)
+            .Evaluate(WithQuestion("Why would you tell people where you go to school?"));
+
+        Assert.Contains(errors, e => e.Message.Contains("where you go to school", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Message.Contains("\"go to school\"", StringComparison.Ordinal));
     }
 
     [Fact]

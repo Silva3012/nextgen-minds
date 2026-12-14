@@ -16,7 +16,21 @@
     "should",
     "has",
     "have",
-    "had"
+    "had",
+    "isn't",
+    "aren't",
+    "wasn't",
+    "weren't",
+    "don't",
+    "doesn't",
+    "didn't",
+    "can't",
+    "couldn't",
+    "won't",
+    "wouldn't",
+    "shouldn't",
+    "hasn't",
+    "haven't"
   ],
   "personalDetailTerms": [
     "your name",
@@ -38,6 +52,16 @@
     "photo of you",
     "picture of you",
     "selfie",
-    "your face"
+    "your face",
+    "photo of yourself",
+    "picture of yourself",
+    "your house",
+    "your street",
+    "where you go to school",
+    "go to school",
+    "your teacher's name",
+    "your mum's name",
+    "your mom's name",
+    "your dad's name"
   ]
 }
