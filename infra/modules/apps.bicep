@@ -9,6 +9,9 @@ param postgresHost string
 param postgresDatabase string
 param postgresAdminLogin string
 
+@description('Storage account that holds the evidence container. The API gets its connection string (with the account key) as a secret.')
+param storageAccountName string
+
 @secure()
 param postgresAdminPassword string
 
@@ -23,6 +26,14 @@ var webAppName = 'ca-ngm-web-staging'
 
 // Only staging requires TLS to the database; local Docker uses SSL Mode=Disable.
 var postgresConnection = 'Host=${postgresHost};Database=${postgresDatabase};Username=${postgresAdminLogin};Password=${postgresAdminPassword};SSL Mode=Require'
+
+resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
+  name: storageAccountName
+}
+
+// The API signs upload and read links (SAS) with the account key (D-028). No role assignment is needed for this, so the
+// deploy identity can stay Contributor. The key is read at deploy time and kept as a Container App secret.
+var blobConnection = 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${az.environment().suffixes.storage}'
 
 resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' existing = {
   name: logAnalyticsName
@@ -76,6 +87,12 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
           name: 'anthropic-api-key'
           value: anthropicApiKey
         }
+        {
+          name: 'blob-connection'
+          // Built from the account key, so the linter can't see it is a secret.
+          #disable-next-line use-secure-value-for-secure-inputs
+          value: blobConnection
+        }
       ]
     }
     template: {
@@ -89,6 +106,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
           }
           env: [
             { name: 'ConnectionStrings__Postgres', secretRef: 'postgres-connection' }
+            { name: 'ConnectionStrings__Blob', secretRef: 'blob-connection' }
             { name: 'ASPNETCORE_ENVIRONMENT', value: 'Staging' }
             { name: 'ASPNETCORE_HTTP_PORTS', value: '8080' }
             // Staging always uses the real generator; "Fake" is refused outside Development.

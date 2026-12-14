@@ -76,7 +76,7 @@ Start the server before you merge into `develop`: a deploy fails while it is sto
 ## How it fits together
 
 - `setup-azure.sh` creates the resource group, a Key Vault with the generated database password, and a GitHub identity (OIDC, no stored secret) that is Contributor on that resource group only.
-- `main.bicep` (with `modules/`) creates everything else: Log Analytics, Application Insights, storage, PostgreSQL 17, and the Container Apps `ca-ngm-api-staging` (internal) and `ca-ngm-web-staging` (public).
+- `main.bicep` (with `modules/`) creates everything else: Log Analytics, Application Insights, storage (a private `evidence` container with CORS for the web app; the API gets the account key as the secret `blob-connection`), PostgreSQL 17, and the Container Apps `ca-ngm-api-staging` (internal) and `ca-ngm-web-staging` (public).
 - The workflow `.github/workflows/deploy-staging.yml` builds the two images, pushes them to GHCR tagged with the commit SHA, deploys the Bicep, then checks `/` and `/api/health`.
 - Only the web app is public. It forwards `/api/*` to the API inside the Container Apps environment.
 - Staging wakes up slowly (several seconds) after it has been idle, because both apps scale to zero.
