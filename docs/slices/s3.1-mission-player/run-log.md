@@ -12,3 +12,9 @@ M2 signed off (Ntsika, 2026-12-14). M3 plan approved by card with coach question
 - `GET /assignments/current` → AssignmentView | 204 (latest progress, else newest; unreadable Quest skipped). `GET /assignments/by-quest/{questId}` → `{assignmentId}` | 404. `GET /assignments/{id}` → `{assignmentId,questId,title,interests,status,missions[{key,order,pillar,title,steps,evidencePrompt,minutes,state}]}`; states `Done|Now|Next` (PascalCase like other enums). `POST /assignments/{id}/missions/{key}/complete` → 204 (idempotent, incl. after Completed) | 404 `assignment_not_found`/`mission_not_found` | 409 `mission_locked`.
 - Finish: one transaction, order check, `INSERT … ON CONFLICT DO NOTHING`, last one completes the assignment.
 - Migration `AddMissionProgress`. 513 unit + 246 integration; 0 warnings; format clean.
+
+## 2026-12-14 — frontend handoff (done)
+- `features/missions/` (missionView helpers, useSpeech on `speechSynthesis`, MissionPlayer, ListenButton, StartMissionsButton, CurrentProjectCard). Route `/missions/[assignmentId]` (child-app group).
+- Player: header + progress bar + Save and exit; pillar tag, title, Listen to the steps, numbered steps; side panel with evidence prompt, minutes, Finish mission; pillar strip; finished screen. Every outcome refetches.
+- Home: server-fetched Current project card (failure/204 → today's Home). Project page: Approved → Start missions (note now "Your parent said yes!").
+- Lint, typecheck, format, build clean; Vitest 132; e2e 6/6 (new `s3.1-mission-player.spec.ts`).
