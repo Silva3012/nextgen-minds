@@ -324,8 +324,7 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
 
                     b.Property<string>("MissionKey")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 

@@ -26,7 +26,7 @@ public partial class AddMissionProgress : Migration
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
                 FamilyId = table.Column<Guid>(type: "uuid", nullable: false),
                 AssignmentId = table.Column<Guid>(type: "uuid", nullable: false),
-                MissionKey = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                MissionKey = table.Column<string>(type: "text", nullable: false),
                 CompletedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>

@@ -23,7 +23,8 @@ public static class MissionsModelConfiguration
         {
             progress.ToTable("MissionProgress", Schema);
             progress.HasKey(p => p.Id);
-            progress.Property(p => p.MissionKey).HasMaxLength(100);
+            // No length cap: keys come from the AI and the Quest schema sets no maximum (S3.3 adds one).
+            progress.Property(p => p.MissionKey);
             // One finish per mission: the backstop that makes a double tap harmless.
             progress.HasIndex(p => new { p.AssignmentId, p.MissionKey }).IsUnique();
             progress.HasOne<QuestAssignment>().WithMany().HasForeignKey(p => p.AssignmentId).OnDelete(DeleteBehavior.Cascade);
