@@ -6,3 +6,12 @@ Append-only, newest at the bottom.
 
 ## 2026-12-14 — slice started
 PR #28 (S3.2) merged. D-027: coach questions written with the Quest (generator v3, schema v2). Branch from `develop`.
+
+## 2026-12-14 — backend handoff (done)
+- Schema v2 (`quest.v2.schema.json`): required `coachQuestion` per mission; mission `key` maxLength 20 + pattern. Parser reads v1 and v2; new Quests stored as v2; old rows stay v1.
+- Five new `IQuestRule`s: `coach.blank`, `coach.notOneQuestion`, `coach.tooManySentences` (> 2), `coach.tooLong` (> 30 words), `coach.yesNo`, `coach.personalDetails`, `schema.invalidMissionKey` (v2 only). `ReadingLevelRule` and blocked-term scans also cover the question. Data in `Data/coach-questions.v1.json` + `QuestRulesOptions`.
+- Generator prompt v3 (filled from validator data); safety review stays v2 (it already reviews the whole Quest JSON). Fake samples have 24 coach questions, emitted as v2. Eval report gains a coach-question section (does not change PASS/FAIL).
+- Fallback per pillar in Quests (`CoachFallback`), applied in `QuestMissions`, `ApprovalMapper`, `QuestViewMapper`. Contract: `coachQuestion: string` on AssignmentView missions, PendingApproval missions, QuestView missions.
+- Orchestrator change: provider schema also drops `pattern` (not only `maxLength`) so an unsupported keyword can't fail a paid call; the prompt states the key format and `MissionKeyRule` enforces it.
+- 671 unit + 313 integration; 0 warnings; format clean.
+- Eval for Ntsika (PowerShell): `dotnet run --project backend/evals/NextGenMinds.Evals -- --limit 1` (smoke), then `dotnet run --project backend/evals/NextGenMinds.Evals -- --max-cost-usd 0.50`.
