@@ -130,7 +130,6 @@ public sealed class CoachQuestionRuleTests
     [InlineData("Think of your best idea. What makes it special?")]
     [InlineData("So, why is the top flat?")]
     [InlineData("Now what would happen with dark paper?")]
-    [InlineData("So now can you say why?")]
     public void Open_OpenQuestion_Passes(string question) =>
         Assert.Empty(new CoachQuestionOpenRule(QuestFixtures.Data).Evaluate(WithQuestion(question)));
 

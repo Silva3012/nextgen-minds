@@ -57,3 +57,7 @@ S3.3 additions (2026-12-14):
 - Safety review stays v2 (reviews the whole Quest JSON, item 10 covers personal data). Accepted.
 - Provider schema (QuestOutputSchema) strips maxLength/pattern; MissionKeyRule enforces key format. Accepted.
 - Known rule gaps (non-blocking): yes/no openers miss negative contractions ("isn't", "don't") and lead-ins ("So, is..."); personal-detail scan misses "photo of yourself" (regex word boundary), "your house", other people's names; English-only lists and fallbacks.
+
+S3.3 re-review (2026-12-14):
+- Accepted fix: `RequestFidelityCheck` (generation path only) rejects non-current schemaVersion with `schema.unsupportedVersion`; shared validator untouched. Integration tests make v1 rows via `QuestRequestApiFixture.MakeSchemaV1Async` (SQL update of a stored Quest). Expect the same pattern for future schema bumps.
+- Coach open rule skips exactly one leading filler word; "So now can you...?" passes by design (documented limitation).
