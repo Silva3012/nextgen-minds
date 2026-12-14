@@ -55,9 +55,18 @@ test("Listen reads the steps and then the coach question shown on the card", asy
     await expect(card.locator("input, textarea, button")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Listen to the steps" }).click();
+    await expect
+        .poll(() =>
+            page.evaluate(
+                () =>
+                    (window as unknown as { __speech: string[] }).__speech.at(
+                        -1,
+                    ) ?? "",
+            ),
+        )
+        .toMatch(/Think about this: /);
     const spoken = await page.evaluate(
         () => (window as unknown as { __speech: string[] }).__speech,
     );
-    expect(spoken.at(-1)).toMatch(/Think about this: /);
     expect(spoken.at(-1)?.endsWith(`Think about this: ${question}`)).toBe(true);
 });

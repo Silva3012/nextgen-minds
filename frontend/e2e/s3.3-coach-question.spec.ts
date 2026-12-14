@@ -4,7 +4,7 @@ import {
     childLogsIn,
     fillNewProject,
     generateNewProject,
-    password,
+    parentLogsIn,
     signUpAndLogInChild,
     uniqueEmail,
 } from "./helpers";
@@ -35,11 +35,7 @@ test("every mission shows a coach question and the parent sees them before appro
     });
 
     await test.step("the parent sees a coach question for each mission", async () => {
-        await page.getByRole("button", { name: "Log out" }).click();
-        await page.goto("/parent/approvals");
-        await page.getByLabel("Email").fill(email);
-        await page.getByLabel("Password").fill(password);
-        await page.getByRole("button", { name: "Open parent area" }).click();
+        await parentLogsIn(page, email);
         await page
             .getByRole("button", { name: /^View all \d+ missions/ })
             .click();
