@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-14 by Orchestrator
 
 ## Next action
-S3.3 frontend part.
+S3.3 QA.
 
 ## Slices
 
@@ -36,7 +36,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | done | `feature/s2.4-library-reuse` | [#26](https://github.com/Silva3012/nextgen-minds/pull/26) | [s2.4-library-reuse](../slices/s2.4-library-reuse/) | D-025, D-026 |
 | S3.1 | Child works through missions | BE · FE | M2 | done | `feature/s3.1-mission-player` | [#27](https://github.com/Silva3012/nextgen-minds/pull/27) | [s3.1-mission-player](../slices/s3.1-mission-player/) | Design screens 7, 3 |
 | S3.2 | Child adds evidence | BE · FE · infra | S3.1 | done | `feature/s3.2-evidence` | [#28](https://github.com/Silva3012/nextgen-minds/pull/28) | [s3.2-evidence](../slices/s3.2-evidence/) | D-028; Azure.Storage.Blobs approved |
-| S3.3 | Coach question | BE · FE | S3.1 | frontend | `feature/s3.3-coach-question` | | [s3.3-coach-question](../slices/s3.3-coach-question/) | D-027: written with the Quest |
+| S3.3 | Coach question | BE · FE | S3.1 | qa | `feature/s3.3-coach-question` | | [s3.3-coach-question](../slices/s3.3-coach-question/) | D-027: written with the Quest |
 
 (Slices for M4–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 

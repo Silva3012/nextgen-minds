@@ -15,3 +15,8 @@ PR #28 (S3.2) merged. D-027: coach questions written with the Quest (generator v
 - Orchestrator change: provider schema also drops `pattern` (not only `maxLength`) so an unsupported keyword can't fail a paid call; the prompt states the key format and `MissionKeyRule` enforces it.
 - 671 unit + 313 integration; 0 warnings; format clean.
 - Eval for Ntsika (PowerShell): `dotnet run --project backend/evals/NextGenMinds.Evals -- --limit 1` (smoke), then `dotnet run --project backend/evals/NextGenMinds.Evals -- --max-cost-usd 0.50`.
+
+## 2026-12-14 — frontend handoff (done)
+- `CoachCard` under the steps (round "?" badge, text only, `<aside aria-label="Think about this">`); Listen ends with "Think about this: <question>". Approvals disclosure and the project review page show each mission's coach question.
+- Design colour #2E3A2C isn't a token → `surface`.
+- Lint, typecheck, format, build clean; Vitest 171; e2e 10/10 (new `s3.3-coach-question.spec.ts`).
