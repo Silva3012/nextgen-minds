@@ -58,7 +58,11 @@ export function toEvidenceProblem(
 
 /** Thrown by the evidence calls so a mutation can show the right message. */
 export class EvidenceError extends Error {
-    constructor(readonly problem: EvidenceProblem) {
+    constructor(
+        readonly problem: EvidenceProblem,
+        /** The HTTP status when the API answered, so callers can tell a refusal from a lost answer. */
+        readonly status?: number,
+    ) {
         super(problem.message);
     }
 }
