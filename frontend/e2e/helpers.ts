@@ -88,3 +88,29 @@ export async function fillNewProject(
     await page.getByLabel("Minutes each").selectOption("30");
     return picked;
 }
+
+/** From a parent session on this browser, lets the named child log in with the PIN. */
+export async function childLogsIn(page: Page, name: string) {
+    await page.goto("/parent");
+    await page.getByRole("button", { name: "Let a child log in" }).click();
+    await page.getByRole("button", { name }).click();
+    for (const digit of pin) {
+        await page.getByRole("button", { name: digit, exact: true }).click();
+    }
+    await page.getByRole("button", { name: "Let’s go" }).click();
+    await expect(
+        page.getByRole("heading", { name: `Hi ${name}` }),
+    ).toBeVisible();
+}
+
+/** Logs the child out, signs the parent in and approves the first waiting project. */
+export async function parentApprovesFirst(page: Page, email: string) {
+    await page.getByRole("button", { name: "Log out" }).click();
+    await page.goto("/parent/approvals");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Open parent area" }).click();
+    await expect(page).toHaveURL(/\/parent\/approvals$/);
+    await page.getByRole("button", { name: "Approve" }).first().click();
+    await expect(page.getByText(/can start soon\./)).toBeVisible();
+}

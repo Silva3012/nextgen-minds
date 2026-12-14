@@ -2,26 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 import {
     fillNewProject,
     generateNewProject,
-    password,
-    pin,
+    childLogsIn,
+    parentApprovesFirst,
     signUpAndLogInChild,
     uniqueEmail,
 } from "./helpers";
 
 const childName = "Thandi";
-
-async function childLogsIn(page: Page) {
-    await page.goto("/parent");
-    await page.getByRole("button", { name: "Let a child log in" }).click();
-    await page.getByRole("button", { name: childName }).click();
-    for (const digit of pin) {
-        await page.getByRole("button", { name: digit, exact: true }).click();
-    }
-    await page.getByRole("button", { name: "Let’s go" }).click();
-    await expect(
-        page.getByRole("heading", { name: `Hi ${childName}` }),
-    ).toBeVisible();
-}
 
 /** Replaces speechSynthesis with a recorder so Listen can be checked without audio. */
 async function stubSpeech(page: Page) {
@@ -67,14 +54,8 @@ test("the player: double tap, reload after finishing, bad id, 44 px targets and 
         await expect(
             page.getByText("Sent! Your parent will check it."),
         ).toBeVisible();
-        await page.getByRole("button", { name: "Log out" }).click();
-        await page.goto("/parent/approvals");
-        await page.getByLabel("Email").fill(email);
-        await page.getByLabel("Password").fill(password);
-        await page.getByRole("button", { name: "Open parent area" }).click();
-        await page.getByRole("button", { name: "Approve" }).first().click();
-        await expect(page.getByText(/can start soon\./)).toBeVisible();
-        await childLogsIn(page);
+        await parentApprovesFirst(page, email);
+        await childLogsIn(page, childName);
         await page.goto(projectUrl);
         await page.getByRole("button", { name: "Start missions" }).click();
         await expect(page).toHaveURL(/\/missions\/[0-9a-f-]{36}$/);
@@ -127,9 +108,20 @@ test("the player: double tap, reload after finishing, bad id, 44 px targets and 
     });
 
     await test.step("a double tap on Finish mission finishes only one mission", async () => {
+        // A second request for the same mission is allowed (the server repeats safely);
+        // finishing a different mission is not.
+        const completed = new Set<string>();
+        const settled: Promise<unknown>[] = [];
+        page.on("request", (r) => {
+            if (r.method() === "POST" && r.url().endsWith("/complete")) {
+                completed.add(r.url());
+                settled.push(r.response());
+            }
+        });
         await page.getByRole("button", { name: "Finish mission" }).dblclick();
         await expect(page.getByText(/· Mission 3 of \d+$/)).toBeVisible();
-        await page.waitForTimeout(500);
+        await Promise.all(settled);
+        expect(completed.size).toBe(1);
         await expect(page.getByText(/· Mission 3 of \d+$/)).toBeVisible();
     });
 
@@ -179,14 +171,8 @@ test("Listen is hidden when the browser has no speech", async ({ page }) => {
         page.getByText("Sent! Your parent will check it."),
     ).toBeVisible();
     const projectUrl = page.url();
-    await page.getByRole("button", { name: "Log out" }).click();
-    await page.goto("/parent/approvals");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill(password);
-    await page.getByRole("button", { name: "Open parent area" }).click();
-    await page.getByRole("button", { name: "Approve" }).first().click();
-    await expect(page.getByText(/can start soon\./)).toBeVisible();
-    await childLogsIn(page);
+    await parentApprovesFirst(page, email);
+    await childLogsIn(page, childName);
     await page.goto(projectUrl);
     await page.getByRole("button", { name: "Start missions" }).click();
     await expect(page.getByRole("list", { name: "Steps" })).toBeVisible();
