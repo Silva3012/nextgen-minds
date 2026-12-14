@@ -25,3 +25,7 @@ PR #27 (S3.1) merged. D-028 recorded from the M3 plan card (direct-to-Blob SAS u
 ## 2026-12-14 — QA (PASS)
 - All criteria pass; no defects. Added `EvidenceHardeningTests` (read SAS can't write or read other blobs, id-only blob names, concurrent confirm, reflection tenancy, one-byte-over limits). Fresh-Azurite e2e run passes (API creates container + CORS).
 - 578 unit + 306 integration; Vitest 157; e2e 9/9. Watch: CI Azurite runs without `--skipApiVersionCheck` (fine on 3.38.0).
+
+## 2026-12-14 — review (APPROVE, minors taken)
+- Reviewer: APPROVE, no blockers. Taking: create-only upload SAS (no overwrite after confirm) + test + D-028 wording; confirm re-checks the mission is open and uses a conditional update; blocked-term screen moved out of Quests' concrete class; pin Azurite 3.38.0 in CI and tests; SAS issued after save. Frontend: refetch-on-error once per result; recorder stops tracks if MediaRecorder throws or on early unmount; don't delete evidence when only the confirm response was lost; one `fieldCode` helper; replace `waitForTimeout` in the voice spec.
+- Left as follow-ups: confirm/delete/finish races without a lock (same stance as the daily limit); pending-upload sweeper.

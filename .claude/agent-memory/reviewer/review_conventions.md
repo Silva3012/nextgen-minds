@@ -41,3 +41,11 @@ S3.1 additions (2026-12-14):
 - Child policy without a child session returns 401 (not 403) — consistent across child endpoints.
 - AI-generated mission keys have no max length in quest.v1 schema while `MissionProgress.MissionKey` is varchar(100): flagged non-blocking; watch S3.2 evidence keyed by mission.
 - e2e: `childLogsIn` / approve-as-parent are still copy-pasted per spec (not in helpers.ts); suggest moving them, non-blocking.
+
+S3.2 additions (2026-12-14):
+- Accepted SAS shape (D-028): account-key SAS, upload `cw` 5 min one blob `{familyId}/{assignmentId}/{evidenceId}`, read `r` 5 min; Azurite CORS set by the API only when `Evidence:CorsOrigins` is set (Development). Residual gap flagged non-blocking: `w` lets the upload link overwrite a Ready blob for up to 5 min after confirm (bypasses confirm checks); suggested Create-only SAS.
+- Missions owns `IMissionEvidence` (Finish rule), Portfolio implements it and calls `IMissionLookup`; `PortfolioModuleBoundaryTests` greps that Missions never mentions `Modules.Portfolio`. Keep this direction in M4.
+- Portfolio's `ReflectionScreen` reuses `Quests.Requests.NoticedTextScreen` (concrete class across modules) — flagged non-blocking; watch for more cross-module concrete reuse.
+- Evidence limits/confirm/delete run without a transaction (over-by-one and "last item deleted twice" races possible); same non-blocking stance as the daily limit.
+- Azurite image is unpinned in CI and Testcontainers; suggest pinning.
+- appsettings.Development.json was once overwritten by the backend agent (fixed in 38ff49c); always diff it against develop.
