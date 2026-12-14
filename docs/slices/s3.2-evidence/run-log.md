@@ -15,3 +15,9 @@ PR #27 (S3.1) merged. D-028 recorded from the M3 plan card (direct-to-Blob SAS u
 - Infra: `evidence` container, blob CORS for the web URL, `blob-connection` secret from `listKeys()` → `ConnectionStrings__Blob`; CI e2e Azurite service. Nothing for Ntsika to do. Bicep compiles.
 - Migration `AddEvidence`. 578 unit + 299 integration green; 0 warnings; format clean.
 - Known: no JPEG magic-byte check; spelled-out contacts not caught; pending uploads not swept.
+
+## 2026-12-14 — frontend handoff (done)
+- `features/portfolio/` evidence panel in the player: Add a photo (canvas resize ≤ 1600 px JPEG 0.8, retry 1200/0.6 if > 2 MB; upload-url → PUT with returned headers, `credentials: "omit"` → confirm), thumbnails + Remove; Voice note (`useVoiceRecorder`, 60 s cap, playback, Keep/Remove; hidden when unsupported); reflection with explicit Save and friendly fieldCode messages.
+- Finish disabled until evidence; 409 `evidence_required` handled. Staged progress; double-upload guard; failed upload deletes its pending item; read URLs never cached (refetch every 4 min / on media error).
+- e2e: `addPhoto` helper + `e2e/fixtures/work.jpg`; S3.1 specs add a photo before Finish; new `s3.2-evidence.spec.ts` (blocked Finish, add/remove/re-add, ≤ 1600 px JPEG stored, fake-mic voice note, reflection error then save, finish).
+- Lint, typecheck, format, build clean; Vitest 157; e2e 9/9.
