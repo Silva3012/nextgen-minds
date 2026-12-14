@@ -1,1 +1,2 @@
 - [Library slice QA notes](library_qa.md) — S2.4 gotchas: retire Approved quests in InitializeAsync, e2e cold-run flake, tenant-bypass guard test
+- [Missions slice QA notes](missions_qa.md) — S3.1: coverage map, speech stub in e2e, Vitest beforeEach-return gotcha

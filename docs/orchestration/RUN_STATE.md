@@ -2,13 +2,13 @@
 
 Updated by the Orchestrator after every step. Read this first in every new session.
 
-**Current milestone:** M2 — Generate and approve Quests
-**Milestone plan approved:** yes (2026-12-11)
-**Slice in flight:** S2.4
-**Last updated:** 2026-12-11 by Orchestrator
+**Current milestone:** M3 — Doing the missions
+**Milestone plan approved:** yes (2026-12-14)
+**Slice in flight:** S3.1
+**Last updated:** 2026-12-14 by Orchestrator
 
 ## Next action
-S2.4 PR open; waiting on CI and Ntsika merge. Then M2 end-of-milestone check.
+S3.1 PR open; waiting on CI and Ntsika merge. Then S3.2 evidence.
 
 ## Slices
 
@@ -33,9 +33,12 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S2.1b | Random interest picks | BE · FE | S2.1 | done | `feature/s2.2-review-quest` (Ntsika: same PR) | [#24](https://github.com/Silva3012/nextgen-minds/pull/24) | [s2.1b-random-interests](../slices/s2.1b-random-interests/) | Ntsika's choice 2026-12-11 |
 | S2.2 | Child reviews the Quest and sends it to a parent | BE · FE | S2.1 | done | `feature/s2.2-review-quest` | [#24](https://github.com/Silva3012/nextgen-minds/pull/24) | [s2.2-review-quest](../slices/s2.2-review-quest/) | Design screen 5 |
 | S2.3 | Parent approves or rejects | BE · FE | S2.2 | done | `feature/s2.3-parent-approval` | [#25](https://github.com/Silva3012/nextgen-minds/pull/25) | [s2.3-parent-approval](../slices/s2.3-parent-approval/) | Design screen 6 |
-| S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | pr-open | `feature/s2.4-library-reuse` | | [s2.4-library-reuse](../slices/s2.4-library-reuse/) | D-025, D-026 |
+| S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | done | `feature/s2.4-library-reuse` | [#26](https://github.com/Silva3012/nextgen-minds/pull/26) | [s2.4-library-reuse](../slices/s2.4-library-reuse/) | D-025, D-026 |
+| S3.1 | Child works through missions | BE · FE | M2 | pr-open | `feature/s3.1-mission-player` | | [s3.1-mission-player](../slices/s3.1-mission-player/) | Design screens 7, 3 |
+| S3.2 | Child adds evidence | BE · FE · infra | S3.1 | todo | | | | Azure.Storage.Blobs approved |
+| S3.3 | Coach question | BE · FE | S3.1 | todo | | | | D-027: written with the Quest |
 
-(Slices for M3–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
+(Slices for M4–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
 ## Blockers
 - None.

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getChildSession } from "@/features/child-session/api/getChildSession";
 import { ChildHome } from "@/features/child-session/components/ChildHome";
+import { getCurrentAssignment } from "@/features/missions/api/getCurrentAssignment";
 import { getHealthView } from "@/features/health/api/getHealth";
 import { HealthStatus } from "@/features/health/components/HealthStatus";
 
@@ -8,7 +9,13 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
     const child = await getChildSession();
-    if (child) return <ChildHome displayName={child.displayName} />;
+    if (child)
+        return (
+            <ChildHome
+                displayName={child.displayName}
+                current={await getCurrentAssignment()}
+            />
+        );
 
     const view = await getHealthView();
     return (

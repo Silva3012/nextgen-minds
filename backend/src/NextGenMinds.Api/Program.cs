@@ -3,6 +3,7 @@ using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Insights;
 using NextGenMinds.Api.Modules.Missions;
+using NextGenMinds.Api.Modules.Missions.Player;
 using NextGenMinds.Api.Modules.Quests;
 using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Library;
@@ -45,6 +46,7 @@ app.MapFamiliesEndpoints();
 app.MapQuestRequestEndpoints();
 app.MapQuestEndpoints();
 app.MapApprovalEndpoints();
+app.MapAssignmentEndpoints();
 app.MapQuestLibraryEndpoints();
 
 app.Run();

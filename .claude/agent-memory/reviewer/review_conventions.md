@@ -34,3 +34,10 @@ S2.4 re-review (2026-12-11):
 - Accepted fix shapes: `DailyRequestLimit` shared by request + library paths; unique-violation catch narrowed by `ConstraintName` const; derived offer from `match.data`/`match.variables` with `match.reset()`.
 - e2e `generateNewProject` waits on the `/quest-library/match` response (200 = offer); it would hang if a caller typed a "noticed" idea (no match call). Watch new callers.
 - Integration suite has an intermittent single failure (~1 in 4 runs, passes on rerun); treat as pre-existing flake unless it repeats on the same test.
+
+S3.1 additions (2026-12-14):
+- Missions reads Quest content only via `IQuestMissions` (Quests/QuestMissions.cs); `MissionsModuleBoundaryTests` (unit) greps Missions/ for quests tables. Sharing the `Quests.Model.Pillar` enum in Missions DTOs was accepted.
+- Accepted concurrency shape: user transaction (no EnableRetryOnFailure) + interpolated `ExecuteSqlAsync` `INSERT … ON CONFLICT DO NOTHING` + `ExecuteUpdateAsync`; Read Committed is enough because the unique index serialises double taps.
+- Child policy without a child session returns 401 (not 403) — consistent across child endpoints.
+- AI-generated mission keys have no max length in quest.v1 schema while `MissionProgress.MissionKey` is varchar(100): flagged non-blocking; watch S3.2 evidence keyed by mission.
+- e2e: `childLogsIn` / approve-as-parent are still copy-pasted per spec (not in helpers.ts); suggest moving them, non-blocking.

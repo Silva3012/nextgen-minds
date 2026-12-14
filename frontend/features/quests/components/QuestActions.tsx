@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { StartMissionsButton } from "@/features/missions/components/StartMissionsButton";
 import { useReviewQuest } from "../hooks/useReviewQuest";
 import {
     actionState,
@@ -52,6 +53,9 @@ export function QuestActions({
         return (
             <div role="status" className="flex flex-col gap-3">
                 {note ? <p className="text-base font-bold">{note}</p> : null}
+                {status === "Approved" ? (
+                    <StartMissionsButton questId={questId} />
+                ) : null}
                 {showNewProjectLink(status) ? (
                     <Link
                         href="/projects/new"
