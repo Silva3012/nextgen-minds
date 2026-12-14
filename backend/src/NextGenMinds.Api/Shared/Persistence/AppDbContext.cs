@@ -29,6 +29,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
 
     public DbSet<QuestAssignment> QuestAssignments => Set<QuestAssignment>();
 
+    public DbSet<MissionProgress> MissionProgress => Set<MissionProgress>();
+
     public DbSet<AiCallLog> AiCallLogs => Set<AiCallLog>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

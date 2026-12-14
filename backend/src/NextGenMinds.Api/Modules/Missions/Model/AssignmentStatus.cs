@@ -8,4 +8,7 @@ public enum AssignmentStatus
 {
     /// <summary>The parent approved it and the child may work on it.</summary>
     Active,
+
+    /// <summary>The child finished every mission.</summary>
+    Completed,
 }

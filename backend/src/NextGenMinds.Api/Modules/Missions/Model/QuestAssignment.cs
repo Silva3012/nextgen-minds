@@ -17,4 +17,7 @@ public sealed class QuestAssignment : ITenantOwned
     public AssignmentStatus Status { get; set; }
 
     public DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>When the last mission was finished. Null while the assignment is Active.</summary>
+    public DateTimeOffset? CompletedAt { get; set; }
 }

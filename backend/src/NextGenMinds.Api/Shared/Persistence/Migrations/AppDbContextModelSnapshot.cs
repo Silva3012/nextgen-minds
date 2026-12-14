@@ -307,6 +307,34 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.ToTable("AiCallLogs", "insights");
                 });
 
+            modelBuilder.Entity("NextGenMinds.Api.Modules.Missions.Model.MissionProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MissionKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId", "MissionKey")
+                        .IsUnique();
+
+                    b.ToTable("MissionProgress", "missions");
+                });
+
             modelBuilder.Entity("NextGenMinds.Api.Modules.Missions.Model.QuestAssignment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -315,6 +343,9 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
 
                     b.Property<Guid>("ChildId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -453,6 +484,7 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
 
                     b.HasIndex("ChildId", "LibrarySourceQuestId")
                         .IsUnique()
+                        .HasDatabaseName("IX_Quests_ChildId_LibrarySourceQuestId")
                         .HasFilter("\"LibrarySourceQuestId\" IS NOT NULL");
 
                     b.HasIndex("FamilyId", "ChildId");
@@ -503,6 +535,15 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.HasOne("NextGenMinds.Api.Modules.Families.Model.Family", null)
                         .WithMany()
                         .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NextGenMinds.Api.Modules.Missions.Model.MissionProgress", b =>
+                {
+                    b.HasOne("NextGenMinds.Api.Modules.Missions.Model.QuestAssignment", null)
+                        .WithMany()
+                        .HasForeignKey("AssignmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -19,6 +19,16 @@ public static class MissionsModelConfiguration
             assignment.HasIndex(a => new { a.FamilyId, a.ChildId });
         });
 
+        modelBuilder.Entity<MissionProgress>(progress =>
+        {
+            progress.ToTable("MissionProgress", Schema);
+            progress.HasKey(p => p.Id);
+            progress.Property(p => p.MissionKey).HasMaxLength(100);
+            // One finish per mission: the backstop that makes a double tap harmless.
+            progress.HasIndex(p => new { p.AssignmentId, p.MissionKey }).IsUnique();
+            progress.HasOne<QuestAssignment>().WithMany().HasForeignKey(p => p.AssignmentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         return modelBuilder;
     }
 }
