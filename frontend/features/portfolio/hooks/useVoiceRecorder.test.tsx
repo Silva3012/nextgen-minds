@@ -96,6 +96,47 @@ describe("useVoiceRecorder", () => {
         expect(stopTrack).toHaveBeenCalled();
     });
 
+    it("stops the tracks when the recorder cannot be made", async () => {
+        const Broken = Object.assign(
+            vi.fn(() => {
+                throw new Error("nope");
+            }),
+            { isTypeSupported: FakeRecorder.isTypeSupported },
+        );
+        vi.stubGlobal("MediaRecorder", Broken);
+        const { result } = renderHook(() => useVoiceRecorder());
+        await act(async () => result.current.start());
+        expect(stopTrack).toHaveBeenCalled();
+        expect(result.current.problem).toBe("failed");
+    });
+
+    it("stops the tracks when the child leaves while the microphone is being asked for", async () => {
+        let grant: (stream: MediaStream) => void = () => undefined;
+        Object.defineProperty(navigator, "mediaDevices", {
+            configurable: true,
+            value: {
+                getUserMedia: vi.fn(
+                    () =>
+                        new Promise<MediaStream>((resolve) => {
+                            grant = resolve;
+                        }),
+                ),
+            },
+        });
+        const { result, unmount } = renderHook(() => useVoiceRecorder());
+        let started: Promise<void> = Promise.resolve();
+        act(() => {
+            started = result.current.start();
+        });
+        unmount();
+        await act(async () => {
+            grant(fakeStream);
+            await started;
+        });
+        expect(stopTrack).toHaveBeenCalled();
+        expect(FakeRecorder.last).toBeUndefined();
+    });
+
     it("says so when the microphone is refused", async () => {
         Object.defineProperty(navigator, "mediaDevices", {
             configurable: true,

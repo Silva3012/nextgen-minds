@@ -31,6 +31,7 @@ export function useVoiceRecorder() {
     const stream = useRef<MediaStream | null>(null);
     const timer = useRef<ReturnType<typeof setInterval> | null>(null);
     const url = useRef<string | null>(null);
+    const mounted = useRef(true);
 
     const release = () => {
         if (timer.current) clearInterval(timer.current);
@@ -44,17 +45,18 @@ export function useVoiceRecorder() {
     };
 
     // Only cleanup: let go of the microphone and the playback link when the child leaves.
-    useEffect(
-        () => () => {
+    useEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
             if (recorder.current?.state === "recording") {
                 recorder.current.onstop = null;
                 recorder.current.stop();
             }
             release();
             dropUrl();
-        },
-        [],
-    );
+        };
+    }, []);
 
     const start = async () => {
         if (state === "recording") return;
@@ -63,6 +65,11 @@ export function useVoiceRecorder() {
             const media = await navigator.mediaDevices.getUserMedia({
                 audio: true,
             });
+            stream.current = media;
+            if (!mounted.current) {
+                release();
+                return;
+            }
             const type = pickRecorderType((t) =>
                 MediaRecorder.isTypeSupported(t),
             );
@@ -71,7 +78,6 @@ export function useVoiceRecorder() {
                 type ? { mimeType: type } : {},
             );
             const chunks: Blob[] = [];
-            stream.current = media;
             recorder.current = rec;
             rec.ondataavailable = (e) => chunks.push(e.data);
             rec.onstop = () => {
