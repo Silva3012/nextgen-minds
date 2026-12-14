@@ -92,7 +92,7 @@ test("a child adds a photo, a voice note and a reflection, then finishes the mis
     await test.step("a voice note is recorded, played back and kept", async () => {
         await page.getByRole("button", { name: "Voice note" }).click();
         await expect(page.getByRole("timer")).toBeVisible();
-        await page.waitForTimeout(1500);
+        await expect(page.getByRole("timer")).toContainText("0:01");
         await page.getByRole("button", { name: "Stop" }).click();
         await expect(page.getByLabel("Your voice note")).toBeVisible();
         await page.getByRole("button", { name: "Keep", exact: true }).click();

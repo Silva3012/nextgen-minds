@@ -1,4 +1,5 @@
 import { browserApi } from "@/features/families/api/browserClient";
+import { fieldCode } from "@/features/families/problems";
 import type { components } from "@/lib/api/schema";
 import {
     EvidenceError,
@@ -21,7 +22,7 @@ export type ReflectionOutcome =
     { kind: "saved" } | { kind: "rejected"; code: string | undefined };
 
 function fail(status: number, body: unknown): never {
-    throw new EvidenceError(toEvidenceProblem(status, body));
+    throw new EvidenceError(toEvidenceProblem(status, body), status);
 }
 
 export async function getMissionEvidence(
@@ -97,13 +98,7 @@ export async function saveReflection(
     );
     if (response.ok) return { kind: "saved" };
     if (response.status === 400) {
-        const codes = (error as { fieldCodes?: Record<string, unknown> })
-            ?.fieldCodes;
-        const code = codes?.text;
-        return {
-            kind: "rejected",
-            code: typeof code === "string" ? code : undefined,
-        };
+        return { kind: "rejected", code: fieldCode(error, "text") };
     }
     return fail(response.status, error);
 }
