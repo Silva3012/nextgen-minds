@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using NextGenMinds.IntegrationTests.Families;
+using NextGenMinds.IntegrationTests.Portfolio;
 using NextGenMinds.IntegrationTests.Quests;
 
 namespace NextGenMinds.IntegrationTests.Missions;
@@ -58,8 +59,12 @@ public sealed class AssignmentEndpointTests(QuestRequestApiFixture fixture) : IC
     private static string[] Keys(JsonElement view) =>
         [.. Missions(view).Select(m => m.GetProperty("key").GetString()!)];
 
-    private static Task<HttpResponseMessage> CompleteAsync(CookieClient client, Guid assignmentId, string key) =>
-        client.PostAsync($"/assignments/{assignmentId}/missions/{key}/complete");
+    /// <summary>Finishing needs evidence (S3.2), so these tests first give the mission a photo, unless it cannot have one.</summary>
+    private async Task<HttpResponseMessage> CompleteAsync(CookieClient client, Guid assignmentId, string key)
+    {
+        await new EvidenceClient(_fixture).EnsureEvidenceAsync(client, assignmentId, key);
+        return await client.PostAsync($"/assignments/{assignmentId}/missions/{key}/complete");
+    }
 
     [Fact]
     public async Task Get_NewAssignment_ShowsEverythingThePlayerNeedsWithFirstMissionNow()
@@ -152,6 +157,8 @@ public sealed class AssignmentEndpointTests(QuestRequestApiFixture fixture) : IC
         var child = await _fixture.NewChildAsync();
         var (_, assignmentId) = await NewAssignmentAsync(child);
         var keys = Keys(await ViewAsync(child.Client, assignmentId));
+
+        await new EvidenceClient(_fixture).EnsureEvidenceAsync(child.Client, assignmentId, keys[0]); // once, before the race
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => CompleteAsync(child.Client, assignmentId, keys[0])));
 

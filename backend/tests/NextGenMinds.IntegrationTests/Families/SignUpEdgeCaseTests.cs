@@ -141,6 +141,7 @@ public sealed class SignUpEdgeCaseTests : IAsyncLifetime
             builder.UseEnvironment("Production");
             builder.UseSetting("ConnectionStrings:Postgres", _postgres.GetConnectionString());
             builder.UseSetting("Database:MigrateOnStartup", "true");
+            builder.UseSetting("ConnectionStrings:Blob", "UseDevelopmentStorage=true"); // required outside Development; never contacted here
         });
         using var client = production.CreateClient();
 
