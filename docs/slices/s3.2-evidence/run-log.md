@@ -21,3 +21,7 @@ PR #27 (S3.1) merged. D-028 recorded from the M3 plan card (direct-to-Blob SAS u
 - Finish disabled until evidence; 409 `evidence_required` handled. Staged progress; double-upload guard; failed upload deletes its pending item; read URLs never cached (refetch every 4 min / on media error).
 - e2e: `addPhoto` helper + `e2e/fixtures/work.jpg`; S3.1 specs add a photo before Finish; new `s3.2-evidence.spec.ts` (blocked Finish, add/remove/re-add, ≤ 1600 px JPEG stored, fake-mic voice note, reflection error then save, finish).
 - Lint, typecheck, format, build clean; Vitest 157; e2e 9/9.
+
+## 2026-12-14 — QA (PASS)
+- All criteria pass; no defects. Added `EvidenceHardeningTests` (read SAS can't write or read other blobs, id-only blob names, concurrent confirm, reflection tenancy, one-byte-over limits). Fresh-Azurite e2e run passes (API creates container + CORS).
+- 578 unit + 306 integration; Vitest 157; e2e 9/9. Watch: CI Azurite runs without `--skipApiVersionCheck` (fine on 3.38.0).
