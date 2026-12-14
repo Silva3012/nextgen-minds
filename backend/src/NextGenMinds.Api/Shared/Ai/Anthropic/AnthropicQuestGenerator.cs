@@ -6,11 +6,11 @@ using NextGenMinds.Api.Shared.Outcomes;
 
 namespace NextGenMinds.Api.Shared.Ai.Anthropic;
 
-/// <summary>Asks Claude for a Quest draft using <c>prompts/quest-generator/v2.md</c> and the Quest JSON Schema.</summary>
+/// <summary>Asks Claude for a Quest draft using <c>prompts/quest-generator/v3.md</c> and the Quest JSON Schema.</summary>
 public sealed class AnthropicQuestGenerator(AnthropicStructuredCaller caller, PromptLoader prompts) : IQuestGenerator
 {
     private const string PromptName = "quest-generator";
-    private const string PromptVersion = "v2";
+    private const string PromptVersion = "v3";
 
     // The interests go in as a JSON array, so a ";" or "," inside one interest cannot be read as a separator.
     // Characters stay as typed (no \u escapes) so the model can copy them exactly.
