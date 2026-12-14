@@ -29,3 +29,8 @@ PR #27 (S3.1) merged. D-028 recorded from the M3 plan card (direct-to-Blob SAS u
 ## 2026-12-14 — review (APPROVE, minors taken)
 - Reviewer: APPROVE, no blockers. Taking: create-only upload SAS (no overwrite after confirm) + test + D-028 wording; confirm re-checks the mission is open and uses a conditional update; blocked-term screen moved out of Quests' concrete class; pin Azurite 3.38.0 in CI and tests; SAS issued after save. Frontend: refetch-on-error once per result; recorder stops tracks if MediaRecorder throws or on early unmount; don't delete evidence when only the confirm response was lost; one `fieldCode` helper; replace `waitForTimeout` in the voice spec.
 - Left as follow-ups: confirm/delete/finish races without a lock (same stance as the daily limit); pending-upload sweeper.
+
+## 2026-12-14 — minors done, write-up
+- Backend: create-only upload SAS (Azurite verified; `Put_AfterConfirm_IsRefusedByStorage`), confirm re-checks the mission and uses conditional update/delete, `Shared/Safety/BlockedTermScreen`, Azurite pinned 3.38.0, SAS after save. 578 unit + 309 integration.
+- Frontend: refetch-on-error capped per result, recorder cleanup on throw/early unmount, no delete when only the confirm answer is lost, shared `fieldCode()`, condition wait in the voice spec. Vitest 171; e2e 9/9.
+- Write-up added.
