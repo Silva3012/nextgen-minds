@@ -16,6 +16,9 @@ public sealed class PortfolioPdf(PortfolioPdfModel model) : IDocument
     private const int _photoDpi = 110;
     private const float _photoHeight = 110;
 
+    // Room for a mission's heading plus its photo row: a heading never sits alone at the bottom of a page.
+    private const float _missionKeepTogether = _photoHeight + 40;
+
     public DocumentMetadata GetMetadata() => new() { Title = $"{model.ChildName}'s portfolio" };
 
     public void Compose(IDocumentContainer container)
@@ -108,7 +111,7 @@ public sealed class PortfolioPdf(PortfolioPdfModel model) : IDocument
             });
             foreach (var mission in project.Missions)
             {
-                column.Item().Element(c => Mission(c, mission));
+                column.Item().EnsureSpace(_missionKeepTogether).Element(c => Mission(c, mission));
             }
         });
 
