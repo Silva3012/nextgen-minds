@@ -1,31 +1,25 @@
 using System.Text;
-using System.Text.RegularExpressions;
 using NextGenMinds.Api.Shared.Safety;
 
 namespace NextGenMinds.Api.Modules.Portfolio.Evidence;
 
 /// <summary>
 /// Screens "What surprised you?" like "something I noticed" (blocked activity terms, the shared <see cref="BlockedTermScreen"/>),
-/// and also refuses digits, email addresses and links, so a child cannot type a phone number, an address or a website.
-/// It cannot catch every way of spelling these out (for example "at gmail dot com"); parents see everything in M4.
+/// and also refuses digits, email addresses and links (<see cref="ContactDetails"/>), so a child cannot type a phone number,
+/// an address or a website. It cannot catch every way of spelling these out (for example "at gmail dot com"); parents see everything in M4.
 /// </summary>
-public sealed partial class ReflectionScreen(BlockedTermScreen blockedTerms)
+public sealed class ReflectionScreen(BlockedTermScreen blockedTerms)
 {
     /// <summary>The field code to answer with, or null when the text is fine.</summary>
     public string? Check(string text)
     {
-        // Compatibility normalisation folds full-width digits and "@" to plain ones before we look.
+        // Compatibility normalisation folds full-width digits to plain ones before we look.
         var folded = text.Normalize(NormalizationForm.FormKC);
-        if (folded.Any(char.IsDigit) || folded.Contains('@', StringComparison.Ordinal) || LinkPattern().IsMatch(folded))
+        if (folded.Any(char.IsDigit) || ContactDetails.ContainsEmailOrLink(text))
         {
             return EvidenceErrorCodes.ReflectionPersonalDetails;
         }
 
         return blockedTerms.IsAllowed(text) ? null : EvidenceErrorCodes.ReflectionNotAllowed;
     }
-
-    [GeneratedRegex(
-        @"(https?:|www\.|://)|\b[\p{L}\p{N}-]+\.(com|net|org|edu|gov|info|biz|xyz|online|site|link|app|dev|io|me|ly|gg|tv|co|za|uk)\b",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex LinkPattern();
 }
