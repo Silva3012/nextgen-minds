@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Quests.Ratings;
 using NextGenMinds.Api.Modules.Quests.Requests;
 
 namespace NextGenMinds.Api.Modules.Quests.Persistence;
@@ -45,6 +46,19 @@ public static class QuestsModelConfiguration
                 .HasDatabaseName(LibraryCopyIndexName)
                 .IsUnique()
                 .HasFilter("\"LibrarySourceQuestId\" IS NOT NULL");
+        });
+
+        modelBuilder.Entity<QuestRating>(rating =>
+        {
+            rating.ToTable("QuestRatings", Schema, table => table.HasCheckConstraint(
+                "CK_QuestRatings_Stars",
+                $"\"Stars\" BETWEEN {RatingRules.MinStars} AND {RatingRules.MaxStars}"));
+            rating.HasKey(r => r.Id);
+            rating.Property(r => r.Comment).HasColumnType("text");
+            // One rating per family per Quest; saving again updates it.
+            rating.HasIndex(r => new { r.FamilyId, r.QuestId }).IsUnique();
+            // The library averages the ratings of one original Quest across families.
+            rating.HasIndex(r => r.RatedQuestId);
         });
 
         return modelBuilder;

@@ -10,6 +10,7 @@ using NextGenMinds.Api.Modules.Missions.Persistence;
 using NextGenMinds.Api.Modules.Portfolio.Model;
 using NextGenMinds.Api.Modules.Portfolio.Persistence;
 using NextGenMinds.Api.Modules.Quests.Persistence;
+using NextGenMinds.Api.Modules.Quests.Ratings;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Shared.Tenancy;
 
@@ -28,6 +29,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
     public DbSet<QuestRequestRecord> QuestRequests => Set<QuestRequestRecord>();
 
     public DbSet<StoredQuest> StoredQuests => Set<StoredQuest>();
+
+    public DbSet<QuestRating> QuestRatings => Set<QuestRating>();
 
     public DbSet<QuestAssignment> QuestAssignments => Set<QuestAssignment>();
 

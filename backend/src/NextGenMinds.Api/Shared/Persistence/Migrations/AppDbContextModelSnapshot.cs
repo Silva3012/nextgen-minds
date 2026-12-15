@@ -403,7 +403,8 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssignmentId", "MissionKey")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("IX_MissionConfirmations_AssignmentId_MissionKey");
 
                     b.HasIndex("FamilyId", "ChildId");
 
@@ -497,6 +498,49 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.HasIndex("FamilyId", "ChildId");
 
                     b.ToTable("Evidence", "portfolio");
+                });
+
+            modelBuilder.Entity("NextGenMinds.Api.Modules.Quests.Ratings.QuestRating", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("QuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RatedQuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RatedQuestId");
+
+                    b.HasIndex("FamilyId", "QuestId")
+                        .IsUnique();
+
+                    b.ToTable("QuestRatings", "quests", t =>
+                        {
+                            t.HasCheckConstraint("CK_QuestRatings_Stars", "\"Stars\" BETWEEN 1 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("NextGenMinds.Api.Modules.Quests.Requests.QuestRequestRecord", b =>
