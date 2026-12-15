@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-15 by Orchestrator
 
 ## Next action
-S4.4 in progress (last M4 slice). Then end-of-M4 check. Ntsika to check a PDF download on staging (S4.3).
+S4.4 PR open (last M4 slice); waiting on CI and Ntsika's merge. Then end-of-M4 check and sign-off. Ntsika to check a PDF download on staging (S4.3).
 
 ## Slices
 
@@ -40,7 +40,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S4.1 | Home dashboard | BE · FE | M3 | done | — (folded) | | | Ntsika 2026-12-15: skipped; most built in S3.1, levels card in S4.2, portfolio link in S4.3 |
 | S4.2 | Skills and badges | BE · FE | M3 | done | `feature/s4.2-skills-badges` | [#30](https://github.com/Silva3012/nextgen-minds/pull/30) | [s4.2-skills-badges](../slices/s4.2-skills-badges/) | D-029 |
 | S4.3 | My projects and PDF export | BE · FE | S4.2 | done | `feature/s4.3-my-projects-pdf` | [#31](https://github.com/Silva3012/nextgen-minds/pull/31) | [s4.3-my-projects-pdf](../slices/s4.3-my-projects-pdf/) | Design screen 8; QuestPDF approved |
-| S4.4 | Parent rates a Quest | BE · FE | M3 | backend | `feature/s4.4-parent-rating` | | [s4.4-parent-rating](../slices/s4.4-parent-rating/) | |
+| S4.4 | Parent rates a Quest | BE · FE | M3 | pr-open | `feature/s4.4-parent-rating` | | [s4.4-parent-rating](../slices/s4.4-parent-rating/) | |
 
 (Slices for M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
