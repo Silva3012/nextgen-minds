@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getChildSession } from "@/features/child-session/api/getChildSession";
 import { ChildHome } from "@/features/child-session/components/ChildHome";
 import { getCurrentAssignment } from "@/features/missions/api/getCurrentAssignment";
+import { getMyProgress } from "@/features/portfolio/progress/api/getMyProgress";
 import { getHealthView } from "@/features/health/api/getHealth";
 import { HealthStatus } from "@/features/health/components/HealthStatus";
 
@@ -9,13 +10,19 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
     const child = await getChildSession();
-    if (child)
+    if (child) {
+        const [current, progress] = await Promise.all([
+            getCurrentAssignment(),
+            getMyProgress(),
+        ]);
         return (
             <ChildHome
                 displayName={child.displayName}
-                current={await getCurrentAssignment()}
+                current={current}
+                progress={progress}
             />
         );
+    }
 
     const view = await getHealthView();
     return (
