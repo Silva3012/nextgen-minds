@@ -1,8 +1,10 @@
 using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Portfolio.CheckWork;
 using NextGenMinds.Api.Modules.Portfolio.Evidence;
+using NextGenMinds.Api.Modules.Portfolio.Pdf;
 using NextGenMinds.Api.Modules.Portfolio.Progress;
 using NextGenMinds.Api.Modules.Portfolio.Progress.Badges;
+using NextGenMinds.Api.Modules.Portfolio.Projects;
 using NextGenMinds.Api.Modules.Portfolio.Storage;
 
 namespace NextGenMinds.Api.Modules.Portfolio;
@@ -31,6 +33,11 @@ public static class PortfolioModule
         services.AddScoped<ProgressBuilder>();
         services.AddScoped<ProgressService>();
         services.AddScoped<CheckWorkService>();
+
+        PdfSettings.Apply();
+        services.AddScoped<PortfolioLoader>();
+        services.AddScoped<PortfolioService>();
+        services.AddScoped<PortfolioPdfService>();
         return services;
     }
 }

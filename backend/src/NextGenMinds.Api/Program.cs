@@ -8,6 +8,7 @@ using NextGenMinds.Api.Modules.Portfolio;
 using NextGenMinds.Api.Modules.Portfolio.CheckWork;
 using NextGenMinds.Api.Modules.Portfolio.Evidence;
 using NextGenMinds.Api.Modules.Portfolio.Progress;
+using NextGenMinds.Api.Modules.Portfolio.Projects;
 using NextGenMinds.Api.Modules.Quests;
 using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Library;
@@ -54,6 +55,7 @@ app.MapApprovalEndpoints();
 app.MapAssignmentEndpoints();
 app.MapEvidenceEndpoints();
 app.MapProgressEndpoints();
+app.MapPortfolioEndpoints();
 app.MapCheckWorkEndpoints();
 app.MapQuestLibraryEndpoints();
 

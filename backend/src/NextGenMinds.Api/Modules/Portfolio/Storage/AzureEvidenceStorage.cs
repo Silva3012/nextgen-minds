@@ -65,6 +65,27 @@ public sealed class AzureEvidenceStorage : IEvidenceStorage, IDisposable
         }
     }
 
+    public async Task<byte[]?> DownloadAsync(string blobName, long maxBytes, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var response = await _container.GetBlobClient(blobName).DownloadStreamingAsync(cancellationToken: cancellationToken);
+            await using var content = response.Value.Content;
+            if (response.Value.Details.ContentLength > maxBytes)
+            {
+                return null;
+            }
+
+            using var buffer = new MemoryStream((int)response.Value.Details.ContentLength);
+            await content.CopyToAsync(buffer, cancellationToken);
+            return buffer.ToArray();
+        }
+        catch (RequestFailedException)
+        {
+            return null;
+        }
+    }
+
     public async Task DeleteAsync(string blobName, CancellationToken cancellationToken) =>
         await _container.GetBlobClient(blobName).DeleteIfExistsAsync(cancellationToken: cancellationToken);
 

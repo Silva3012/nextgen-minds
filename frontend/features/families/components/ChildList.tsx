@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useChildren } from "../hooks/useChildren";
 import { ChildLevelsLine } from "@/features/portfolio/progress/components/ChildLevelsLine";
+import { PdfDownloadLink } from "@/features/portfolio/projects/components/PdfDownloadLink";
 import { ChildAvatar } from "./ChildAvatar";
 import { SetPinForm } from "./SetPinForm";
 
@@ -58,6 +59,12 @@ export function ChildList() {
                                 Age {child.ageBand}
                             </span>
                             <ChildLevelsLine childId={child.id} />
+                            <PdfDownloadLink
+                                href={`/api/parent/children/${child.id}/portfolio.pdf`}
+                                ariaLabel={`Download portfolio (PDF) for ${child.displayName}`}
+                            >
+                                Download portfolio (PDF)
+                            </PdfDownloadLink>
                             {isOpen ? (
                                 <SetPinForm
                                     childId={child.id}

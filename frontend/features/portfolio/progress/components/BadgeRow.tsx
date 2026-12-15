@@ -3,7 +3,8 @@ import { badgeDetail, pillarDotClass, type BadgeView } from "../progressView";
 /** "My badges": newest first. A badge's mark is coloured by pillar, but its name is always written. */
 export function BadgeRow({
     badges,
-}: Readonly<{ badges: readonly BadgeView[] }>) {
+    heading = "My badges",
+}: Readonly<{ badges: readonly BadgeView[]; heading?: string }>) {
     return (
         <section
             aria-labelledby="badges-heading"
@@ -13,7 +14,7 @@ export function BadgeRow({
                 id="badges-heading"
                 className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase"
             >
-                My badges
+                {heading}
             </h2>
             {badges.length === 0 ? (
                 <p className="text-[15px] text-muted">
