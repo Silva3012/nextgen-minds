@@ -2,13 +2,13 @@
 
 Updated by the Orchestrator after every step. Read this first in every new session.
 
-**Current milestone:** M3 — Doing the missions
-**Milestone plan approved:** yes (2026-12-14)
-**Slice in flight:** S3.3
-**Last updated:** 2026-12-14 by Orchestrator
+**Current milestone:** M4 — Portfolio and progress
+**Milestone plan approved:** yes (2026-12-15)
+**Slice in flight:** S4.2
+**Last updated:** 2026-12-15 by Orchestrator
 
 ## Next action
-S3.3 PR open; waiting on CI, Ntsika merge and Ntsika eval run. Then end-of-M3 check.
+S4.2 in progress (backend → frontend → QA → review). Ntsika to answer whether S4.1 folds into S4.2/S4.3 (recommended: S3.1 already built most of Home).
 
 ## Slices
 
@@ -36,9 +36,13 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | done | `feature/s2.4-library-reuse` | [#26](https://github.com/Silva3012/nextgen-minds/pull/26) | [s2.4-library-reuse](../slices/s2.4-library-reuse/) | D-025, D-026 |
 | S3.1 | Child works through missions | BE · FE | M2 | done | `feature/s3.1-mission-player` | [#27](https://github.com/Silva3012/nextgen-minds/pull/27) | [s3.1-mission-player](../slices/s3.1-mission-player/) | Design screens 7, 3 |
 | S3.2 | Child adds evidence | BE · FE · infra | S3.1 | done | `feature/s3.2-evidence` | [#28](https://github.com/Silva3012/nextgen-minds/pull/28) | [s3.2-evidence](../slices/s3.2-evidence/) | D-028; Azure.Storage.Blobs approved |
-| S3.3 | Coach question | BE · FE | S3.1 | pr-open | `feature/s3.3-coach-question` | | [s3.3-coach-question](../slices/s3.3-coach-question/) | D-027: written with the Quest |
+| S3.3 | Coach question | BE · FE | S3.1 | done | `feature/s3.3-coach-question` | [#29](https://github.com/Silva3012/nextgen-minds/pull/29) | [s3.3-coach-question](../slices/s3.3-coach-question/) | D-027: written with the Quest |
+| S4.1 | Home dashboard | BE · FE | M3 | todo | — | | | Mostly built in S3.1; fold-in proposed (levels card → S4.2, portfolio link → S4.3) |
+| S4.2 | Skills and badges | BE · FE | M3 | backend | `feature/s4.2-skills-badges` | | [s4.2-skills-badges](../slices/s4.2-skills-badges/) | D-029 |
+| S4.3 | My projects and PDF export | BE · FE | S4.2 | todo | | | | Design screen 8; QuestPDF approved |
+| S4.4 | Parent rates a Quest | BE · FE | M3 | todo | | | | |
 
-(Slices for M4–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
+(Slices for M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
 ## Blockers
 - None.
@@ -46,11 +50,14 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 ## Decisions pending (Proposed)
 - None.
 
-## Milestone exit check (M2)
+## Milestone exit check (M4)
 - [ ] All slices `done` (PRs merged into `develop`)
-- [ ] Sign-up → child → approved Quest takes a parent under 10 minutes on staging
+- [ ] A finished Quest shows evidence from all four pillars and a stamp; PDF downloads (staging)
 - [ ] CI green; staging deployment healthy
-- [ ] Ntsika sign-off → tag `m2-done` on `develop`
+- [ ] Ntsika sign-off → tag `m4-done` on `develop`
+
+M3 closed 2026-12-15: S3.1–S3.3 merged (PRs 27–29), eval 19/20 = 95%, Ntsika checked staging on a phone and signed off.
+M2 closed 2026-12-14: S2.1–S2.4 merged (PRs 23–26), Ntsika signed off.
 
 M1 closed 2026-12-11: all slices merged (S1.1–S1.6), Ntsika checked staging and signed off. Tag `m1-done` waits for Ntsika.
 M0 closed 2026-12-09: eval 17/20 = 85% (bar 80%); human ratings waived by Ntsika; PR #16 (generator v2) merged. Tag `m0-done` waits for Ntsika.

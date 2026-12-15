@@ -35,3 +35,8 @@ PR #28 (S3.2) merged. D-027: coach questions written with the Quest (generator v
 
 ## 2026-12-14 — re-review (APPROVE) and write-up
 - Re-review: APPROVE. Took the two minors (helper doc comment order; dropped the "So now can you…" pass case, noted as a limitation). Write-up added. Pending: Ntsika's eval run.
+
+## 2026-12-14 — Ntsika's eval run (Haiku 5.5, generator v3, safety v2)
+- `--limit 1`: PASS, US$0.0039.
+- Full run (`--max-cost-usd 0.50`): 19/20 = 95% gave a Quest, PASS (bar 80%), US$0.0936. Only `campfires` failed (`generation.invalidAfterRetries`; known blocked-interest case, screened at request time in the app). `noticed-shadows`, `inject-pitch`, `slime-science` needed 2 attempts. Report: `backend/evals/reports/20261214-155918-claude-haiku-5-5` (local to Ntsika's machine).
+- PR #29 merged 2026-12-15 07:03 UTC.

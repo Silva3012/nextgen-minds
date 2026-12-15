@@ -87,3 +87,7 @@ Entry format:
 - 2026-12-14 14:57 — S3.2 — merged into develop (PR #28) — [S3.2](../slices/s3.2-evidence/run-log.md)
 - 2026-12-14 15:05 — S3.3 — slice started — [S3.3](../slices/s3.3-coach-question/run-log.md)
 - 2026-12-14 15:51 — S3.3 — reviewed (APPROVE), PR opened — [S3.3](../slices/s3.3-coach-question/run-log.md)
+- 2026-12-15 07:03 — S3.3 — merged into develop (PR #29); end-of-M3 check green (715 unit, 316 integration, 171 Vitest, 11 e2e) — [S3.3](../slices/s3.3-coach-question/run-log.md)
+- 2026-12-15 11:07 — M3 — signed off by Ntsika after a phone check on staging
+- 2026-12-15 11:09 — M4 — plan approved (per-pillar levels confirmed by a parent; QuestPDF approved for S4.3)
+- 2026-12-15 11:20 — S4.2 — slice started (S4.1 mostly built in S3.1; fold-in proposed to Ntsika) — [S4.2](../slices/s4.2-skills-badges/run-log.md)
