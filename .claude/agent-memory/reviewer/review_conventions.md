@@ -67,3 +67,9 @@ S4.3 additions (2026-12-15):
 - PDF: sync QuestPDF render in the request accepted by the brief; limits live in `PortfolioPdfLimits` (20 projects, 60 photos, 2 MB/photo, 40 MB budget, 4 parallel downloads). No cross-request render cap yet: flagged non-blocking, revisit before launch.
 - QuestPDF gotcha: `Image.FromBinaryData` objects are "shared" and NOT disposed by the document (finalizer warning path); prefer `.Image(byte[])` inside Compose. Flagged non-blocking in S4.3.
 - `PdfSettings.Apply()` (Community licence, ThrowOnMissingTextGlyphs=false) runs inside AddPortfolioModule.
+
+S4.4 additions (2026-12-15):
+- Quests owns `IFinishedProjects` (Quests/Ratings), Missions implements it (`Missions/FinishedProjects.cs`). Accepted direction. Pre-existing cycle: `Quests/Approval/ApprovalService` uses `Missions.IQuestAssignments`; no Quests→Missions boundary test exists yet. Suggested as follow-up.
+- QuestLibrary now LEFT JOINs a grouped `QuestRatings.IgnoreQueryFilters()` average (same allow-listed file). Only RatedQuestId + avg leave the subquery.
+- Flagged BLOCKING: hand-written view type mirroring a DTO (`RatableProject` in ratingsView.ts) — fix shape `Omit<Dto,"stars"> & { stars: Stars | null }`. Other features convert `number | string` at render instead.
+- Unique-violation catch without `ConstraintName` (QuestRatingService) flagged non-blocking (only other unique is a random-Guid PK); precedent files: ChildrenService, QuestLibraryService, CheckWorkService.

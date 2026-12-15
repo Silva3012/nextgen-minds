@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Quests.Ratings;
 using NextGenMinds.Api.Modules.Quests.Requests;
 
 namespace NextGenMinds.Api.Modules.Quests.Persistence;
@@ -7,6 +8,7 @@ public static class QuestsModelConfiguration
 {
     /// <summary>The unique index that stops one child copying the same library Quest twice.</summary>
     public const string LibraryCopyIndexName = "IX_Quests_ChildId_LibrarySourceQuestId";
+    public const string RatingPerFamilyIndexName = "IX_QuestRatings_FamilyId_QuestId";
 
     public const string Schema = "quests";
 
@@ -45,6 +47,19 @@ public static class QuestsModelConfiguration
                 .HasDatabaseName(LibraryCopyIndexName)
                 .IsUnique()
                 .HasFilter("\"LibrarySourceQuestId\" IS NOT NULL");
+        });
+
+        modelBuilder.Entity<QuestRating>(rating =>
+        {
+            rating.ToTable("QuestRatings", Schema, table => table.HasCheckConstraint(
+                "CK_QuestRatings_Stars",
+                $"\"Stars\" BETWEEN {RatingRules.MinStars} AND {RatingRules.MaxStars}"));
+            rating.HasKey(r => r.Id);
+            rating.Property(r => r.Comment).HasColumnType("text");
+            // One rating per family per Quest; saving again updates it.
+            rating.HasIndex(r => new { r.FamilyId, r.QuestId }).IsUnique().HasDatabaseName(RatingPerFamilyIndexName);
+            // The library averages the ratings of one original Quest across families.
+            rating.HasIndex(r => r.RatedQuestId);
         });
 
         return modelBuilder;

@@ -4,6 +4,7 @@ using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Modules.Quests.Generation.Development;
 using NextGenMinds.Api.Modules.Quests.Library;
+using NextGenMinds.Api.Modules.Quests.Ratings;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Modules.Quests.Validation;
@@ -69,6 +70,8 @@ public static class QuestsModule
         services.AddScoped<QuestReviewService>();
         services.AddScoped<IQuestMissions, QuestMissions>();
         services.AddScoped<ApprovalService>();
+        services.AddSingleton<RatingValidator>();
+        services.AddScoped<QuestRatingService>();
         services.AddScoped<QuestLibrary>();
         services.AddScoped<DailyRequestLimit>();
         services.AddScoped<QuestLibraryService>();
