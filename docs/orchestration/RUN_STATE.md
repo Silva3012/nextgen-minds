@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-15 by Orchestrator
 
 ## Next action
-S4.2 in progress: backend done, frontend next, then QA and review.
+S4.2 PR open; waiting on CI and Ntsika's merge. Then S4.3 (My projects and PDF, QuestPDF approved).
 
 ## Slices
 
@@ -38,7 +38,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S3.2 | Child adds evidence | BE · FE · infra | S3.1 | done | `feature/s3.2-evidence` | [#28](https://github.com/Silva3012/nextgen-minds/pull/28) | [s3.2-evidence](../slices/s3.2-evidence/) | D-028; Azure.Storage.Blobs approved |
 | S3.3 | Coach question | BE · FE | S3.1 | done | `feature/s3.3-coach-question` | [#29](https://github.com/Silva3012/nextgen-minds/pull/29) | [s3.3-coach-question](../slices/s3.3-coach-question/) | D-027: written with the Quest |
 | S4.1 | Home dashboard | BE · FE | M3 | done | — (folded) | | | Ntsika 2026-12-15: skipped; most built in S3.1, levels card in S4.2, portfolio link in S4.3 |
-| S4.2 | Skills and badges | BE · FE | M3 | frontend | `feature/s4.2-skills-badges` | | [s4.2-skills-badges](../slices/s4.2-skills-badges/) | D-029 |
+| S4.2 | Skills and badges | BE · FE | M3 | pr-open | `feature/s4.2-skills-badges` | | [s4.2-skills-badges](../slices/s4.2-skills-badges/) | D-029 |
 | S4.3 | My projects and PDF export | BE · FE | S4.2 | todo | | | | Design screen 8; QuestPDF approved |
 | S4.4 | Parent rates a Quest | BE · FE | M3 | todo | | | | |
 

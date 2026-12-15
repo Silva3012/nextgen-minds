@@ -7,3 +7,9 @@
 
 ## 2026-12-15 — backend handoff
 - `IMissionHistory` (Missions), `portfolio.MissionConfirmations` (migration AddMissionConfirmations), 3 `IBadgeRule`s, `/me/progress`, `/parent/children/{id}/progress`, `/parent/check-work` (+ `/count`, `/confirm`). `IFamilyChildren.GetProfilesAsync` added. 744 unit, 329 integration.
+
+## 2026-12-15 — frontend, QA, review, write-up
+- Frontend: Home cards, /parent/check-work + nav count, levels line on My children. 186 Vitest.
+- QA: PASS. New e2e `s4.2-skills-badges.spec.ts`; full e2e 12/12 twice; no flakes.
+- Review: APPROVE, no blockers. Took minors: unique-violation `when` filter with named index constant; e2e last step now checks all four pillars (title fixed); Check work list refetches every 4 min so 5-min links stay valid. Left as follow-ups: count cost growth, per-child progress calls, nav component placement, concurrent-confirm test.
+- Write-up added.
