@@ -61,3 +61,9 @@ S3.3 additions (2026-12-14):
 S3.3 re-review (2026-12-14):
 - Accepted fix: `RequestFidelityCheck` (generation path only) rejects non-current schemaVersion with `schema.unsupportedVersion`; shared validator untouched. Integration tests make v1 rows via `QuestRequestApiFixture.MakeSchemaV1Async` (SQL update of a stored Quest). Expect the same pattern for future schema bumps.
 - Coach open rule skips exactly one leading filler word; "So now can you...?" passes by design (documented limitation).
+
+S4.3 additions (2026-12-15):
+- Portfolio reads all of a child's assignments via `IMissionHistory.GetProjectsForChildAsync` (one query + one IQuestMissions per distinct Quest); accepted shape.
+- PDF: sync QuestPDF render in the request accepted by the brief; limits live in `PortfolioPdfLimits` (20 projects, 60 photos, 2 MB/photo, 40 MB budget, 4 parallel downloads). No cross-request render cap yet: flagged non-blocking, revisit before launch.
+- QuestPDF gotcha: `Image.FromBinaryData` objects are "shared" and NOT disposed by the document (finalizer warning path); prefer `.Image(byte[])` inside Compose. Flagged non-blocking in S4.3.
+- `PdfSettings.Apply()` (Community licence, ThrowOnMissingTextGlyphs=false) runs inside AddPortfolioModule.

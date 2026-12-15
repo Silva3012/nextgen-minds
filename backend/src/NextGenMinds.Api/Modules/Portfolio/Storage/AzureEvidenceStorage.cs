@@ -80,7 +80,7 @@ public sealed class AzureEvidenceStorage : IEvidenceStorage, IDisposable
             await content.CopyToAsync(buffer, cancellationToken);
             return buffer.ToArray();
         }
-        catch (RequestFailedException ex) when (ex.Status == 404)
+        catch (RequestFailedException)
         {
             return null;
         }

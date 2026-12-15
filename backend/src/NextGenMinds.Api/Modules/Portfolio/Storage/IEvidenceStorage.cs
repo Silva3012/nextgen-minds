@@ -14,7 +14,8 @@ public interface IEvidenceStorage
 
     /// <summary>
     /// Reads a whole blob into memory, for work the API does itself (the portfolio PDF). Null when there is no such blob or it
-    /// is larger than <paramref name="maxBytes"/> (checked before any bytes are read).
+    /// is larger than <paramref name="maxBytes"/> (checked before any bytes are read), or when storage refuses the read: the
+    /// PDF skips that photo rather than failing as a whole.
     /// </summary>
     Task<byte[]?> DownloadAsync(string blobName, long maxBytes, CancellationToken cancellationToken);
 

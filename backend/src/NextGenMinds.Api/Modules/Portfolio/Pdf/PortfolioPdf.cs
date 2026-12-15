@@ -145,7 +145,7 @@ public sealed class PortfolioPdf(PortfolioPdfModel model) : IDocument
                     foreach (var photo in mission.Photos)
                     {
                         // Re-encoded at a modest resolution, which keeps the file small.
-                        row.RelativeItem().Height(_photoHeight).Image(Image.FromBinaryData(photo)).FitArea()
+                        row.RelativeItem().Height(_photoHeight).Image(photo).FitArea()
                             .WithRasterDpi(_photoDpi).WithCompressionQuality(ImageCompressionQuality.Medium);
                     }
 
