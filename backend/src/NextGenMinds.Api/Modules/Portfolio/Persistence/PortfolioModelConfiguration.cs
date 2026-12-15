@@ -7,6 +7,7 @@ namespace NextGenMinds.Api.Modules.Portfolio.Persistence;
 public static class PortfolioModelConfiguration
 {
     public const string Schema = "portfolio";
+    public const string ConfirmationIndexName = "IX_MissionConfirmations_AssignmentId_MissionKey";
 
     public static ModelBuilder ApplyPortfolioModel(this ModelBuilder modelBuilder)
     {
@@ -37,7 +38,7 @@ public static class PortfolioModelConfiguration
             confirmation.HasKey(c => c.Id);
             confirmation.Property(c => c.Pillar).HasConversion<string>().HasMaxLength(10);
             // One confirmation per mission: the backstop that makes a double tap harmless.
-            confirmation.HasIndex(c => new { c.AssignmentId, c.MissionKey }).IsUnique();
+            confirmation.HasIndex(c => new { c.AssignmentId, c.MissionKey }).IsUnique().HasDatabaseName(ConfirmationIndexName);
             confirmation.HasIndex(c => new { c.FamilyId, c.ChildId });
         });
 

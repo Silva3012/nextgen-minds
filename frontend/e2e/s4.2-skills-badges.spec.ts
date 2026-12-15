@@ -138,11 +138,14 @@ test("a parent confirms finished work and the child's levels and badges show on 
         await expect(checkLink).not.toContainText("to check");
     });
 
-    await test.step("the child's Home now shows the Quest stamp and levels grown from confirmed work", async () => {
+    await test.step("the child's Home now shows the Quest stamp and all four pillar levels", async () => {
         await childLogsIn(page, childName);
         const badges = page.getByRole("region", { name: "My badges" });
         await expect(badges.getByText("Quest stamp")).toBeVisible();
         const pillars = page.getByRole("region", { name: "My four pillars" });
-        await expect(pillars.getByText("Spark")).not.toHaveCount(0);
+        for (const pillar of ["Create", "Discover", "Engineer", "Build"])
+            await expect(
+                pillars.getByText(pillar, { exact: true }),
+            ).toBeVisible();
     });
 });

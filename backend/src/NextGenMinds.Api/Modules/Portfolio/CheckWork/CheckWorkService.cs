@@ -3,11 +3,13 @@ using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Portfolio.Evidence;
 using NextGenMinds.Api.Modules.Portfolio.Model;
+using NextGenMinds.Api.Modules.Portfolio.Persistence;
 using NextGenMinds.Api.Modules.Portfolio.Storage;
 using NextGenMinds.Api.Modules.Quests.Model;
 using NextGenMinds.Api.Shared.Outcomes;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.Tenancy;
+using Npgsql;
 
 namespace NextGenMinds.Api.Modules.Portfolio.CheckWork;
 
@@ -128,16 +130,15 @@ public sealed partial class CheckWorkService(
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: PortfolioModelConfiguration.ConfirmationIndexName,
+        })
         {
             // A second tap may have won the race: the unique index kept one row, which is what the parent wanted.
             db.ChangeTracker.Clear();
-            if (await ExistsAsync(mission.AssignmentId, missionKey, cancellationToken))
-            {
-                return Result<bool, ConfirmFailure>.Success(true);
-            }
-
-            throw;
+            return Result<bool, ConfirmFailure>.Success(true);
         }
 
         LogConfirmed(mission.AssignmentId, mission.ChildId);
