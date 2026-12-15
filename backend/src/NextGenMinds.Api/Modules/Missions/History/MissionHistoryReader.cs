@@ -17,6 +17,56 @@ public sealed class MissionHistoryReader(AppDbContext db, IQuestMissions questMi
     public Task<MissionHistory> GetForFamilyAsync(CancellationToken cancellationToken) =>
         ReadAsync(null, cancellationToken);
 
+    public async Task<IReadOnlyList<ChildProject>> GetProjectsForChildAsync(Guid childId, CancellationToken cancellationToken)
+    {
+        // The tenant filter limits both queries to the signed-in family; the child filter to one child.
+        var assignments = await db.QuestAssignments
+            .AsNoTracking()
+            .Where(a => a.ChildId == childId)
+            .Select(a => new { a.Id, a.QuestId, a.Status, a.CreatedAt, a.CompletedAt })
+            .ToListAsync(cancellationToken);
+        if (assignments.Count == 0)
+        {
+            return [];
+        }
+
+        var assignmentIds = assignments.Select(a => a.Id).ToList();
+        var done = (await db.MissionProgress
+                .AsNoTracking()
+                .Where(p => assignmentIds.Contains(p.AssignmentId))
+                .Select(p => new { p.AssignmentId, p.MissionKey, p.CompletedAt })
+                .ToListAsync(cancellationToken))
+            .ToLookup(p => p.AssignmentId);
+
+        var contents = new Dictionary<Guid, QuestMissionContent>();
+        foreach (var questId in assignments.Select(a => a.QuestId).Distinct())
+        {
+            if (await questMissions.GetAsync(questId, cancellationToken) is { } content)
+            {
+                contents[questId] = content;
+            }
+        }
+
+        return [.. assignments
+            .Where(a => contents.ContainsKey(a.QuestId))
+            .Select(a =>
+            {
+                var completedAt = done[a.Id].ToDictionary(p => p.MissionKey, p => p.CompletedAt, StringComparer.Ordinal);
+                var missions = contents[a.QuestId].Missions
+                    .Select(m => new ProjectMission(m.Key, m.Pillar, m.Title, completedAt.TryGetValue(m.Key, out var at) ? at : null))
+                    .ToList();
+                var lastActivity = missions
+                    .Select(m => m.CompletedAt)
+                    .Append(a.CompletedAt)
+                    .Append(a.CreatedAt)
+                    .Max() ?? a.CreatedAt;
+                return new ChildProject(
+                    a.Id, childId, contents[a.QuestId].Title, a.Status == AssignmentStatus.Completed, a.CreatedAt, lastActivity, missions);
+            })
+            .OrderByDescending(p => p.LastActivityAt)
+            .ThenBy(p => p.AssignmentId)];
+    }
+
     public async Task<MissionRecord?> FindAsync(Guid assignmentId, string missionKey, CancellationToken cancellationToken)
     {
         // The tenant filter limits this to the signed-in family.
