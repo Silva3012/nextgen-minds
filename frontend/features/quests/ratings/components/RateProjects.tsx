@@ -6,11 +6,27 @@ import { useRatings } from "../hooks/useRatings";
 import { staleNote } from "../ratingsView";
 import { RatingItem } from "./RatingItem";
 
-/** "How did these projects go?" Hidden when there is nothing to show or the list fails. */
+/** "How did these projects go?" Hidden while loading and when there is nothing to rate. */
 export function RateProjects() {
     const router = useRouter();
-    const { data } = useRatings();
+    const { data, isError, refetch } = useRatings();
     const [note, setNote] = useState("");
+
+    if (isError)
+        return (
+            <section className="flex flex-wrap items-center gap-3 rounded-card bg-surface p-7">
+                <p className="text-muted">
+                    We couldn&apos;t load your finished projects to rate.
+                </p>
+                <button
+                    type="button"
+                    onClick={() => void refetch()}
+                    className="inline-flex min-h-11 items-center rounded-full border-2 border-accent px-5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                    Try again
+                </button>
+            </section>
+        );
 
     if (!data || data.length === 0) return null;
 

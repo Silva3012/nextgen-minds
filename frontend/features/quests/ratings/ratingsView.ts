@@ -6,13 +6,9 @@ export const commentMaxLength = 280;
 export const starValues = [1, 2, 3, 4, 5] as const;
 export type Stars = (typeof starValues)[number];
 
-export type RatableProject = {
-    questId: string;
-    childName: string;
-    questTitle: string;
-    finishedAt: string;
+/** The generated API type, with stars narrowed to 1–5. */
+export type RatableProject = Omit<RatableProjectDto, "stars"> & {
     stars: Stars | null;
-    comment: string | null;
 };
 
 function toStars(value: number | string | null): Stars | null {

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import {
     addPhoto,
     childLogsIn,
@@ -115,9 +115,7 @@ test("a parent rates a finished project, then changes the rating", async ({
     });
 
     await test.step("a comment with an email is refused and nothing is saved", async () => {
-        await section
-            .getByRole("radio", { name: "4 stars" })
-            .check({ force: true });
+        await starPill(section, "4 stars").click();
         await section
             .getByLabel("Comment (optional)")
             .fill("Great, write to me at mum@example.com");
@@ -132,9 +130,7 @@ test("a parent rates a finished project, then changes the rating", async ({
     });
 
     await test.step("a good comment saves and the item shows as rated", async () => {
-        await section
-            .getByRole("radio", { name: "4 stars" })
-            .check({ force: true });
+        await starPill(section, "4 stars").click();
         await section
             .getByLabel("Comment (optional)")
             .fill("My child loved the building part. It took 3 sessions.");
@@ -162,9 +158,7 @@ test("a parent rates a finished project, then changes the rating", async ({
         await expect(section.getByLabel("Comment (optional)")).toHaveValue(
             "My child loved the building part. It took 3 sessions.",
         );
-        await section
-            .getByRole("radio", { name: "5 stars" })
-            .check({ force: true });
+        await starPill(section, "5 stars").click();
         await section.getByRole("button", { name: "Save" }).click();
         await expect(
             section.getByText(`You gave ${title} 5 stars`),
@@ -172,3 +166,10 @@ test("a parent rates a finished project, then changes the rating", async ({
         await expect(section.getByText(/You gave .* 4 stars/)).toHaveCount(0);
     });
 });
+
+/** Click the visible pill, as a parent would; the radio inside it is visually hidden. */
+function starPill(section: Locator, name: string): Locator {
+    return section
+        .locator("label")
+        .filter({ has: section.page().getByRole("radio", { name }) });
+}

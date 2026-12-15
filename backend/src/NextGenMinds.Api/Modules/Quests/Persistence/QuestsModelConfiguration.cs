@@ -8,6 +8,7 @@ public static class QuestsModelConfiguration
 {
     /// <summary>The unique index that stops one child copying the same library Quest twice.</summary>
     public const string LibraryCopyIndexName = "IX_Quests_ChildId_LibrarySourceQuestId";
+    public const string RatingPerFamilyIndexName = "IX_QuestRatings_FamilyId_QuestId";
 
     public const string Schema = "quests";
 
@@ -56,7 +57,7 @@ public static class QuestsModelConfiguration
             rating.HasKey(r => r.Id);
             rating.Property(r => r.Comment).HasColumnType("text");
             // One rating per family per Quest; saving again updates it.
-            rating.HasIndex(r => new { r.FamilyId, r.QuestId }).IsUnique();
+            rating.HasIndex(r => new { r.FamilyId, r.QuestId }).IsUnique().HasDatabaseName(RatingPerFamilyIndexName);
             // The library averages the ratings of one original Quest across families.
             rating.HasIndex(r => r.RatedQuestId);
         });

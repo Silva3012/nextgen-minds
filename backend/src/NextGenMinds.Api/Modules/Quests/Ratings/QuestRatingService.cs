@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
+using NextGenMinds.Api.Modules.Quests.Persistence;
 using NextGenMinds.Api.Shared.Outcomes;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.Tenancy;
@@ -133,12 +134,14 @@ public sealed partial class QuestRatingService(
             catch (DbUpdateException ex) when (attempt == 0 && ex.InnerException is PostgresException
             {
                 SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: QuestsModelConfiguration.RatingPerFamilyIndexName,
             })
             {
                 db.ChangeTracker.Clear();
             }
         }
 
+        // Not reachable: the second attempt either returns or lets its exception through. The compiler needs an ending.
         throw new InvalidOperationException("The rating could not be saved after a retry.");
     }
 

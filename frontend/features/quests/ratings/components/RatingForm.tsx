@@ -6,13 +6,12 @@ import {
     commentMaxLength,
     commentToSend,
     counterText,
-    starLabel,
-    starValues,
     unknownNote,
     type RatableProject,
     type RatingFieldErrors,
     type Stars,
 } from "../ratingsView";
+import { StarChoice } from "./StarChoice";
 
 type RatingFormProps = {
     project: RatableProject;
@@ -70,47 +69,14 @@ export function RatingForm({
     const commentId = `${uid}-comment`;
     return (
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-            <fieldset
-                aria-describedby={
-                    errors.stars ? `${uid}-stars-error` : undefined
-                }
-                className="flex flex-col gap-2"
-            >
-                <legend className="mb-2 text-sm text-muted">
-                    Your rating for {project.questTitle}
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                    {starValues.map((value) => (
-                        <label
-                            key={value}
-                            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-full border-2 border-input-border px-4 font-bold has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
-                        >
-                            <input
-                                type="radio"
-                                name={`${uid}-stars`}
-                                value={value}
-                                checked={stars === value}
-                                onChange={() => setStars(value)}
-                                aria-label={starLabel(value)}
-                                className="sr-only"
-                            />
-                            <span aria-hidden="true">
-                                {stars === value ? "✓ " : ""}
-                                {value} ★
-                            </span>
-                        </label>
-                    ))}
-                </div>
-                {errors.stars ? (
-                    <p
-                        id={`${uid}-stars-error`}
-                        role="alert"
-                        className="text-sm text-warning"
-                    >
-                        {errors.stars}
-                    </p>
-                ) : null}
-            </fieldset>
+            <StarChoice
+                name={`${uid}-stars`}
+                questTitle={project.questTitle}
+                stars={stars}
+                onChange={setStars}
+                error={errors.stars}
+                errorId={`${uid}-stars-error`}
+            />
             <div className="flex flex-col gap-1">
                 <label htmlFor={commentId} className="text-sm text-muted">
                     Comment (optional)
