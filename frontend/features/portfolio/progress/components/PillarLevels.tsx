@@ -3,7 +3,8 @@ import { pillarDotClass, type PillarProgress } from "../progressView";
 /** Screen 3: "My four pillars". Each tile names the pillar and says the level in words. */
 export function PillarLevels({
     pillars,
-}: Readonly<{ pillars: readonly PillarProgress[] }>) {
+    heading = "My four pillars",
+}: Readonly<{ pillars: readonly PillarProgress[]; heading?: string }>) {
     return (
         <section
             aria-labelledby="pillars-heading"
@@ -13,7 +14,7 @@ export function PillarLevels({
                 id="pillars-heading"
                 className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase"
             >
-                My four pillars
+                {heading}
             </h2>
             <ul className="grid grid-cols-2 gap-3">
                 {pillars.map((p) => (
