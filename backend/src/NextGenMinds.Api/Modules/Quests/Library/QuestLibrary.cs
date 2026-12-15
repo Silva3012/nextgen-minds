@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Quests.Ratings;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Shared.Persistence;
 
@@ -12,6 +13,8 @@ namespace NextGenMinds.Api.Modules.Quests.Library;
 /// Why this is safe: only an Approved original made from picked interests alone (no free text) can match, so its
 /// content was produced from interests, sessions, minutes and age band only and holds nothing about the family. A
 /// parent has approved it. The caller gets the Quest content and the interest keys, never who made it.
+/// The pooled star average (S4.4) is read the same way: it is one number per original Quest, grouped across families, and
+/// no rating, comment or family reaches the caller.
 /// </remarks>
 internal sealed class QuestLibrary(AppDbContext db)
 {
@@ -21,12 +24,22 @@ internal sealed class QuestLibrary(AppDbContext db)
     private const int _readAhead = 5;
 
     /// <summary>
-    /// The best matches, most interests in common first, then the newest approval. A few are returned so the caller can skip
+    /// The best matches, most interests in common first, then the best average rating (a Quest nobody rated counts as
+    /// <see cref="RatingRules.UnratedAverage"/>), then the newest approval. A Quest rated at or below
+    /// <see cref="RatingRules.HiddenAtOrBelow"/> on average is never returned. A few are returned so the caller can skip
     /// one whose stored content can no longer be read.
     /// </summary>
     public async Task<IReadOnlyList<LibraryCandidate>> FindAsync(LibraryCriteria criteria, CancellationToken cancellationToken)
     {
         var picked = criteria.Interests.ToArray();
+
+        // Cross-family on purpose, like the library itself: families rate their own copy, and the library pools every rating
+        // of the original. It is a sub-select grouped by the original Quest, so the whole lookup stays one SQL query.
+        var averages = db.QuestRatings
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .GroupBy(r => r.RatedQuestId)
+            .Select(g => new { QuestId = g.Key, Average = g.Average(r => (double)r.Stars) });
 
         var query = db.StoredQuests
             .IgnoreQueryFilters()
@@ -41,6 +54,11 @@ internal sealed class QuestLibrary(AppDbContext db)
                 q => q.QuestRequestId,
                 r => r.Id,
                 (q, r) => new { Quest = q, Request = r })
+            .GroupJoin(averages, x => x.Quest.Id, a => a.QuestId, (x, a) => new { x.Quest, x.Request, Averages = a })
+            .SelectMany(
+                x => x.Averages.DefaultIfEmpty(),
+                (x, a) => new { x.Quest, x.Request, Average = a == null ? (double?)null : a.Average })
+            .Where(x => x.Average == null || x.Average > RatingRules.HiddenAtOrBelow)
             .Where(x => !x.Request.UsedFreeText
                 && x.Request.Sessions == criteria.Sessions
                 && x.Request.MinutesPerSession == criteria.MinutesPerSession
@@ -54,6 +72,7 @@ internal sealed class QuestLibrary(AppDbContext db)
 
         return await query
             .OrderByDescending(x => x.Request.Interests.Length)
+            .ThenByDescending(x => x.Average ?? RatingRules.UnratedAverage)
             .ThenByDescending(x => x.Quest.ApprovedAt ?? x.Quest.SentAt ?? x.Quest.CreatedAt)
             .ThenBy(x => x.Quest.Id)
             .Take(_readAhead)
