@@ -5,7 +5,7 @@ import { LogOutButton } from "./LogOutButton";
 
 type ChildHomeNavProps = { displayName: string; avatar: string };
 
-/** Top bar for a child: brand, Home, New project and who is logged in. */
+/** Top bar for a child: brand, Home, New project, My projects and who is logged in. */
 export function ChildHomeNav({ displayName, avatar }: ChildHomeNavProps) {
     return (
         <header className="border-b border-border">
@@ -21,6 +21,7 @@ export function ChildHomeNav({ displayName, avatar }: ChildHomeNavProps) {
                     <ChildNavLink href="/projects/new">
                         New project
                     </ChildNavLink>
+                    <ChildNavLink href="/portfolio">My projects</ChildNavLink>
                 </nav>
                 <div className="flex items-center gap-3">
                     <ChildAvatar name={displayName} avatar={avatar} size="md" />
