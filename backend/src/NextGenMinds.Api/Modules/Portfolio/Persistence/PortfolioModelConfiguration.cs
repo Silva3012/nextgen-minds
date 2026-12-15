@@ -31,6 +31,16 @@ public static class PortfolioModelConfiguration
             reflection.HasIndex(r => new { r.AssignmentId, r.MissionKey }).IsUnique();
         });
 
+        modelBuilder.Entity<MissionConfirmation>(confirmation =>
+        {
+            confirmation.ToTable("MissionConfirmations", Schema);
+            confirmation.HasKey(c => c.Id);
+            confirmation.Property(c => c.Pillar).HasConversion<string>().HasMaxLength(10);
+            // One confirmation per mission: the backstop that makes a double tap harmless.
+            confirmation.HasIndex(c => new { c.AssignmentId, c.MissionKey }).IsUnique();
+            confirmation.HasIndex(c => new { c.FamilyId, c.ChildId });
+        });
+
         return modelBuilder;
     }
 }

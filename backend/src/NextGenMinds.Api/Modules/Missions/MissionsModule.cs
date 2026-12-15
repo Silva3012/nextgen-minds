@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using NextGenMinds.Api.Modules.Missions.History;
 using NextGenMinds.Api.Modules.Missions.Player;
 
 namespace NextGenMinds.Api.Modules.Missions;
@@ -10,6 +11,7 @@ public static class MissionsModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IQuestAssignments, QuestAssignments>();
         services.AddScoped<IMissionLookup, MissionLookup>();
+        services.AddScoped<IMissionHistory, MissionHistoryReader>();
         services.AddScoped<MissionPlayerService>();
         return services;
     }
