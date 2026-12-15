@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { reviewLinkText } from "@/features/approvals/approvalView";
+import { RateProjects } from "@/features/quests/ratings/components/RateProjects";
 import { AddChildForm } from "./AddChildForm";
 import { LetChildLogInButton } from "./LetChildLogInButton";
 import { ChildList } from "./ChildList";
@@ -41,6 +42,7 @@ export function ParentWelcome({ displayName, waiting }: ParentWelcomeProps) {
                     <AddChildForm />
                 </section>
             </div>
+            <RateProjects />
         </div>
     );
 }
