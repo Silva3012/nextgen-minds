@@ -64,6 +64,7 @@ public sealed class QuestReviewEndpointTests(QuestRequestApiFixture fixture) : I
             Assert.False(string.IsNullOrWhiteSpace(m.GetProperty("key").GetString()));
             Assert.False(string.IsNullOrWhiteSpace(m.GetProperty("title").GetString()));
             Assert.True(m.GetProperty("minutes").GetInt32() > 0);
+            Assert.EndsWith("?", m.GetProperty("coachQuestion").GetString(), StringComparison.Ordinal);
         });
         Assert.False(string.IsNullOrWhiteSpace(quest.GetProperty("show").GetProperty("title").GetString()));
         Assert.NotEmpty(quest.GetProperty("materials").EnumerateArray());

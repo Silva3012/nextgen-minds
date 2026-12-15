@@ -17,6 +17,9 @@ internal static class QuestFixtures
 
     public static Quest JuiceLab() => Parse(Json("juice-lab.json"));
 
+    /// <summary>The Juice Lab Quest in schema v2: a coach question on every mission.</summary>
+    public static Quest JuiceLabV2() => Parse(Json("juice-lab-v2.json"));
+
     public static Quest JuiceLabXhosa() => Parse(Json("juice-lab-xh.json"));
 
     public static Quest Parse(string json)
@@ -38,6 +41,11 @@ internal static class QuestFixtures
         new TimeRule(),
         new ReadingLevelRule(DefaultOptions),
         new LanguageRule(Data, DefaultOptions),
+        new MissionKeyRule(),
+        new CoachQuestionShapeRule(),
+        new CoachQuestionLengthRule(DefaultOptions),
+        new CoachQuestionOpenRule(Data),
+        new CoachQuestionPersonalDetailsRule(Data),
     ];
 
     public static IReadOnlyList<string> Codes(IReadOnlyList<QuestValidationError> errors) =>

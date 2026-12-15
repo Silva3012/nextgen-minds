@@ -20,6 +20,6 @@ internal static class AssignmentViewMapper
             content.Interests,
             status,
             [.. content.Missions.Select((m, i) => new AssignmentMissionView(
-                m.Key, m.Order, m.Pillar, m.Title, m.Steps, m.EvidencePrompt, m.Minutes, states[i]))]);
+                m.Key, m.Order, m.Pillar, m.Title, m.Steps, m.EvidencePrompt, m.Minutes, m.CoachQuestion, states[i]))]);
     }
 }

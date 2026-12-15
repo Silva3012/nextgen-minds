@@ -36,7 +36,7 @@ public sealed class AnthropicAdaptersTests
         Assert.True(result.IsFailure);
         Assert.Equal(AiCallOutcomes.NotConfigured, result.Error.Call.Outcome);
         Assert.Equal(AiPurposes.QuestGeneration, result.Error.Call.Purpose);
-        Assert.Equal("v2", result.Error.Call.PromptVersion);
+        Assert.Equal("v3", result.Error.Call.PromptVersion);
         Assert.Equal("claude-haiku-5-5", result.Error.Call.Model);
     }
 
@@ -79,8 +79,40 @@ public sealed class AnthropicAdaptersTests
         var language = schema["properties"]!["language"]!.AsObject();
         Assert.Equal("string", language["type"]!.GetValue<string>());
         Assert.Equal(["en"], language["enum"]!.AsArray().Select(node => node!.GetValue<string>()).ToList());
-        Assert.Equal(1, schema["properties"]!["schemaVersion"]!["const"]!.GetValue<int>());
+        Assert.Equal(2, schema["properties"]!["schemaVersion"]!["const"]!.GetValue<int>());
         Assert.False(schema["additionalProperties"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public void Create_CommittedSchema_RequiresCoachQuestionAndDropsStringConstraints()
+    {
+        var mission = QuestOutputSchema.Create("en")["properties"]!["missions"]!["items"]!;
+
+        Assert.Contains("coachQuestion", mission["required"]!.AsArray().Select(n => n!.GetValue<string>()));
+        Assert.Null(mission["properties"]!["key"]!["maxLength"]);
+        Assert.Null(mission["properties"]!["key"]!["pattern"]);
+    }
+
+    [Fact]
+    public void Create_SchemaWithPropertiesNamedPatternAndMaxLength_KeepsThoseProperties()
+    {
+        const string schemaJson = """
+            {
+              "type": "object",
+              "properties": {
+                "pattern": { "type": "string", "maxLength": 5, "pattern": "^a$" },
+                "maxLength": { "type": "integer" },
+                "language": { "type": "string" }
+              }
+            }
+            """;
+
+        var properties = QuestOutputSchema.Create(schemaJson, "en")["properties"]!.AsObject();
+
+        Assert.NotNull(properties["pattern"]);
+        Assert.NotNull(properties["maxLength"]);
+        Assert.Null(properties["pattern"]!["maxLength"]);
+        Assert.Null(properties["pattern"]!["pattern"]);
     }
 
     [Fact]

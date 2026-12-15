@@ -55,6 +55,7 @@ internal static class SummaryBuilder
                 .Select(outcome => new SafetyFlag(outcome.Request.Id, outcome.Failure!.Reasons))
                 .ToList(),
             FidelityFailures(outcomes),
+            Coach(outcomes),
             new CostSummary(
                 totalCost,
                 passed > 0 ? totalCost / passed : null,
@@ -100,6 +101,37 @@ internal static class SummaryBuilder
                     .OrderByDescending(codeGroup => codeGroup.Count())
                     .ThenBy(codeGroup => codeGroup.Key, StringComparer.Ordinal)
                     .ToDictionary(codeGroup => codeGroup.Key, codeGroup => codeGroup.Count()));
+
+    private static CoachQuestionSummary Coach(IReadOnlyList<RequestOutcome> outcomes)
+    {
+        const string prefix = "coach.";
+        // A first draft that failed parsing (any "schema." code, including a v1 draft with no coach questions) never
+        // reached the coach rules, so it says nothing about them. It is left out of the denominator, not counted as a pass.
+        var firstDrafts = outcomes
+            .Select(outcome => outcome.Attempts.Count > 0 ? outcome.Attempts[0] : null)
+            .Where(call => call is not null && call.Outcome is AiCallOutcomes.Succeeded or AiCallOutcomes.Rejected)
+            .Where(call => !call!.RejectionCodes.Any(code => code.StartsWith("schema.", StringComparison.Ordinal)))
+            .ToList();
+        var firstPassed = firstDrafts.Count(call => !call!.RejectionCodes.Any(code => code.StartsWith(prefix, StringComparison.Ordinal)));
+        var returned = outcomes.Where(outcome => outcome.Quest is not null).ToList();
+        var complete = returned.Count(outcome => outcome.Quest!.Missions.All(mission => !string.IsNullOrWhiteSpace(mission.CoachQuestion)));
+
+        return new CoachQuestionSummary(
+            firstPassed,
+            firstDrafts.Count,
+            Rate(firstPassed, firstDrafts.Count),
+            complete,
+            returned.Count,
+            Rate(complete, returned.Count),
+            Bar,
+            outcomes
+                .SelectMany(outcome => outcome.Attempts)
+                .SelectMany(call => call.RejectionCodes.Where(code => code.StartsWith(prefix, StringComparison.Ordinal)).Distinct())
+                .GroupBy(code => code, StringComparer.Ordinal)
+                .OrderByDescending(group => group.Count())
+                .ThenBy(group => group.Key, StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.Count()));
+    }
 
     private static List<FidelityFailure> FidelityFailures(IReadOnlyList<RequestOutcome> outcomes) =>
         outcomes

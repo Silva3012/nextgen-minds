@@ -31,19 +31,27 @@ export function MissionDisclosure({
                     return (
                         <li
                             key={String(mission.order)}
-                            className="flex items-center gap-3 rounded-card-sm bg-background px-4 py-3"
+                            className="flex flex-col gap-2 rounded-card-sm bg-background px-4 py-3"
                         >
-                            <span
-                                className={`w-[76px] shrink-0 rounded-full px-2 py-1 text-center text-xs font-bold ${tag.className}`}
-                            >
-                                {tag.label}
-                            </span>
-                            <span className="min-w-0 flex-1 text-base">
-                                {mission.title}
-                            </span>
-                            <span className="shrink-0 text-sm text-muted">
-                                {minutesText(mission.minutes)}
-                            </span>
+                            <div className="flex items-center gap-3">
+                                <span
+                                    className={`w-[76px] shrink-0 rounded-full px-2 py-1 text-center text-xs font-bold ${tag.className}`}
+                                >
+                                    {tag.label}
+                                </span>
+                                <span className="min-w-0 flex-1 text-base">
+                                    {mission.title}
+                                </span>
+                                <span className="shrink-0 text-sm text-muted">
+                                    {minutesText(mission.minutes)}
+                                </span>
+                            </div>
+                            <p className="text-sm text-muted">
+                                <span className="font-semibold">
+                                    Coach question:
+                                </span>{" "}
+                                {mission.coachQuestion}
+                            </p>
                         </li>
                     );
                 })}

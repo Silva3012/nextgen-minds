@@ -14,10 +14,11 @@ internal sealed record DevelopmentSample(
     IReadOnlyList<DevelopmentMission> Missions,
     ShowPlan Show);
 
-/// <summary>A mission without its minutes: the factory sets those from the request.</summary>
+/// <summary>A mission without its key, order and minutes: the factory sets those from the request.</summary>
 internal sealed record DevelopmentMission(
     Pillar Pillar,
     string Title,
+    string CoachQuestion,
     string EvidencePrompt,
     IReadOnlyList<string> Skills,
     IReadOnlyList<string> Steps);

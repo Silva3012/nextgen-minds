@@ -104,14 +104,19 @@ export async function childLogsIn(page: Page, name: string) {
     ).toBeVisible();
 }
 
-/** Logs the child out, signs the parent in and approves the first waiting project. */
-export async function parentApprovesFirst(page: Page, email: string) {
+/** Logs the child out and opens the parent's Approvals page with the parent password. */
+export async function parentLogsIn(page: Page, email: string) {
     await page.getByRole("button", { name: "Log out" }).click();
     await page.goto("/parent/approvals");
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill(password);
     await page.getByRole("button", { name: "Open parent area" }).click();
     await expect(page).toHaveURL(/\/parent\/approvals$/);
+}
+
+/** Logs the child out, signs the parent in and approves the first waiting project. */
+export async function parentApprovesFirst(page: Page, email: string) {
+    await parentLogsIn(page, email);
     await page.getByRole("button", { name: "Approve" }).first().click();
     await expect(page.getByText(/can start soon\./)).toBeVisible();
 }

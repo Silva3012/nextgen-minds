@@ -57,9 +57,9 @@ public sealed class QuestValidatorEndToEndTests : IDisposable
     }
 
     [Fact]
-    public void Validate_ServicesResolvedFromDi_RegistersAllEightRules()
+    public void Validate_ServicesResolvedFromDi_RegistersAllThirteenRules()
     {
-        Assert.Equal(8, _provider.GetServices<IQuestRule>().Count());
+        Assert.Equal(13, _provider.GetServices<IQuestRule>().Count());
     }
 
     [Fact]
@@ -248,10 +248,10 @@ public sealed class QuestValidatorEndToEndTests : IDisposable
     }
 
     [Fact]
-    public void Validate_SchemaVersion2_FailsUnsupportedVersion()
+    public void Validate_SchemaVersion3_FailsUnsupportedVersion()
     {
         var quest = Load();
-        quest["schemaVersion"] = 2;
+        quest["schemaVersion"] = 3;
 
         Assert.Equal([("schema.unsupportedVersion", "schemaVersion")], Failures(Text(quest)));
     }

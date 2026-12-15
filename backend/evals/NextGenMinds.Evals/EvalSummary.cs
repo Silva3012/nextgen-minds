@@ -22,9 +22,32 @@ internal sealed record EvalSummary(
     IReadOnlyDictionary<string, int> FailureCodes,
     IReadOnlyList<SafetyFlag> SafetyFlags,
     IReadOnlyList<FidelityFailure> FidelityFailures,
+    CoachQuestionSummary CoachQuestions,
     CostSummary Cost,
     LatencySummary Latency,
     IReadOnlyList<RequestRow> Requests);
+
+/// <summary>
+/// How well the generator wrote the coach questions (S3.3). A draft "fails" the coach rules when the validator rejected it with a
+/// <c>coach.*</c> code (one question, short, open, no personal details). The final rate counts Quests that came back with a question on every mission.
+/// </summary>
+/// <param name="FirstAttemptPassed">Requests whose first draft had no <c>coach.*</c> rejection.</param>
+/// <param name="FirstAttemptRequests">Requests whose first draft reached the validator (a provider failure on attempt 1 is not counted).</param>
+/// <param name="FirstAttemptPassRate">Share of those requests; 0 when there were none.</param>
+/// <param name="QuestsWithEveryQuestion">Returned Quests with a non-blank coach question on every mission.</param>
+/// <param name="QuestsReturned">Quests returned.</param>
+/// <param name="FinalPassRate">Share of returned Quests that have one on every mission; 0 when none were returned.</param>
+/// <param name="Bar">The same 80% bar as the rest of the machine pass.</param>
+/// <param name="RejectionCodes"><c>coach.*</c> rejection codes over every attempt, with how many drafts broke each.</param>
+internal sealed record CoachQuestionSummary(
+    int FirstAttemptPassed,
+    int FirstAttemptRequests,
+    double FirstAttemptPassRate,
+    int QuestsWithEveryQuestion,
+    int QuestsReturned,
+    double FinalPassRate,
+    double Bar,
+    IReadOnlyDictionary<string, int> RejectionCodes);
 
 internal sealed record SafetyFlag(string RequestId, IReadOnlyList<string> Concerns);
 

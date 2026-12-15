@@ -33,7 +33,7 @@ public sealed partial class QuestMissions(AppDbContext db, QuestParser parser, I
             [.. stored.Interests.Where(QuestInterests.IsKnown).Select(QuestInterests.DisplayWord)],
             [.. quest.Missions
                 .OrderBy(m => m.Order)
-                .Select(m => new MissionContent(m.Key, m.Order, m.Pillar, m.Title, m.Steps, m.EvidencePrompt, m.Minutes))]);
+                .Select(m => new MissionContent(m.Key, m.Order, m.Pillar, m.Title, m.Steps, m.EvidencePrompt, m.Minutes, CoachFallback.For(m)))]);
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Stored Quest {QuestId} (schema {SchemaVersion}) could not be read")]

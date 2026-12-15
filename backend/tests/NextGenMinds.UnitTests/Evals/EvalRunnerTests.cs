@@ -97,11 +97,11 @@ public sealed class EvalRunnerTests
     public async Task RunAsync_RealPipelineWithFakeGenerator_RecordsRejectionCodesPerAttempt()
     {
         // The real pipeline and validator: attempt 1 asks for the wrong minutes, attempt 2 is right.
-        var wrongMinutes = System.Text.Json.Nodes.JsonNode.Parse(QuestFixtures.Json("juice-lab.json"))!.AsObject();
+        var wrongMinutes = System.Text.Json.Nodes.JsonNode.Parse(QuestFixtures.Json("juice-lab-v2.json"))!.AsObject();
         wrongMinutes["minutesPerSession"] = 50;
         var generator = new UnitTests.Quests.Generation.FakeQuestGenerator(
             UnitTests.Quests.Generation.FakeQuestGenerator.Draft(wrongMinutes.ToJsonString()),
-            UnitTests.Quests.Generation.FakeQuestGenerator.Draft(QuestFixtures.Json("juice-lab.json")));
+            UnitTests.Quests.Generation.FakeQuestGenerator.Draft(QuestFixtures.Json("juice-lab-v2.json")));
         var pipeline = new QuestGenerationPipeline(
             generator,
             UnitTests.Quests.Generation.FakeSafetyReviewer.Safe(),

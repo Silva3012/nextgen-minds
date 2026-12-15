@@ -17,5 +17,10 @@ internal static class QuestPromptValues
             ["maxTotalCostZar"] = limits.MaxTotalCostZar.ToString(CultureInfo.InvariantCulture),
             ["maxWordsPerStep"] = limits.MaxWordsPerStep.ToString(CultureInfo.InvariantCulture),
             ["maxWordsPerSentence"] = limits.MaxWordsPerSentence.ToString(CultureInfo.InvariantCulture),
+            ["maxCoachQuestionWords"] = limits.MaxCoachQuestionWords.ToString(CultureInfo.InvariantCulture),
+            ["maxCoachQuestionSentences"] = limits.MaxCoachQuestionSentences.ToString(CultureInfo.InvariantCulture),
+            ["coachYesNoOpeners"] = string.Join(", ", data.CoachYesNoOpeners),
+            ["coachPersonalDetailTerms"] = string.Join(", ", data.CoachPersonalDetailTerms),
+            ["missionKeyMaxLength"] = MissionKeyFormat.MaxLength.ToString(CultureInfo.InvariantCulture),
         };
 }

@@ -61,10 +61,10 @@ public sealed class PromptTemplateTests
     {
         var loader = new PromptLoader();
 
-        var generator = loader.Load("quest-generator", "v2");
+        var generator = loader.Load("quest-generator", "v3");
         var review = loader.Load("safety-review", "v1");
 
-        Assert.Equal("v2", generator.Version);
+        Assert.Equal("v3", generator.Version);
         Assert.Equal("v1", review.Version);
     }
 
@@ -72,18 +72,18 @@ public sealed class PromptTemplateTests
     [InlineData("system")]
     [InlineData("request")]
     [InlineData("retry")]
-    public void Render_QuestGeneratorV2_LeavesNoPlaceholderBehind(string section)
+    public void Render_QuestGeneratorV3_LeavesNoPlaceholderBehind(string section)
     {
-        var text = new PromptLoader().Load("quest-generator", "v2").Render(section, GeneratorValues());
+        var text = new PromptLoader().Load("quest-generator", "v3").Render(section, GeneratorValues());
 
         Assert.DoesNotContain("{{", text, StringComparison.Ordinal);
         Assert.DoesNotContain("}}", text, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Render_QuestGeneratorV2System_FillsEverySessionAndTellsTheModelHowToCheck()
+    public void Render_QuestGeneratorV3System_FillsEverySessionAndTellsTheModelHowToCheck()
     {
-        var text = new PromptLoader().Load("quest-generator", "v2").Render("system", GeneratorValues());
+        var text = new PromptLoader().Load("quest-generator", "v3").Render("system", GeneratorValues());
 
         Assert.Contains("use all the sessions asked for", text, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Never fewer, never more", text, StringComparison.Ordinal);
@@ -92,9 +92,9 @@ public sealed class PromptTemplateTests
     }
 
     [Fact]
-    public void Render_QuestGeneratorV2System_KeepsEvidencePrivateAndBansVideo()
+    public void Render_QuestGeneratorV3System_KeepsEvidencePrivateAndBansVideo()
     {
-        var text = new PromptLoader().Load("quest-generator", "v2").Render("system", GeneratorValues());
+        var text = new PromptLoader().Load("quest-generator", "v3").Render("system", GeneratorValues());
 
         Assert.Contains("Never ask for video", text, StringComparison.Ordinal);
         Assert.Contains("never shows the child or their face", text, StringComparison.Ordinal);
@@ -104,9 +104,9 @@ public sealed class PromptTemplateTests
     }
 
     [Fact]
-    public void Render_QuestGeneratorV2System_CopiesInterestsExactlyAndAddsTheAllergyNote()
+    public void Render_QuestGeneratorV3System_CopiesInterestsExactlyAndAddsTheAllergyNote()
     {
-        var text = new PromptLoader().Load("quest-generator", "v2").Render("system", GeneratorValues());
+        var text = new PromptLoader().Load("quest-generator", "v3").Render("system", GeneratorValues());
 
         Assert.Contains("Copy every interest exactly as written", text, StringComparison.Ordinal);
         Assert.Contains("volcanoes or things that go bang", text, StringComparison.Ordinal);
@@ -114,12 +114,25 @@ public sealed class PromptTemplateTests
     }
 
     [Fact]
-    public void Render_QuestGeneratorV2Request_ShowsInterestsAsAJsonArray()
+    public void Render_QuestGeneratorV3System_StatesTheCoachQuestionRulesFromTheValidatorData()
+    {
+        var text = new PromptLoader().Load("quest-generator", "v3").Render("system", GeneratorValues());
+
+        Assert.Contains("schemaVersion is 2", text, StringComparison.Ordinal);
+        Assert.Contains("coachQuestion", text, StringComparison.Ordinal);
+        Assert.Contains("At most 2 sentences and at most 30 words", text, StringComparison.Ordinal);
+        Assert.All(QuestFixtures.Data.CoachYesNoOpeners, opener => Assert.Contains(opener, text, StringComparison.Ordinal));
+        Assert.All(QuestFixtures.Data.CoachPersonalDetailTerms, term => Assert.Contains(term, text, StringComparison.Ordinal));
+        Assert.Contains("at most 20 characters", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Render_QuestGeneratorV3Request_ShowsInterestsAsAJsonArray()
     {
         var values = GeneratorValues();
         values["interests"] = "[\"campfires; stories\",\"volcanoes\"]";
 
-        var text = new PromptLoader().Load("quest-generator", "v2").Render("request", values);
+        var text = new PromptLoader().Load("quest-generator", "v3").Render("request", values);
 
         Assert.Contains("[\"campfires; stories\",\"volcanoes\"]", text, StringComparison.Ordinal);
     }

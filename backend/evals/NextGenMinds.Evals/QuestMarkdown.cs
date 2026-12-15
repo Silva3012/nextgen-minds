@@ -110,6 +110,11 @@ internal static class QuestMarkdown
         }
 
         text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"**Evidence to keep:** {mission.EvidencePrompt}").AppendLine();
+        if (mission.CoachQuestion is not null)
+        {
+            text.AppendLine(CultureInfo.InvariantCulture, $"**Coach question:** {mission.CoachQuestion}").AppendLine();
+        }
+
         text.AppendLine(CultureInfo.InvariantCulture, $"**Skills:** {string.Join(", ", mission.Skills)}").AppendLine();
     }
 

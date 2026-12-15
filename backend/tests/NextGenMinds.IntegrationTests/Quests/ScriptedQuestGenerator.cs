@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text.Json.Nodes;
 using NextGenMinds.Api.Modules.Quests.Generation.Development;
 using NextGenMinds.Api.Shared.Ai;
 using NextGenMinds.Api.Shared.Outcomes;

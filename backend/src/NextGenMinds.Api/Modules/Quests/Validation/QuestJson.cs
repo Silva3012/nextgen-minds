@@ -20,6 +20,8 @@ internal static class QuestJson
             RespectRequiredConstructorParameters = true,
             AllowDuplicateProperties = false,
             NumberHandling = JsonNumberHandling.Strict,
+            // A v1 Quest has no coach question: write it back without one instead of with a null.
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
         // Enums as strings only: a number such as 2 must not silently mean a pillar.
         options.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));

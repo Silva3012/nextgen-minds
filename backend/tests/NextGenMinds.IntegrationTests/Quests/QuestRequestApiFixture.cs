@@ -168,5 +168,27 @@ public sealed class QuestRequestApiFixture : IAsyncLifetime
         await source.CreateCommand(sql).ExecuteNonQueryAsync();
     }
 
+    /// <summary>
+    /// Turns a stored Quest into a real schema v1 row, like every Quest made before S3.3: SchemaVersion 1, no
+    /// coachQuestion on any mission. (New Quests are always v2; generation rejects a v1 draft.)
+    /// </summary>
+    internal async Task MakeSchemaV1Async(Guid questId)
+    {
+        const string sql = """
+            UPDATE quests."Quests"
+            SET "SchemaVersion" = 1,
+                "Content" = jsonb_set(
+                    jsonb_set("Content", '{schemaVersion}', '1'::jsonb),
+                    '{missions}',
+                    (SELECT jsonb_agg(mission - 'coachQuestion' ORDER BY position)
+                     FROM jsonb_array_elements("Content" -> 'missions') WITH ORDINALITY AS item(mission, position)))
+            WHERE "Id" = @id
+            """;
+        await using var source = NpgsqlDataSource.Create(ConnectionString);
+        await using var command = source.CreateCommand(sql);
+        command.Parameters.AddWithValue("id", questId);
+        Assert.Equal(1, await command.ExecuteNonQueryAsync());
+    }
+
     internal sealed record ChildLogin(CookieClient Client, Guid ChildId, string Name, string Email, string Password);
 }

@@ -1,4 +1,6 @@
 using System.Net;
+using NextGenMinds.Api.Modules.Quests;
+using NextGenMinds.Api.Modules.Quests.Model;
 using NextGenMinds.IntegrationTests.Families;
 
 namespace NextGenMinds.IntegrationTests.Quests;
@@ -61,6 +63,36 @@ public sealed class ApprovalEndpointTests(QuestRequestApiFixture fixture) : ICla
         Assert.Equal([newer, older], cards.Select(c => c.GetProperty("questId").GetGuid()));
         Assert.Equal(["Thandi", "Lwazi"], cards.Select(c => c.GetProperty("childName").GetString()));
         Assert.Equal([second.ChildId, first.ChildId], cards.Select(c => c.GetProperty("childId").GetGuid()));
+    }
+
+    [Fact]
+    public async Task List_SchemaV2Quest_ShowsTheGeneratedCoachQuestionOnEveryMission()
+    {
+        var child = await _fixture.NewChildAsync();
+        await SentQuestAsync(child);
+        var parent = await ParentOfAsync(child);
+
+        var card = (await CookieClient.ReadAsync(await parent.GetAsync("/approvals"))).EnumerateArray().Single();
+
+        var questions = card.GetProperty("missions").EnumerateArray().Select(m => m.GetProperty("coachQuestion").GetString()!).ToList();
+        Assert.All(questions, q => Assert.EndsWith("?", q, StringComparison.Ordinal));
+        Assert.Equal(questions.Count, questions.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task List_SchemaV1Quest_ShowsTheFixedQuestionForEachPillar()
+    {
+        var child = await _fixture.NewChildAsync();
+        var questId = await SentQuestAsync(child);
+        await _fixture.MakeSchemaV1Async(questId);
+        var parent = await ParentOfAsync(child);
+
+        var card = (await CookieClient.ReadAsync(await parent.GetAsync("/approvals"))).EnumerateArray().Single();
+
+        Assert.All(card.GetProperty("missions").EnumerateArray(), m =>
+            Assert.Equal(
+                CoachFallback.For(Enum.Parse<Pillar>(m.GetProperty("pillar").GetString()!)),
+                m.GetProperty("coachQuestion").GetString()));
     }
 
     [Fact]

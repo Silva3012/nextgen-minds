@@ -44,7 +44,7 @@ The report goes to `backend/evals/reports/<date-time>-<model>/` (not committed; 
 
 | File | What it is |
 | --- | --- |
-| `summary.md` | Pass rate, first-attempt pass rate, the 80% verdict, rejected rules by attempt, safety flags, request-fidelity failures, cost, time, and a table with one row per request (including missions and sessions needed against sessions asked for) |
+| `summary.md` | Pass rate, first-attempt pass rate, the 80% verdict, rejected rules by attempt, the coach-question pass rate (S3.3: share of first drafts with no `coach.*` rejection, and Quests with a question on every mission; read the questions in `quests/<id>.md`), safety flags, request-fidelity failures, cost, time, and a table with one row per request (including missions and sessions needed against sessions asked for) |
 | `summary.json` | The same numbers for tools |
 | `quests/<id>.md` | One Quest, readable, with the request on top. Hand these to the raters |
 

@@ -43,7 +43,7 @@ public sealed class QuestValidatorTests
     public void Validate_UnsupportedVersion_ReturnsOnlyUnsupportedVersion()
     {
         var node = JuiceLabNode();
-        node["schemaVersion"] = 2;
+        node["schemaVersion"] = 3;
 
         var result = QuestFixtures.Validator().Validate(node.ToJsonString());
 

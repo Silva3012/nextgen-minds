@@ -84,3 +84,6 @@ Entry format:
 - 2026-12-14 13:12 — S3.1 — merged into develop (PR #27) — [S3.1](../slices/s3.1-mission-player/run-log.md)
 - 2026-12-14 13:20 — S3.2 — slice started; D-028 recorded (evidence uploads) — [S3.2](../slices/s3.2-evidence/run-log.md)
 - 2026-12-14 14:11 — S3.2 — reviewed (APPROVE), PR opened — [S3.2](../slices/s3.2-evidence/run-log.md)
+- 2026-12-14 14:57 — S3.2 — merged into develop (PR #28) — [S3.2](../slices/s3.2-evidence/run-log.md)
+- 2026-12-14 15:05 — S3.3 — slice started — [S3.3](../slices/s3.3-coach-question/run-log.md)
+- 2026-12-14 15:51 — S3.3 — reviewed (APPROVE), PR opened — [S3.3](../slices/s3.3-coach-question/run-log.md)

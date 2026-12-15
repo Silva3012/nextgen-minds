@@ -84,7 +84,7 @@ public sealed class QuestRequestEndpointTests(QuestRequestApiFixture fixture) : 
 
         Assert.Equal("Ready", done.GetProperty("status").GetString());
         var questId = done.GetProperty("questId").GetGuid();
-        Assert.Equal(1, await _fixture.ScalarAsync<int>($"""SELECT "SchemaVersion" FROM quests."Quests" WHERE "Id" = '{questId}'"""));
+        Assert.Equal(2, await _fixture.ScalarAsync<int>($"""SELECT "SchemaVersion" FROM quests."Quests" WHERE "Id" = '{questId}'"""));
         Assert.Equal(child.ChildId, await _fixture.ScalarAsync<Guid>($"""SELECT "ChildId" FROM quests."Quests" WHERE "Id" = '{questId}'"""));
         Assert.Equal(id, await _fixture.ScalarAsync<Guid>($"""SELECT "QuestRequestId" FROM quests."Quests" WHERE "Id" = '{questId}'"""));
         var json = await _fixture.ScalarAsync<string>($"""SELECT "Content"::text FROM quests."Quests" WHERE "Id" = '{questId}'""");

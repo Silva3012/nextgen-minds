@@ -15,7 +15,7 @@ internal static class QuestViewMapper
     {
         var missions = quest.Missions
             .OrderBy(m => m.Order)
-            .Select(m => new QuestMissionView(m.Key, m.Order, m.Pillar, m.Title, m.Minutes))
+            .Select(m => new QuestMissionView(m.Key, m.Order, m.Pillar, m.Title, m.Minutes, CoachFallback.For(m)))
             .ToList();
 
         // The validator guarantees a Show mission; the fallback only keeps the page from breaking on a hand-edited row.

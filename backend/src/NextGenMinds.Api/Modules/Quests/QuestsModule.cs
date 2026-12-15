@@ -34,6 +34,11 @@ public static class QuestsModule
         services.AddSingleton<IQuestRule, TimeRule>();
         services.AddSingleton<IQuestRule, ReadingLevelRule>();
         services.AddSingleton<IQuestRule, LanguageRule>();
+        services.AddSingleton<IQuestRule, MissionKeyRule>();
+        services.AddSingleton<IQuestRule, CoachQuestionShapeRule>();
+        services.AddSingleton<IQuestRule, CoachQuestionLengthRule>();
+        services.AddSingleton<IQuestRule, CoachQuestionOpenRule>();
+        services.AddSingleton<IQuestRule, CoachQuestionPersonalDetailsRule>();
 
         services.AddSingleton<IQuestValidator, QuestValidator>();
 

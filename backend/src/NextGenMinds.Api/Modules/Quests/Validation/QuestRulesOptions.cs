@@ -29,4 +29,12 @@ public sealed class QuestRulesOptions
     /// </summary>
     [Range(0.01, 1.0)]
     public double MinXhosaFunctionWordRatio { get; init; } = 0.05;
+
+    /// <summary>Coach question: most sentences (a question plus at most one short lead-in).</summary>
+    [Range(1, 5)]
+    public int MaxCoachQuestionSentences { get; init; } = 2;
+
+    /// <summary>Coach question: most words in total.</summary>
+    [Range(1, 100)]
+    public int MaxCoachQuestionWords { get; init; } = 30;
 }

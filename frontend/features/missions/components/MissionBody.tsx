@@ -1,5 +1,6 @@
 import { pillarTag } from "@/features/quests/questView";
 import { speechText, type AssignmentMission } from "../missionView";
+import { CoachCard } from "./CoachCard";
 import { ListenButton } from "./ListenButton";
 
 /** The mission itself: pillar tag, title, listen button and the numbered steps. All text, never markup. */
@@ -26,6 +27,7 @@ export function MissionBody({
                     <li key={`${mission.key}-${index}`}>{step}</li>
                 ))}
             </ol>
+            <CoachCard question={mission.coachQuestion} />
         </section>
     );
 }

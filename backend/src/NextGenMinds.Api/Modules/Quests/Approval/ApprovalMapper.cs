@@ -9,7 +9,7 @@ internal static class ApprovalMapper
     {
         var missions = quest.Missions
             .OrderBy(m => m.Order)
-            .Select(m => new ApprovalMissionView(m.Order, m.Pillar, m.Title, m.Minutes))
+            .Select(m => new ApprovalMissionView(m.Order, m.Pillar, m.Title, m.Minutes, CoachFallback.For(m)))
             .ToList();
 
         return new PendingApproval(

@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M3 — Doing the missions
 **Milestone plan approved:** yes (2026-12-14)
-**Slice in flight:** S3.2
+**Slice in flight:** S3.3
 **Last updated:** 2026-12-14 by Orchestrator
 
 ## Next action
-S3.2 PR open; waiting on CI and Ntsika merge (then a phone check on staging). Then S3.3 coach question.
+S3.3 PR open; waiting on CI, Ntsika merge and Ntsika eval run. Then end-of-M3 check.
 
 ## Slices
 
@@ -35,8 +35,8 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S2.3 | Parent approves or rejects | BE · FE | S2.2 | done | `feature/s2.3-parent-approval` | [#25](https://github.com/Silva3012/nextgen-minds/pull/25) | [s2.3-parent-approval](../slices/s2.3-parent-approval/) | Design screen 6 |
 | S2.4 | Reuse approved Quests from the library | BE · FE | S2.3 | done | `feature/s2.4-library-reuse` | [#26](https://github.com/Silva3012/nextgen-minds/pull/26) | [s2.4-library-reuse](../slices/s2.4-library-reuse/) | D-025, D-026 |
 | S3.1 | Child works through missions | BE · FE | M2 | done | `feature/s3.1-mission-player` | [#27](https://github.com/Silva3012/nextgen-minds/pull/27) | [s3.1-mission-player](../slices/s3.1-mission-player/) | Design screens 7, 3 |
-| S3.2 | Child adds evidence | BE · FE · infra | S3.1 | pr-open | `feature/s3.2-evidence` | | [s3.2-evidence](../slices/s3.2-evidence/) | D-028; Azure.Storage.Blobs approved |
-| S3.3 | Coach question | BE · FE | S3.1 | todo | | | | D-027: written with the Quest |
+| S3.2 | Child adds evidence | BE · FE · infra | S3.1 | done | `feature/s3.2-evidence` | [#28](https://github.com/Silva3012/nextgen-minds/pull/28) | [s3.2-evidence](../slices/s3.2-evidence/) | D-028; Azure.Storage.Blobs approved |
+| S3.3 | Coach question | BE · FE | S3.1 | pr-open | `feature/s3.3-coach-question` | | [s3.3-coach-question](../slices/s3.3-coach-question/) | D-027: written with the Quest |
 
 (Slices for M4–M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 

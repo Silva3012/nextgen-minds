@@ -5,7 +5,7 @@ namespace NextGenMinds.Api.Modules.Quests.Validation.Rules;
 
 /// <summary>
 /// Rule 7: short steps and short sentences for a 9 to 12 year old. Steps are limited in words;
-/// sentences are limited in words in steps, evidence prompts and the driving question.
+/// sentences are limited in words in steps, evidence prompts, coach questions and the driving question.
 /// </summary>
 public sealed class ReadingLevelRule(IOptions<QuestRulesOptions> options) : IQuestRule
 {
@@ -34,6 +34,10 @@ public sealed class ReadingLevelRule(IOptions<QuestRulesOptions> options) : IQue
             }
 
             CheckSentences(errors, $"missions[{m}].evidencePrompt", mission.EvidencePrompt, limits.MaxWordsPerSentence);
+            if (mission.CoachQuestion is not null)
+            {
+                CheckSentences(errors, $"missions[{m}].coachQuestion", mission.CoachQuestion, limits.MaxWordsPerSentence);
+            }
         }
 
         return errors;

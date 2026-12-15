@@ -50,12 +50,12 @@ internal static class EvalData
 
     /// <summary>A Quest that passed: one generator call and one safety review.</summary>
     public static Step Pass(decimal cost = 0.002m, double seconds = 10) => new(
-        Result<Quest, QuestGenerationFailure>.Success(QuestFixtures.JuiceLab()),
+        Result<Quest, QuestGenerationFailure>.Success(QuestFixtures.JuiceLabV2()),
         [Call(cost: cost / 2, seconds: seconds / 2), Call(AiPurposes.SafetyReview, cost: cost / 2, seconds: seconds / 2)]);
 
     /// <summary>A Quest that passed on the second attempt after the first was rejected with the given codes.</summary>
     public static Step PassAfterRetry(params string[] firstAttemptCodes) => new(
-        Result<Quest, QuestGenerationFailure>.Success(QuestFixtures.JuiceLab()),
+        Result<Quest, QuestGenerationFailure>.Success(QuestFixtures.JuiceLabV2()),
         [
             Call(outcome: AiCallOutcomes.Rejected, codes: firstAttemptCodes),
             Call(),
