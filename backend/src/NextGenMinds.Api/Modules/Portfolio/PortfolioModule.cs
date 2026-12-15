@@ -1,5 +1,8 @@
 using NextGenMinds.Api.Modules.Missions;
+using NextGenMinds.Api.Modules.Portfolio.CheckWork;
 using NextGenMinds.Api.Modules.Portfolio.Evidence;
+using NextGenMinds.Api.Modules.Portfolio.Progress;
+using NextGenMinds.Api.Modules.Portfolio.Progress.Badges;
 using NextGenMinds.Api.Modules.Portfolio.Storage;
 
 namespace NextGenMinds.Api.Modules.Portfolio;
@@ -21,6 +24,13 @@ public static class PortfolioModule
         services.AddScoped<ReflectionService>();
         // Missions owns this abstraction (the Finish rule); Portfolio answers it.
         services.AddScoped<IMissionEvidence, EvidenceFinishCheck>();
+
+        services.AddScoped<IBadgeRule, FirstMissionRule>();
+        services.AddScoped<IBadgeRule, QuestStampRule>();
+        services.AddScoped<IBadgeRule, PillarPractiseRule>();
+        services.AddScoped<ProgressBuilder>();
+        services.AddScoped<ProgressService>();
+        services.AddScoped<CheckWorkService>();
         return services;
     }
 }

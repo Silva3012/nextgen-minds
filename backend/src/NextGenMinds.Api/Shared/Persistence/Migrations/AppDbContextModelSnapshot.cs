@@ -370,6 +370,46 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.ToTable("QuestAssignments", "missions");
                 });
 
+            modelBuilder.Entity("NextGenMinds.Api.Modules.Portfolio.Model.MissionConfirmation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConfirmedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MissionKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Pillar")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId", "MissionKey")
+                        .IsUnique();
+
+                    b.HasIndex("FamilyId", "ChildId");
+
+                    b.ToTable("MissionConfirmations", "portfolio");
+                });
+
             modelBuilder.Entity("NextGenMinds.Api.Modules.Portfolio.Model.Reflection", b =>
                 {
                     b.Property<Guid>("Id")

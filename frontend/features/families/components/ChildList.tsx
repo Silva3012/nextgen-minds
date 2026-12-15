@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useChildren } from "../hooks/useChildren";
+import { ChildLevelsLine } from "@/features/portfolio/progress/components/ChildLevelsLine";
 import { ChildAvatar } from "./ChildAvatar";
 import { SetPinForm } from "./SetPinForm";
 
@@ -44,7 +45,7 @@ export function ChildList() {
                     return (
                         <li
                             key={child.id}
-                            className={`flex flex-col items-center gap-2.5 rounded-card-sm bg-background px-2 py-4 ${isOpen ? "w-full px-4" : "w-32"}`}
+                            className={`flex flex-col items-center gap-2.5 rounded-card-sm bg-background px-2 py-4 ${isOpen ? "w-full px-4" : "w-44"}`}
                         >
                             <ChildAvatar
                                 name={child.displayName}
@@ -56,6 +57,7 @@ export function ChildList() {
                             <span className="text-xs text-muted">
                                 Age {child.ageBand}
                             </span>
+                            <ChildLevelsLine childId={child.id} />
                             {isOpen ? (
                                 <SetPinForm
                                     childId={child.id}

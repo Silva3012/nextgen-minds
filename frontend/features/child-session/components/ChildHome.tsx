@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { CurrentProjectCard } from "@/features/missions/components/CurrentProjectCard";
 import type { AssignmentView } from "@/features/missions/missionView";
+import { ChildProgressCards } from "@/features/portfolio/progress/components/ChildProgressCards";
+import type { ProgressView } from "@/features/portfolio/progress/progressView";
 
 type ChildHomeProps = {
     displayName: string;
     /** The project in progress, if there is one. */
     current?: AssignmentView | null;
+    /** Levels and badges; left out when they could not be loaded. */
+    progress?: ProgressView | null;
 };
 
 /** The child's Home: greeting, the current project and the way into a new one. */
-export function ChildHome({ displayName, current }: ChildHomeProps) {
+export function ChildHome({ displayName, current, progress }: ChildHomeProps) {
     return (
         <div className="flex flex-col gap-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -41,6 +45,7 @@ export function ChildHome({ displayName, current }: ChildHomeProps) {
                     </p>
                 </section>
             )}
+            <ChildProgressCards progress={progress} />
         </div>
     );
 }

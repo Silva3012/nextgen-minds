@@ -13,4 +13,12 @@ public sealed class FamilyChildren(AppDbContext db) : IFamilyChildren
             .AsNoTracking()
             .Where(c => childIds.Contains(c.Id))
             .ToDictionaryAsync(c => c.Id, c => c.DisplayName, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<Guid, FamilyChild>> GetProfilesAsync(
+        IReadOnlyCollection<Guid> childIds,
+        CancellationToken cancellationToken) =>
+        await db.Children
+            .AsNoTracking()
+            .Where(c => childIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => new FamilyChild(c.DisplayName, c.Avatar), cancellationToken);
 }

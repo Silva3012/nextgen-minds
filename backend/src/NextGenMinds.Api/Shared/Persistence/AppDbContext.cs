@@ -37,6 +37,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
 
     public DbSet<Reflection> Reflections => Set<Reflection>();
 
+    public DbSet<MissionConfirmation> MissionConfirmations => Set<MissionConfirmation>();
+
     public DbSet<AiCallLog> AiCallLogs => Set<AiCallLog>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
