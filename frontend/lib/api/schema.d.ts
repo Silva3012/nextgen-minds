@@ -52,6 +52,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyPortfolio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/portfolio.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyPortfolioPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parent/children/{childId}/portfolio.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetChildPortfolioPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/signup": {
         parameters: {
             query?: never;
@@ -780,6 +828,27 @@ export interface components {
             /** Format: int32 */
             nextLevelAt: null | number | string;
         };
+        PortfolioProjectView: {
+            /** Format: uuid */
+            assignmentId: string;
+            questTitle: string;
+            status: components["schemas"]["ProjectStatus"];
+            /** Format: int32 */
+            missionsDone: number | string;
+            /** Format: int32 */
+            missionsTotal: number | string;
+            pillarsWithEvidence: components["schemas"]["Pillar"][];
+            hasStamp: boolean;
+            cover: null | components["schemas"]["ProjectCover"];
+            /** Format: date-time */
+            lastActivityAt: string;
+        };
+        PortfolioView: {
+            childName: string;
+            pillars: components["schemas"]["PillarProgress"][];
+            badges: components["schemas"]["BadgeView"][];
+            projects: components["schemas"]["PortfolioProjectView"][];
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -792,6 +861,13 @@ export interface components {
             pillars: components["schemas"]["PillarProgress"][];
             badges: components["schemas"]["BadgeView"][];
         };
+        ProjectCover: {
+            /** Format: uuid */
+            evidenceId: string;
+            url: string;
+        };
+        /** @enum {unknown} */
+        ProjectStatus: "InProgress" | "Finished";
         QuestMissionView: {
             key: string;
             /** Format: int32 */
@@ -974,6 +1050,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyPortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetMyPortfolioPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetChildPortfolioPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                childId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
             /** @description Unauthorized */
