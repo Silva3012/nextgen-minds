@@ -116,7 +116,7 @@ public sealed class PortfolioPdf(PortfolioPdfModel model) : IDocument
         project.Finished ? "Finished" : $"In progress · {project.MissionsDone} of {project.MissionsTotal} missions";
 
     private static void Mission(IContainer container, PdfMission mission) =>
-        container.ShowEntire().BorderTop(1).BorderColor(PdfPalette.Line).PaddingTop(8).Column(column =>
+        container.BorderTop(1).BorderColor(PdfPalette.Line).PaddingTop(8).Column(column =>
         {
             column.Spacing(5);
             column.Item().Row(row =>

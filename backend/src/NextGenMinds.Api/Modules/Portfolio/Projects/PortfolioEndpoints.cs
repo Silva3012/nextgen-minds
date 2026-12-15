@@ -33,7 +33,7 @@ public static class PortfolioEndpoints
             .WithTags("Portfolio")
             .RequireAuthorization(AuthPolicies.Child)
             .WithName("GetMyPortfolioPdf")
-            .Produces(StatusCodes.Status200OK, contentType: _pdf)
+            .Produces<byte[]>(StatusCodes.Status200OK, _pdf)
             .Produces(StatusCodes.Status401Unauthorized);
 
         app.MapGet("/parent/children/{childId:guid}/portfolio.pdf", async (Guid childId, PortfolioPdfService service, HttpContext http, CancellationToken cancellationToken) =>
@@ -49,7 +49,7 @@ public static class PortfolioEndpoints
             .WithTags("Portfolio")
             .RequireAuthorization(AuthPolicies.Adult)
             .WithName("GetChildPortfolioPdf")
-            .Produces(StatusCodes.Status200OK, contentType: _pdf)
+            .Produces<byte[]>(StatusCodes.Status200OK, _pdf)
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
