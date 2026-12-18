@@ -85,9 +85,12 @@ internal sealed partial class QuestLibraryService(
         }
 
         var now = timeProvider.GetUtcNow();
-        if (await dailyLimit.IsReachedAsync(childId, now, cancellationToken))
+        switch (await dailyLimit.CheckAsync(familyId, childId, now, cancellationToken))
         {
-            return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.DailyLimit);
+            case DailyLimitStatus.ChildReached:
+                return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.DailyLimit);
+            case DailyLimitStatus.FamilyReached:
+                return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.FamilyDailyLimit);
         }
 
         var criteria = new LibraryCriteria(childId, request.Interests ?? [], request.Sessions, request.MinutesPerSession, libraryQuestId);

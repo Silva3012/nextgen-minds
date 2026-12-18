@@ -59,11 +59,7 @@ public static class QuestLibraryEndpoints
             StatusCodes.Status409Conflict,
             "We can't use that project. Let's make a new one.",
             QuestRequestErrorCodes.LibraryQuestInvalid),
-        QuestRequestFailureKind.DailyLimit => Problem(
-            StatusCodes.Status429TooManyRequests,
-            "That's all the new projects for today. Come back tomorrow!",
-            QuestRequestErrorCodes.DailyLimitReached),
-        _ => ValidationProblems.Create(failure.FieldErrors, failure.FieldCodes),
+        _ => QuestLimitProblems.For(failure.Kind) ?? ValidationProblems.Create(failure.FieldErrors, failure.FieldCodes),
     };
 
     private static IResult Problem(int statusCode, string title, string code) =>

@@ -15,6 +15,7 @@ public static class QuestRequestErrorCodes
     public const string MinutesOutOfRange = "minutes_out_of_range";
 
     public const string DailyLimitReached = "daily_limit_reached";
+    public const string FamilyDailyLimitReached = "family_daily_limit_reached";
     public const string MonthlyCapReached = "monthly_cap_reached";
     public const string NotFound = "quest_request_not_found";
     public const string QuestNotFound = "quest_not_found";

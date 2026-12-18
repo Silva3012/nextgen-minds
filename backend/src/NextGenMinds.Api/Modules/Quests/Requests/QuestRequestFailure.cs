@@ -9,6 +9,8 @@ public sealed record QuestRequestFailure(
 
     public static QuestRequestFailure DailyLimit { get; } = Of(QuestRequestFailureKind.DailyLimit);
 
+    public static QuestRequestFailure FamilyDailyLimit { get; } = Of(QuestRequestFailureKind.FamilyDailyLimit);
+
     public static QuestRequestFailure MonthlyCap { get; } = Of(QuestRequestFailureKind.MonthlyCap);
 
     public static QuestRequestFailure NotFound { get; } = Of(QuestRequestFailureKind.NotFound);

@@ -9,7 +9,7 @@ namespace NextGenMinds.Api.Modules.Quests.Requests;
 
 /// <summary>
 /// A child asks for a Quest and checks on it. Checks run in the order: the request itself, the child's daily limit,
-/// the month's cost cap. Only then is the request saved and queued. No AI call happens here.
+/// the family's daily limit, the month's cost cap. Only then is the request saved and queued. No AI call happens here.
 /// </summary>
 public sealed partial class QuestRequestService(
     AppDbContext db,
@@ -85,9 +85,12 @@ public sealed partial class QuestRequestService(
         }
 
         var now = timeProvider.GetUtcNow();
-        if (await dailyLimit.IsReachedAsync(childId, now, cancellationToken))
+        switch (await dailyLimit.CheckAsync(familyId, childId, now, cancellationToken))
         {
-            return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.DailyLimit);
+            case DailyLimitStatus.ChildReached:
+                return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.DailyLimit);
+            case DailyLimitStatus.FamilyReached:
+                return Result<Guid, QuestRequestFailure>.Failure(QuestRequestFailure.FamilyDailyLimit);
         }
 
         var spent = await spendReader.GetTotalCostUsdAsync(
