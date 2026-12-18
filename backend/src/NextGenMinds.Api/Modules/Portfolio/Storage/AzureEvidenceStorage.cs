@@ -65,6 +65,24 @@ public sealed class AzureEvidenceStorage : IEvidenceStorage, IDisposable
         }
     }
 
+    public async Task<byte[]?> ReadStartAsync(string blobName, int count, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var options = new BlobDownloadOptions { Range = new HttpRange(0, count) };
+            var response = await _container.GetBlobClient(blobName).DownloadStreamingAsync(options, cancellationToken);
+            await using var content = response.Value.Content;
+            using var buffer = new MemoryStream(count);
+            await content.CopyToAsync(buffer, cancellationToken);
+            return buffer.ToArray();
+        }
+        catch (RequestFailedException ex) when (ex.Status is 404 or 416)
+        {
+            // 416: an empty blob has no first byte to range over. Either way there is nothing to read.
+            return null;
+        }
+    }
+
     public async Task<byte[]?> DownloadAsync(string blobName, long maxBytes, CancellationToken cancellationToken)
     {
         try

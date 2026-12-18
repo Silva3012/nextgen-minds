@@ -6,6 +6,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="Anthropic" />
     <PackageReference Include="Azure.Storage.Blobs" />
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
     <PackageReference Include="QuestPDF" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
   </ItemGroup>

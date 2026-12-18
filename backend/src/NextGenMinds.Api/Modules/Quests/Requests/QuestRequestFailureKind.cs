@@ -5,6 +5,7 @@ public enum QuestRequestFailureKind
     Validation,
     NoChild,
     DailyLimit,
+    FamilyDailyLimit,
     MonthlyCap,
     NotFound,
     QuestNotFound,

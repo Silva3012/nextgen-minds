@@ -26,6 +26,7 @@ public sealed class DbAiCallLogger(IServiceScopeFactory scopeFactory, TimeProvid
             LatencyMs = (long)call.Latency.TotalMilliseconds,
             Outcome = call.Outcome,
             RejectionCodes = [.. call.RejectionCodes],
+            QuestRequestId = AiCallCorrelation.CurrentQuestRequestId,
             CreatedAt = timeProvider.GetUtcNow(),
         });
         // The call has already been paid for: record it even when the app is stopping (rule 8 and the cost cap).

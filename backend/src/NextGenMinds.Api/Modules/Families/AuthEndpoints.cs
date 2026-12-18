@@ -3,6 +3,7 @@ using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Families.ChildSessions;
 using NextGenMinds.Api.Modules.Families.KidMode;
 using NextGenMinds.Api.Shared.Http;
+using NextGenMinds.Api.Shared.RateLimiting;
 
 namespace NextGenMinds.Api.Modules.Families;
 
@@ -27,10 +28,12 @@ public static class AuthEndpoints
                         AuthErrorCodes.EmailTaken)
                     : ValidationProblems.Create(result.Error.FieldErrors);
             })
+            .RequireRateLimiting(RateLimitPolicies.SignIn)
             .WithName("SignUp")
             .Produces<AdultSession>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         auth.MapPost("/signin", async (SignInRequest request, AuthService authService) =>
             {
@@ -50,10 +53,12 @@ public static class AuthEndpoints
                         "The email or password is not right.",
                         AuthErrorCodes.InvalidCredentials);
             })
+            .RequireRateLimiting(RateLimitPolicies.SignIn)
             .WithName("SignIn")
             .Produces<AdultSession>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status423Locked);
+            .ProducesProblem(StatusCodes.Status423Locked)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         auth.MapPost("/signout", async (AuthService authService) =>
             {
@@ -129,11 +134,13 @@ public static class AuthEndpoints
                 };
             })
             .RequireAuthorization(AuthPolicies.AdultCookie)
+            .RequireRateLimiting(RateLimitPolicies.PinLogin)
             .WithName("CreateChildSession")
             .Produces<ChildSession>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status423Locked);
+            .ProducesProblem(StatusCodes.Status423Locked)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         auth.MapGet("/child-session/choices", async (ChildSessionService service, CancellationToken cancellationToken) =>
                 Results.Ok(await service.ListChoicesAsync(cancellationToken)))

@@ -1,5 +1,5 @@
 import { problemCode } from "@/features/families/problems";
-import { genericMessage } from "./requestProblems";
+import { genericMessage, toLimitMessage } from "./requestProblems";
 
 export type ReviewError =
     /** The project already moved on (sent or replaced): look again. */
@@ -7,9 +7,6 @@ export type ReviewError =
     | { kind: "limit"; message: string }
     | { kind: "signed_out" }
     | { kind: "unknown"; message: string };
-
-const limitFallback =
-    "That's all the new projects for today. Come back tomorrow!";
 
 /** Turns a failed send or "new idea" response into something kind to show. */
 export function toReviewError(status: number, body: unknown): ReviewError {
@@ -19,18 +16,6 @@ export function toReviewError(status: number, body: unknown): ReviewError {
             return { kind: "unknown", message: genericMessage };
         return { kind: "changed" };
     }
-    if (status === 429) {
-        const title =
-            typeof body === "object" && body !== null && "title" in body
-                ? (body as { title?: unknown }).title
-                : undefined;
-        return {
-            kind: "limit",
-            message:
-                typeof title === "string" && title.trim().length > 0
-                    ? title
-                    : limitFallback,
-        };
-    }
+    if (status === 429) return { kind: "limit", message: toLimitMessage(body) };
     return { kind: "unknown", message: genericMessage };
 }

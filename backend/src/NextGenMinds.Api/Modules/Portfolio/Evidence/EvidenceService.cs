@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Insights;
+using NextGenMinds.Api.Modules.Insights.Model;
 using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Portfolio.Model;
 using NextGenMinds.Api.Modules.Portfolio.Storage;
@@ -19,6 +21,7 @@ public sealed partial class EvidenceService(
     IMissionLookup missions,
     IEvidenceStorage storage,
     EvidenceValidator validator,
+    IUsageEvents usageEvents,
     TimeProvider timeProvider,
     ILogger<EvidenceService> logger)
 {
@@ -143,6 +146,20 @@ public sealed partial class EvidenceService(
             return Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.UploadInvalid);
         }
 
+        // The browser announced a type, but storage keeps whatever was sent: the first bytes must really be that kind of file.
+        var head = await storage.ReadStartAsync(evidence.BlobName, EvidenceSignatures.HeadBytes, cancellationToken);
+        if (head is null)
+        {
+            return Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.UploadInvalid);
+        }
+
+        if (!EvidenceSignatures.Matches(evidence.ContentType, head))
+        {
+            await DiscardAsync(evidence, cancellationToken);
+            LogUploadRefusedSignature(evidenceId);
+            return Result<EvidenceView, EvidenceFailure>.Failure(EvidenceFailure.UploadInvalid);
+        }
+
         // Two upload links can be open at once, so the limit is checked again against what is really Ready.
         var ready = await CountAsync(evidence.AssignmentId, evidence.MissionKey, evidence.Kind, now, excluding: evidence.Id, cancellationToken, readyOnly: true);
         if (ready >= EvidenceRules.MaxPerMission(evidence.Kind))
@@ -153,7 +170,9 @@ public sealed partial class EvidenceService(
         }
 
         // Conditional on Pending: a confirm that races a delete or another confirm never throws.
+        // The status change and its usage event are one transaction, so the event exists exactly when the evidence became Ready.
         var size = stored.SizeBytes;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var updated = await db.Evidence
             .Where(e => e.Id == evidenceId && e.Status == EvidenceStatus.Pending)
             .ExecuteUpdateAsync(
@@ -161,6 +180,12 @@ public sealed partial class EvidenceService(
                     .SetProperty(e => e.Status, EvidenceStatus.Ready)
                     .SetProperty(e => e.ConfirmedAt, now),
                 cancellationToken);
+        if (updated == 1)
+        {
+            await usageEvents.RecordAsync(UsageEventKind.EvidenceAdded, evidence.FamilyId, childId, evidenceId, cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         if (updated == 0)
         {
             var current = await db.Evidence.AsNoTracking().FirstOrDefaultAsync(e => e.Id == evidenceId && e.ChildId == childId, cancellationToken);
@@ -288,6 +313,9 @@ public sealed partial class EvidenceService(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Evidence {EvidenceId} refused: the stored file is too big or the wrong type")]
     private partial void LogUploadRefused(Guid evidenceId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Evidence {EvidenceId} refused: the first bytes of the stored file are not the type it was announced as")]
+    private partial void LogUploadRefusedSignature(Guid evidenceId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Evidence {EvidenceId} refused: the mission already has the most allowed")]
     private partial void LogUploadRefusedLimit(Guid evidenceId);

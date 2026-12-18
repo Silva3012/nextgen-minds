@@ -39,3 +39,4 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-027 | [Coach questions in the Quest](D-027-coach-questions-in-quest.md) | The generator writes one coach question per mission; no separate coach call | Accepted |
 | D-028 | [Evidence uploads](D-028-evidence-uploads.md) | Direct-to-Blob uploads with short-lived SAS; Finish needs a photo or voice note | Accepted |
 | D-029 | [Skill levels and badges](D-029-skill-levels-and-badges.md) | One level per pillar from parent-confirmed missions; badges derived by rules, not stored | Accepted |
+| D-030 | [Usage events and request limits](D-030-usage-and-limits.md) | Usage events table + logs; 10 requests per family per day; IP rate limits; upload sweeper and file checks | Accepted |

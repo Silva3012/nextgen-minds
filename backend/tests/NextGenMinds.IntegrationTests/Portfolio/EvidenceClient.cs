@@ -12,7 +12,30 @@ internal sealed class EvidenceClient(QuestRequestApiFixture fixture)
     // Not the API's client: the file goes to the storage emulator.
     private static readonly HttpClient _storage = new();
 
-    public static byte[] Bytes(int length, byte fill = 7) => Enumerable.Repeat(fill, length).ToArray();
+    /// <summary>A file that starts like a JPEG (the API checks the first bytes on confirm) and is padded to <paramref name="length"/>.</summary>
+    public static byte[] Bytes(int length, byte fill = 7) => WithStart([0xFF, 0xD8, 0xFF], length, fill);
+
+    /// <summary>A file that starts like the audio type (webm, ogg or mp4; parameters such as codecs are ignored) and is padded to <paramref name="length"/>.</summary>
+    public static byte[] AudioBytes(string contentType, int length, byte fill = 7) =>
+        contentType.Split(';')[0].Trim().ToLowerInvariant() switch
+        {
+            "audio/webm" => WithStart([0x1A, 0x45, 0xDF, 0xA3], length, fill),
+            "audio/ogg" => WithStart("OggS"u8.ToArray(), length, fill),
+            "audio/mp4" => WithStart([0, 0, 0, 0x20, .. "ftypM4A "u8.ToArray()], length, fill),
+            _ => Bytes(length, fill),
+        };
+
+    /// <summary>What a well-behaved browser would send for this type.</summary>
+    public static byte[] ValidBytes(string contentType, int length = 1500) =>
+        contentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase) ? AudioBytes(contentType, length) : Bytes(length);
+
+    private static byte[] WithStart(byte[] start, int length, byte fill)
+    {
+        var bytes = new byte[Math.Max(length, start.Length)];
+        Array.Fill(bytes, fill);
+        start.CopyTo(bytes, 0);
+        return bytes;
+    }
 
     public Task<HttpResponseMessage> RequestUploadAsync(
         CookieClient client,
@@ -59,7 +82,7 @@ internal sealed class EvidenceClient(QuestRequestApiFixture fixture)
         string contentType = "image/jpeg",
         byte[]? bytes = null)
     {
-        bytes ??= Bytes(1500);
+        bytes ??= ValidBytes(contentType);
         var requested = await RequestUploadAsync(client, assignmentId, missionKey, kind, contentType, bytes.Length);
         Assert.Equal(HttpStatusCode.Created, requested.StatusCode);
         var upload = await CookieClient.ReadAsync(requested);

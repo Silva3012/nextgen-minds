@@ -1,7 +1,12 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Insights;
+using NextGenMinds.Api.Modules.Insights.Model;
 using NextGenMinds.Api.Modules.Quests.Generation;
+using NextGenMinds.Api.Modules.Quests.Model;
 using NextGenMinds.Api.Modules.Quests.Validation;
+using NextGenMinds.Api.Shared.Ai;
+using NextGenMinds.Api.Shared.Outcomes;
 using NextGenMinds.Api.Shared.Persistence;
 
 namespace NextGenMinds.Api.Modules.Quests.Requests;
@@ -15,6 +20,8 @@ namespace NextGenMinds.Api.Modules.Quests.Requests;
 public sealed partial class QuestRequestProcessor(
     AppDbContext db,
     IQuestGenerationPipeline pipeline,
+    IUsageEvents usageEvents,
+    IQuestCostReporter costReporter,
     TimeProvider timeProvider,
     ILogger<QuestRequestProcessor> logger)
 {
@@ -33,7 +40,13 @@ public sealed partial class QuestRequestProcessor(
         record.UpdatedAt = timeProvider.GetUtcNow();
         await db.SaveChangesAsync(cancellationToken);
 
-        var result = await pipeline.GenerateAsync(ToPipelineRequest(record), cancellationToken);
+        // The AI calls of this request (retries and safety review included) are logged against its id, so the cost adds up.
+        Result<Quest, QuestGenerationFailure> result;
+        using (AiCallCorrelation.ForQuestRequest(record.Id))
+        {
+            result = await pipeline.GenerateAsync(ToPipelineRequest(record), cancellationToken);
+        }
+
         if (cancellationToken.IsCancellationRequested)
         {
             // The app is stopping. Leave it Generating: the next start puts it back in the queue.
@@ -59,17 +72,22 @@ public sealed partial class QuestRequestProcessor(
             db.StoredQuests.Add(quest);
             record.Status = QuestRequestStatus.Ready;
             record.QuestId = quest.Id;
+            record.UpdatedAt = now;
+
+            // Saves the Quest, the request's new status and the event together (see IUsageEvents).
+            await usageEvents.RecordAsync(UsageEventKind.QuestGenerated, record.FamilyId, record.ChildId, quest.Id, cancellationToken);
             LogReady(record.Id);
+            await costReporter.ReportAsync(record.Id, quest.Id, cancellationToken);
         }
         else
         {
             record.Status = QuestRequestStatus.Failed;
             record.FailureCode = result.Error.Code;
+            record.UpdatedAt = now;
+            await db.SaveChangesAsync(cancellationToken);
             LogFailed(record.Id, result.Error.Code);
+            await costReporter.ReportAsync(record.Id, null, cancellationToken);
         }
-
-        record.UpdatedAt = now;
-        await db.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>Marks a request Failed after an unexpected error, unless it already finished.</summary>

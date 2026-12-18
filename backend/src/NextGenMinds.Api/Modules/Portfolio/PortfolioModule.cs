@@ -23,6 +23,13 @@ public static class PortfolioModule
         services.AddSingleton<ReflectionScreen>();
         services.AddSingleton<EvidenceValidator>();
         services.AddScoped<EvidenceService>();
+
+        services.AddOptions<UploadCleanupOptions>()
+            .Bind(configuration.GetSection(UploadCleanupOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddScoped<PendingUploadCleanup>();
+        services.AddHostedService<PendingUploadSweeper>();
         services.AddScoped<ReflectionService>();
         // Missions owns this abstraction (the Finish rule); Portfolio answers it.
         services.AddScoped<IMissionEvidence, EvidenceFinishCheck>();
@@ -38,6 +45,7 @@ public static class PortfolioModule
         services.AddScoped<PortfolioLoader>();
         services.AddScoped<PortfolioService>();
         services.AddScoped<PortfolioPdfService>();
+        services.AddSingleton<PdfRenderGate>();
         return services;
     }
 }

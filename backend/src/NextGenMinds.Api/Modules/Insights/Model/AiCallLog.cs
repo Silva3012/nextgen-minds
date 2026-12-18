@@ -26,5 +26,11 @@ public sealed class AiCallLog
     /// <summary>Stable codes of the rules a rejected draft broke. Empty for every other call.</summary>
     public string[] RejectionCodes { get; init; } = [];
 
+    /// <summary>
+    /// The Quest request this call was made for, so a Quest's cost is the sum of its calls. Only an id (it belongs to the Quests
+    /// module); null for calls outside a request.
+    /// </summary>
+    public Guid? QuestRequestId { get; init; }
+
     public DateTimeOffset CreatedAt { get; init; }
 }

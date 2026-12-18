@@ -352,6 +352,30 @@ public sealed class QuestLibraryEndpointTests(QuestRequestApiFixture fixture) : 
     }
 
     [Fact]
+    public async Task Use_TheFamilyIsAtItsDailyCap_Returns429FamilyDailyLimitReachedAndMakesNoCopy()
+    {
+        var owner = await _fixture.NewChildAsync();
+        var libraryId = await ApprovedQuestAsync(owner, ["football"]);
+        var first = await _fixture.NewChildAsync("Ayanda");
+        var second = await _fixture.SiblingAsync(first, "Bongi");
+        var third = await _fixture.SiblingAsync(first, "Cebo");
+        for (var i = 0; i < 5; i++)
+        {
+            await first.Client.PostAsync("/quest-requests", QuestRequestApiFixture.ValidBody(["space"]));
+            await second.Client.PostAsync("/quest-requests", QuestRequestApiFixture.ValidBody(["space"]));
+        }
+
+        var response = await UseAsync(third, libraryId);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+        var body = await CookieClient.ReadAsync(response);
+        Assert.Equal("family_daily_limit_reached", body.GetProperty("code").GetString());
+        Assert.Equal(
+            0L,
+            await _fixture.ScalarAsync<long>($"""SELECT COUNT(*) FROM quests."Quests" WHERE "ChildId" = '{third.ChildId}' AND "LibrarySourceQuestId" IS NOT NULL"""));
+    }
+
+    [Fact]
     public async Task Use_MonthlyCostCapReached_StillWorks()
     {
         var owner = await _fixture.NewChildAsync();

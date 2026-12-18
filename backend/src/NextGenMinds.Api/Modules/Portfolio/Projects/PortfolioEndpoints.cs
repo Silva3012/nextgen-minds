@@ -1,6 +1,7 @@
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Portfolio.Pdf;
 using NextGenMinds.Api.Modules.Portfolio.Progress;
+using NextGenMinds.Api.Shared.RateLimiting;
 
 namespace NextGenMinds.Api.Modules.Portfolio.Projects;
 
@@ -32,9 +33,12 @@ public static class PortfolioEndpoints
             })
             .WithTags("Portfolio")
             .RequireAuthorization(AuthPolicies.Child)
+            .RequireRateLimiting(RateLimitPolicies.PdfDownloads)
+            .AddEndpointFilter<PdfRenderFilter>()
             .WithName("GetMyPortfolioPdf")
             .Produces<byte[]>(StatusCodes.Status200OK, _pdf)
-            .Produces(StatusCodes.Status401Unauthorized);
+            .Produces(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         app.MapGet("/parent/children/{childId:guid}/portfolio.pdf", async (Guid childId, PortfolioPdfService service, HttpContext http, CancellationToken cancellationToken) =>
             {
@@ -48,11 +52,14 @@ public static class PortfolioEndpoints
             })
             .WithTags("Portfolio")
             .RequireAuthorization(AuthPolicies.Adult)
+            .RequireRateLimiting(RateLimitPolicies.PdfDownloads)
+            .AddEndpointFilter<PdfRenderFilter>()
             .WithName("GetChildPortfolioPdf")
             .Produces<byte[]>(StatusCodes.Status200OK, _pdf)
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         return app;
     }

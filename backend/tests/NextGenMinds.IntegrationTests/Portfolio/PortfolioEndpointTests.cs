@@ -199,7 +199,7 @@ public sealed class PortfolioEndpointTests(QuestRequestApiFixture fixture) : ICl
         var child = await _fixture.NewChildAsync();
         var (_, assignmentId) = await _fixture.NewAssignmentAsync(child);
         var key = (await MissionKeysAsync(child.Client, assignmentId))[0];
-        await _evidence.AddAsync(child.Client, assignmentId, key, "Audio", "audio/webm", EvidenceClient.Bytes(1200));
+        await _evidence.AddAsync(child.Client, assignmentId, key, "Audio", "audio/webm", EvidenceClient.AudioBytes("audio/webm", 1200));
 
         var response = await child.Client.GetAsync("/me/portfolio.pdf");
 

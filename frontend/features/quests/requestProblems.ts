@@ -1,4 +1,8 @@
-import { fieldCode, problemCode } from "@/features/families/problems";
+import {
+    fieldCode,
+    problemCode,
+    slowDownMessage,
+} from "@/features/families/problems";
 
 export type RequestField = "interests" | "noticed" | "time";
 
@@ -22,9 +26,14 @@ const fieldCodeMessages: Record<string, string> = {
     minutes_out_of_range: "Choose between 15 and 90 minutes.",
 };
 
-const limitFallbacks: Record<string, string> = {
-    daily_limit_reached:
-        "That's all the new projects for today. Come back tomorrow!",
+export const dailyLimitMessage =
+    "That's all the new projects for today. Come back tomorrow!";
+
+/** Friendly text per 429 code, used when the server sends no title. */
+const limitMessages: Record<string, string> = {
+    daily_limit_reached: dailyLimitMessage,
+    family_daily_limit_reached: dailyLimitMessage,
+    too_many_requests: slowDownMessage,
     monthly_cap_reached:
         "We can't make new projects right now. Please try again later.",
 };
@@ -51,6 +60,14 @@ function record(value: unknown): Record<string, unknown> | undefined {
         : undefined;
 }
 
+/** Kind text for a 429 body: the server's own title (already kind), then our text for the code, then the daily-limit text. */
+export function toLimitMessage(body: unknown): string {
+    const title = record(body)?.title;
+    if (typeof title === "string" && title.trim().length > 0) return title;
+    const code = problemCode(body);
+    return (code ? limitMessages[code] : undefined) ?? dailyLimitMessage;
+}
+
 /** Turns a failed "new project" response into kind messages the form can show. */
 export function toQuestRequestError(
     status: number,
@@ -58,16 +75,7 @@ export function toQuestRequestError(
 ): QuestRequestError {
     if (status === 401) return { kind: "signed_out" };
 
-    if (status === 429) {
-        const code = problemCode(body);
-        const title = record(body)?.title;
-        const message =
-            typeof title === "string" && title.trim().length > 0
-                ? title
-                : ((code ? limitFallbacks[code] : undefined) ??
-                  limitFallbacks.daily_limit_reached);
-        return { kind: "limit", message };
-    }
+    if (status === 429) return { kind: "limit", message: toLimitMessage(body) };
 
     if (status === 400) {
         const fields: Partial<Record<RequestField, string>> = {};

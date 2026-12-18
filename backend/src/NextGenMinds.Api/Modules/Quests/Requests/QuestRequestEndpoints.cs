@@ -1,5 +1,6 @@
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Shared.Http;
+using NextGenMinds.Api.Shared.RateLimiting;
 
 namespace NextGenMinds.Api.Modules.Quests.Requests;
 
@@ -19,20 +20,11 @@ public static class QuestRequestEndpoints
                     return Results.Accepted($"/quest-requests/{result.Value}", new QuestRequestCreated(result.Value));
                 }
 
-                return result.Error.Kind switch
-                {
-                    QuestRequestFailureKind.DailyLimit => Problem(
-                        StatusCodes.Status429TooManyRequests,
-                        "That's all the new projects for today. Come back tomorrow!",
-                        QuestRequestErrorCodes.DailyLimitReached),
-                    QuestRequestFailureKind.MonthlyCap => Problem(
-                        StatusCodes.Status429TooManyRequests,
-                        "We can't make new projects right now. Please try again next month.",
-                        QuestRequestErrorCodes.MonthlyCapReached),
-                    QuestRequestFailureKind.NoChild => Results.Unauthorized(),
-                    _ => ValidationProblems.Create(result.Error.FieldErrors, result.Error.FieldCodes),
-                };
+                return QuestLimitProblems.For(result.Error.Kind) ?? (result.Error.Kind == QuestRequestFailureKind.NoChild
+                    ? Results.Unauthorized()
+                    : ValidationProblems.Create(result.Error.FieldErrors, result.Error.FieldCodes));
             })
+            .RequireRateLimiting(RateLimitPolicies.QuestRequests)
             .WithName("CreateQuestRequest")
             .Produces<QuestRequestCreated>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()

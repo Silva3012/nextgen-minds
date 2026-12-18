@@ -296,6 +296,9 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
+                    b.Property<Guid?>("QuestRequestId")
+                        .HasColumnType("uuid");
+
                     b.PrimitiveCollection<string[]>("RejectionCodes")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -304,7 +307,41 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
 
                     b.HasIndex("CreatedAt");
 
+                    b.HasIndex("QuestRequestId");
+
                     b.ToTable("AiCallLogs", "insights");
+                });
+
+            modelBuilder.Entity("NextGenMinds.Api.Modules.Insights.Model.UsageEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ChildId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("SubjectId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FamilyId", "OccurredAt");
+
+                    b.HasIndex("Kind", "OccurredAt");
+
+                    b.ToTable("UsageEvents", "insights");
                 });
 
             modelBuilder.Entity("NextGenMinds.Api.Modules.Missions.Model.MissionProgress", b =>
@@ -535,7 +572,8 @@ namespace NextGenMinds.Api.Shared.Persistence.Migrations
                     b.HasIndex("RatedQuestId");
 
                     b.HasIndex("FamilyId", "QuestId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("IX_QuestRatings_FamilyId_QuestId");
 
                     b.ToTable("QuestRatings", "quests", t =>
                         {

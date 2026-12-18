@@ -11,6 +11,9 @@ public static class InsightsModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IAiCallLogger, DbAiCallLogger>();
         services.AddScoped<IAiSpendReader, AiSpendReader>();
+        services.AddSingleton<UsageMetrics>();
+        services.AddScoped<IUsageEvents, DbUsageEvents>();
+        services.AddScoped<IQuestCostReporter, QuestCostReporter>();
         return services;
     }
 }

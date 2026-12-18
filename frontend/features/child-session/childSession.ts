@@ -1,8 +1,13 @@
-import { problemCode } from "@/features/families/problems";
+import {
+    isTooManyRequests,
+    problemCode,
+    slowDownMessage,
+} from "@/features/families/problems";
 
 export type ChildLoginError =
     | { kind: "wrong_pin"; attemptsLeft: number | undefined }
     | { kind: "pin_locked" }
+    | { kind: "too_many_requests" }
     | { kind: "child_not_found" }
     | { kind: "signed_out" }
     | { kind: "unknown" };
@@ -21,6 +26,7 @@ export function toChildLoginError(
     body: unknown,
 ): ChildLoginError {
     const code = problemCode(body);
+    if (isTooManyRequests(status, body)) return { kind: "too_many_requests" };
     if (status === 423 || code === "pin_locked") return { kind: "pin_locked" };
     if (code === "wrong_pin")
         return { kind: "wrong_pin", attemptsLeft: attemptsLeftOf(body) };
@@ -39,6 +45,8 @@ export function childLoginMessage(error: ChildLoginError): string {
             return `That PIN is not right. ${error.attemptsLeft} ${error.attemptsLeft === 1 ? "try" : "tries"} left.`;
         case "pin_locked":
             return "Too many tries. Take a break and try again in 10 minutes.";
+        case "too_many_requests":
+            return slowDownMessage;
         case "child_not_found":
             return "We can't find that builder. Ask a grown-up to check.";
         case "signed_out":

@@ -44,6 +44,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
 
     public DbSet<AiCallLog> AiCallLogs => Set<AiCallLog>();
 
+    public DbSet<UsageEvent> UsageEvents => Set<UsageEvent>();
+
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     /// <inheritdoc />

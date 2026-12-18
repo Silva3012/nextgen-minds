@@ -10,6 +10,9 @@ internal sealed class CookieClient(HttpClient inner) : IDisposable
 
     public IReadOnlyDictionary<string, string> Cookies => _cookies;
 
+    /// <summary>Headers sent with every request, for example <c>X-Forwarded-For</c>.</summary>
+    public Dictionary<string, string> Headers { get; } = [];
+
     public Task<HttpResponseMessage> GetAsync(string url) => SendAsync(HttpMethod.Get, url, null);
 
     public Task<HttpResponseMessage> DeleteAsync(string url) => SendAsync(HttpMethod.Delete, url, null);
@@ -21,6 +24,11 @@ internal sealed class CookieClient(HttpClient inner) : IDisposable
     public async Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, object? body)
     {
         using var request = new HttpRequestMessage(method, url);
+        foreach (var (name, value) in Headers)
+        {
+            request.Headers.Add(name, value);
+        }
+
         if (_cookies.Count > 0)
         {
             request.Headers.Add("Cookie", string.Join("; ", _cookies.Select(pair => $"{pair.Key}={pair.Value}")));

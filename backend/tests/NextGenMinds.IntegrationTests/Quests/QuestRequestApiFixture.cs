@@ -14,7 +14,7 @@ using Testcontainers.PostgreSql;
 namespace NextGenMinds.IntegrationTests.Quests;
 
 /// <summary>One PostgreSQL container, one Azurite container and API for Quest request and mission tests, with a movable clock, a scripted generator and captured logs.</summary>
-public sealed class QuestRequestApiFixture : IAsyncLifetime
+public class QuestRequestApiFixture : IAsyncLifetime
 {
     private const string _pin = "2486";
 
@@ -36,12 +36,26 @@ public sealed class QuestRequestApiFixture : IAsyncLifetime
 
     internal IServiceProvider Services => _factory.Services;
 
+    /// <summary>Extra configuration for the API (for example low rate limits). Empty here; a derived fixture overrides it.</summary>
+    protected virtual IReadOnlyDictionary<string, string> Settings { get; } = new Dictionary<string, string>();
+
+    /// <summary>
+    /// Sent as <c>X-Forwarded-For</c> by every client this fixture creates, when set. With <c>Proxy:TrustForwardedFor</c> on, it
+    /// gives a test its own client address, so rate-limit tests do not eat each other's allowance.
+    /// </summary>
+    internal string? ClientAddress { get; set; }
+
     public async Task InitializeAsync()
     {
         await Task.WhenAll(_postgres.StartAsync(), _azurite.InitializeAsync());
         _factory = AuthTestFactory.Create(ConnectionString).WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:Blob", _azurite.ConnectionString);
+            foreach (var (key, value) in Settings)
+            {
+                builder.UseSetting(key, value);
+            }
+
             builder.ConfigureServices(services =>
             {
                 services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
@@ -59,8 +73,16 @@ public sealed class QuestRequestApiFixture : IAsyncLifetime
         await _azurite.DisposeAsync();
     }
 
-    internal CookieClient CreateClient() =>
-        new(_factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false }));
+    internal CookieClient CreateClient()
+    {
+        var client = new CookieClient(_factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false }));
+        if (ClientAddress is { } address)
+        {
+            client.Headers["X-Forwarded-For"] = address;
+        }
+
+        return client;
+    }
 
     /// <summary>A parent who has just signed up (adult cookie only).</summary>
     internal async Task<(CookieClient Client, string Email, string Password)> SignUpParentAsync()

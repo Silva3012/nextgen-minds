@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
     fieldCode,
+    signInMessages,
+    slowDownMessage,
     problemCode,
     toAdultLock,
     toSignInError,
@@ -106,5 +108,19 @@ describe("toAdultLock", () => {
         expect(toAdultLock(403, { code: "other" })).toBeUndefined();
         expect(toAdultLock(403, undefined)).toBeUndefined();
         expect(toAdultLock(401, { code: "kid_mode_on" })).toBeUndefined();
+    });
+});
+
+describe("too_many_requests", () => {
+    const body = { code: "too_many_requests" };
+    it("is a slow-down message on sign-in, apart from the lockout", () => {
+        expect(toSignInError(429, body)).toBe("too_many_requests");
+        expect(signInMessages.too_many_requests).toBe(slowDownMessage);
+        expect(signInMessages.too_many_requests).not.toBe(
+            signInMessages.locked_out,
+        );
+    });
+    it("is a form message on sign-up", () => {
+        expect(toSignUpErrors(429, body).form).toBe(slowDownMessage);
     });
 });
