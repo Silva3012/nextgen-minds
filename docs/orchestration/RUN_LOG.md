@@ -98,3 +98,7 @@ Entry format:
 - 2026-12-15 13:57 — S4.3 — merged into develop (PR #31) — [S4.3](../slices/s4.3-my-projects-pdf/run-log.md)
 - 2026-12-15 14:05 — S4.4 — slice started — [S4.4](../slices/s4.4-parent-rating/run-log.md)
 - 2026-12-15 14:32 — S4.4 — reviewed (APPROVE after one fix), PR opened — [S4.4](../slices/s4.4-parent-rating/run-log.md)
+- 2026-12-15 22:24 — S4.4 — merged into develop (PR #32); end-of-M4 check green (805 unit, 369 integration, 198 Vitest, 15 e2e)
+- 2026-12-18 11:34 — M4 — signed off by Ntsika after testing on staging
+- 2026-12-18 11:35 — M5 — plan approved (production environment included)
+- 2026-12-18 11:45 — S5.1 — slice started — [S5.1](../slices/s5.1-usage-limits/run-log.md)

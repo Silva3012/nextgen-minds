@@ -2,13 +2,13 @@
 
 Updated by the Orchestrator after every step. Read this first in every new session.
 
-**Current milestone:** M4 — Portfolio and progress
-**Milestone plan approved:** yes (2026-12-15)
-**Slice in flight:** S4.4
-**Last updated:** 2026-12-15 by Orchestrator
+**Current milestone:** M5 — Harden and launch the pilot
+**Milestone plan approved:** yes (2026-12-18)
+**Slice in flight:** S5.1
+**Last updated:** 2026-12-18 by Orchestrator
 
 ## Next action
-S4.4 PR open (last M4 slice); waiting on CI and Ntsika's merge. Then end-of-M4 check and sign-off. Ntsika to check a PDF download on staging (S4.3).
+S5.1 in progress. Waiting on Ntsika's card for the Azure Monitor package.
 
 ## Slices
 
@@ -40,9 +40,12 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S4.1 | Home dashboard | BE · FE | M3 | done | — (folded) | | | Ntsika 2026-12-15: skipped; most built in S3.1, levels card in S4.2, portfolio link in S4.3 |
 | S4.2 | Skills and badges | BE · FE | M3 | done | `feature/s4.2-skills-badges` | [#30](https://github.com/Silva3012/nextgen-minds/pull/30) | [s4.2-skills-badges](../slices/s4.2-skills-badges/) | D-029 |
 | S4.3 | My projects and PDF export | BE · FE | S4.2 | done | `feature/s4.3-my-projects-pdf` | [#31](https://github.com/Silva3012/nextgen-minds/pull/31) | [s4.3-my-projects-pdf](../slices/s4.3-my-projects-pdf/) | Design screen 8; QuestPDF approved |
-| S4.4 | Parent rates a Quest | BE · FE | M3 | pr-open | `feature/s4.4-parent-rating` | | [s4.4-parent-rating](../slices/s4.4-parent-rating/) | |
+| S4.4 | Parent rates a Quest | BE · FE | M3 | done | `feature/s4.4-parent-rating` | [#32](https://github.com/Silva3012/nextgen-minds/pull/32) | [s4.4-parent-rating](../slices/s4.4-parent-rating/) | |
+| S5.1 | Usage, costs and limits | BE · FE | M4 | backend | `feature/s5.1-usage-limits` | | [s5.1-usage-limits](../slices/s5.1-usage-limits/) | D-030; Azure Monitor package pending |
+| S5.2 | Privacy export and delete | BE · FE | S5.1 | todo | | | | Notice text from Ntsika |
+| S5.3 | Launch readiness | BE · FE · infra | S5.2 | todo | | | | Production env approved 2026-12-18 |
 
-(Slices for M5 are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
+(All slices are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 
 ## Blockers
 - None.
@@ -50,11 +53,13 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 ## Decisions pending (Proposed)
 - None.
 
-## Milestone exit check (M4)
+## Milestone exit check (M5 — pilot launch checklist in IMPLEMENTATION_PLAN.md)
 - [ ] All slices `done` (PRs merged into `develop`)
-- [ ] A finished Quest shows evidence from all four pillars and a stamp; PDF downloads (staging)
+- [ ] Pilot launch checklist items all ticked
 - [ ] CI green; staging deployment healthy
-- [ ] Ntsika sign-off → tag `m4-done` on `develop`
+- [ ] Ntsika sign-off → tag `m5-done`; first production release from `main`
+
+M4 closed 2026-12-18: S4.2–S4.4 merged (PRs 30–32; S4.1 folded), Ntsika tested on staging and signed off.
 
 M3 closed 2026-12-15: S3.1–S3.3 merged (PRs 27–29), eval 19/20 = 95%, Ntsika checked staging on a phone and signed off.
 M2 closed 2026-12-14: S2.1–S2.4 merged (PRs 23–26), Ntsika signed off.
