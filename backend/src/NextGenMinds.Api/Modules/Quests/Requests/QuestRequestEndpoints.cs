@@ -1,5 +1,6 @@
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Shared.Http;
+using NextGenMinds.Api.Shared.RateLimiting;
 
 namespace NextGenMinds.Api.Modules.Quests.Requests;
 
@@ -23,6 +24,7 @@ public static class QuestRequestEndpoints
                     ? Results.Unauthorized()
                     : ValidationProblems.Create(result.Error.FieldErrors, result.Error.FieldCodes));
             })
+            .RequireRateLimiting(RateLimitPolicies.QuestRequests)
             .WithName("CreateQuestRequest")
             .Produces<QuestRequestCreated>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()

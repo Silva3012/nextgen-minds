@@ -1,6 +1,7 @@
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Shared.Http;
+using NextGenMinds.Api.Shared.RateLimiting;
 
 namespace NextGenMinds.Api.Modules.Quests.Review;
 
@@ -40,6 +41,7 @@ public static class QuestEndpoints
                     ? Results.Accepted($"/quest-requests/{result.Value}", new QuestRequestCreated(result.Value))
                     : Failed(result.Error);
             })
+            .RequireRateLimiting(RateLimitPolicies.QuestRequests)
             .WithName("RegenerateQuest")
             .Produces<QuestRequestCreated>(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()

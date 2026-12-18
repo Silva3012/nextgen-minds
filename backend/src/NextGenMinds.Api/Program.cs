@@ -17,6 +17,7 @@ using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Shared.Health;
 using NextGenMinds.Api.Shared.Persistence;
+using NextGenMinds.Api.Shared.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,8 @@ builder.Services.AddDbContext<AppDbContext>((sp, options) =>
 builder.Services.AddOptions<DatabaseOptions>()
     .Bind(builder.Configuration.GetSection(DatabaseOptions.SectionName))
     .ValidateOnStart();
+builder.Services.AddForwardedClientIp(builder.Configuration);
+builder.Services.AddApiRateLimiting(builder.Configuration);
 builder.Services.AddScoped<IDatabaseProbe, DatabaseProbe>();
 builder.Services.AddScoped<HealthService>();
 // The database logger goes first: AddAnthropicAi keeps a logger that is already registered.
@@ -42,7 +45,11 @@ var app = builder.Build();
 
 await app.MigrateDatabaseIfEnabledAsync();
 
+// First: everything after it (rate limits, logs) should see the client's address, not the ingress's.
+app.UseForwardedClientIp();
 app.UseExceptionHandler();
+// Before authentication, so a flood of bad sign-ins is refused cheaply.
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
