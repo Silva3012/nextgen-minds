@@ -21,6 +21,18 @@ public static class InsightsModelConfiguration
             log.Property(l => l.RejectionCodes).HasColumnType("text[]");
             // The monthly cost total reads by time.
             log.HasIndex(l => l.CreatedAt);
+            // A Quest's cost adds up the calls of its request. No foreign key: the request belongs to another module.
+            log.HasIndex(l => l.QuestRequestId);
+        });
+
+        modelBuilder.Entity<UsageEvent>(usage =>
+        {
+            usage.ToTable("UsageEvents", Schema);
+            usage.HasKey(e => e.Id);
+            usage.Property(e => e.Kind).HasConversion<string>().HasMaxLength(30);
+            // No foreign keys: the ids belong to other modules. Pilot numbers count by kind over time, and by family.
+            usage.HasIndex(e => new { e.Kind, e.OccurredAt });
+            usage.HasIndex(e => new { e.FamilyId, e.OccurredAt });
         });
 
         return modelBuilder;

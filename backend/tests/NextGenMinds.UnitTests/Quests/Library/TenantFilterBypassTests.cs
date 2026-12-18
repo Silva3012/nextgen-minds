@@ -3,9 +3,11 @@ namespace NextGenMinds.UnitTests.Quests.Library;
 /// <summary>D-025: the cross-family read lives in QuestLibrary only. Any other bypass of the tenant filter is a deliberate, listed exception.</summary>
 public sealed class TenantFilterBypassTests
 {
-    // Background generation runs with no signed-in user, so it must look a request up by id.
+    // Background work runs with no signed-in user: generation looks a request up by id, and the upload sweeper reads every
+    // family's stale Pending evidence.
     private static readonly string[] _allowed =
     [
+        "Modules/Portfolio/Evidence/PendingUploadCleanup.cs",
         "Modules/Quests/Library/QuestLibrary.cs",
         "Modules/Quests/Requests/QuestGenerationWorker.cs",
         "Modules/Quests/Requests/QuestRequestProcessor.cs",

@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
+using NextGenMinds.Api.Modules.Insights;
+using NextGenMinds.Api.Modules.Insights.Model;
 using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Validation;
@@ -17,6 +19,7 @@ public sealed partial class ApprovalService(
     QuestParser parser,
     IFamilyChildren children,
     IQuestAssignments assignments,
+    IUsageEvents usageEvents,
     TimeProvider timeProvider,
     ILogger<ApprovalService> logger)
 {
@@ -68,7 +71,7 @@ public sealed partial class ApprovalService(
         var current = await db.StoredQuests
             .AsNoTracking()
             .Where(q => q.Id == questId)
-            .Select(q => new { q.ChildId, q.Status })
+            .Select(q => new { q.FamilyId, q.ChildId, q.Status })
             .FirstOrDefaultAsync(cancellationToken);
         if (current is null)
         {
@@ -94,6 +97,7 @@ public sealed partial class ApprovalService(
         }
 
         await assignments.CreateAsync(questId, current.ChildId, cancellationToken);
+        await usageEvents.RecordAsync(UsageEventKind.QuestApproved, current.FamilyId, current.ChildId, questId, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         LogAnswered(questId, QuestStatus.Approved);
@@ -103,26 +107,32 @@ public sealed partial class ApprovalService(
     /// <summary>AwaitingApproval to Rejected. No assignment.</summary>
     public async Task<Result<Guid, ApprovalFailure>> RejectAsync(Guid questId, CancellationToken cancellationToken)
     {
-        var status = await db.StoredQuests
+        var current = await db.StoredQuests
             .AsNoTracking()
             .Where(q => q.Id == questId)
-            .Select(q => (QuestStatus?)q.Status)
+            .Select(q => new { q.FamilyId, q.ChildId, q.Status })
             .FirstOrDefaultAsync(cancellationToken);
-        if (status is null)
+        if (current is null)
         {
             return Result<Guid, ApprovalFailure>.Failure(ApprovalFailure.NotFound);
         }
 
-        if (!QuestTransitions.CanMove(status.Value, QuestStatus.Rejected))
+        if (!QuestTransitions.CanMove(current.Status, QuestStatus.Rejected))
         {
             return Result<Guid, ApprovalFailure>.Failure(ApprovalFailure.NotAwaitingApproval);
         }
 
+        // The answer and its usage event commit together or not at all.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var moved = await SetStatusAsync(questId, QuestStatus.Rejected, cancellationToken);
         if (moved == 0)
         {
+            await transaction.RollbackAsync(cancellationToken);
             return Result<Guid, ApprovalFailure>.Failure(ApprovalFailure.NotAwaitingApproval);
         }
+
+        await usageEvents.RecordAsync(UsageEventKind.QuestRejected, current.FamilyId, current.ChildId, questId, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         LogAnswered(questId, QuestStatus.Rejected);
         return Result<Guid, ApprovalFailure>.Success(questId);

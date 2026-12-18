@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
+using NextGenMinds.Api.Modules.Insights;
+using NextGenMinds.Api.Modules.Insights.Model;
 using NextGenMinds.Api.Modules.Quests.Persistence;
 using NextGenMinds.Api.Shared.Outcomes;
 using NextGenMinds.Api.Shared.Persistence;
@@ -19,6 +21,7 @@ public sealed partial class QuestRatingService(
     IFinishedProjects finishedProjects,
     IQuestMissions questMissions,
     IFamilyChildren children,
+    IUsageEvents usageEvents,
     TimeProvider timeProvider,
     ILogger<QuestRatingService> logger)
 {
@@ -102,6 +105,7 @@ public sealed partial class QuestRatingService(
         for (var attempt = 0; attempt < 2; attempt++)
         {
             var existing = await db.QuestRatings.FirstOrDefaultAsync(r => r.QuestId == questId, cancellationToken);
+            var isFirstRating = existing is null;
             if (existing is null)
             {
                 db.QuestRatings.Add(new QuestRating
@@ -127,7 +131,16 @@ public sealed partial class QuestRatingService(
 
             try
             {
-                await db.SaveChangesAsync(cancellationToken);
+                if (isFirstRating)
+                {
+                    // Counted once: changing an earlier rating is not a new rating. Saved together with the rating.
+                    await usageEvents.RecordAsync(UsageEventKind.QuestRated, familyId, null, questId, cancellationToken);
+                }
+                else
+                {
+                    await db.SaveChangesAsync(cancellationToken);
+                }
+
                 LogRated(questId, request.Stars);
                 return Result<Guid, RatingFailure>.Success(questId);
             }

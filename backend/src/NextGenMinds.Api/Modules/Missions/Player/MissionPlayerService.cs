@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Insights;
+using NextGenMinds.Api.Modules.Insights.Model;
 using NextGenMinds.Api.Modules.Missions.Model;
 using NextGenMinds.Api.Modules.Quests;
 using NextGenMinds.Api.Shared.Outcomes;
@@ -16,6 +18,7 @@ public sealed partial class MissionPlayerService(
     ICurrentUser currentUser,
     IQuestMissions questMissions,
     IMissionEvidence missionEvidence,
+    IUsageEvents usageEvents,
     TimeProvider timeProvider,
     ILogger<MissionPlayerService> logger)
 {
@@ -162,6 +165,12 @@ public sealed partial class MissionPlayerService(
             """,
             cancellationToken);
 
+        if (inserted == 1)
+        {
+            // Inside the transaction: the event exists exactly when the mission was finished, once (a double tap inserts nothing).
+            await usageEvents.RecordAsync(UsageEventKind.MissionFinished, assignment.FamilyId, childId, assignmentId, cancellationToken);
+        }
+
         if (inserted == 1 && finished.Count + 1 == keys.Count)
         {
             await db.QuestAssignments
@@ -171,6 +180,7 @@ public sealed partial class MissionPlayerService(
                         .SetProperty(a => a.Status, AssignmentStatus.Completed)
                         .SetProperty(a => a.CompletedAt, now),
                     cancellationToken);
+            await usageEvents.RecordAsync(UsageEventKind.ProjectFinished, assignment.FamilyId, childId, assignmentId, cancellationToken);
             LogCompleted(assignmentId);
         }
 
