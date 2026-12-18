@@ -9,6 +9,9 @@ param postgresHost string
 param postgresDatabase string
 param postgresAdminLogin string
 
+@description('Application Insights connection string. It only says where to send telemetry (Microsoft documents it as not secret), so it is a plain env var, not a secret.')
+param appInsightsConnectionString string
+
 @description('Storage account that holds the evidence container. The API gets its connection string (with the account key) as a secret.')
 param storageAccountName string
 
@@ -112,6 +115,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
             // Staging always uses the real generator; "Fake" is refused outside Development.
             { name: 'Ai__Provider', value: 'Anthropic' }
             { name: 'Ai__Anthropic__ApiKey', secretRef: 'anthropic-api-key' }
+            { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsightsConnectionString }
             { name: 'QuestLimits__MonthlyCostCapUsd', value: string(questMonthlyCostCapUsd) }
           ]
         }

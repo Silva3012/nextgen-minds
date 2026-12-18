@@ -1,3 +1,4 @@
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Families.Children;
@@ -18,6 +19,7 @@ using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Shared.Health;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.RateLimiting;
+using OpenTelemetry.Metrics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +42,15 @@ builder.Services.AddMissionsModule();
 builder.Services.AddPortfolioModule(builder.Configuration);
 builder.Services.AddQuestsModule(builder.Configuration);
 builder.Services.AddQuestRequests(builder.Configuration);
+
+// Application Insights only where Azure supplies a connection string; local runs, CI and tests send nothing.
+// Request telemetry holds paths and status codes; query strings are redacted by the instrumentation, and we log no names, PINs or tokens.
+if (!string.IsNullOrWhiteSpace(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.Services.AddOpenTelemetry()
+        .UseAzureMonitor()
+        .WithMetrics(metrics => metrics.AddMeter(UsageMetrics.MeterName));
+}
 
 var app = builder.Build();
 
