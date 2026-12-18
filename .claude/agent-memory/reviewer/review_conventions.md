@@ -73,3 +73,10 @@ S4.4 additions (2026-12-15):
 - QuestLibrary now LEFT JOINs a grouped `QuestRatings.IgnoreQueryFilters()` average (same allow-listed file). Only RatedQuestId + avg leave the subquery.
 - Flagged BLOCKING: hand-written view type mirroring a DTO (`RatableProject` in ratingsView.ts) — fix shape `Omit<Dto,"stars"> & { stars: Stars | null }`. Other features convert `number | string` at render instead.
 - Unique-violation catch without `ConstraintName` (QuestRatingService) flagged non-blocking (only other unique is a random-Guid PK); precedent files: ChildrenService, QuestLibraryService, CheckWorkService.
+
+S5.1 additions (2026-12-18):
+- Usage events: `IUsageEvents.RecordAsync` (Insights) calls SaveChanges on the caller's request DbContext, inside the caller's transaction where one exists (Approve/Reject, MissionPlayer, Evidence confirm). Accepted shape. Its log line + metric fire before the caller commits (non-blocking).
+- `AiCallCorrelation` (AsyncLocal in Shared/Ai) tags AiCallLogs.QuestRequestId; accepted because AI-facing types (QuestRequest, AiCallRecord) are pinned to hold no ids.
+- Client IP: own middleware `UseForwardedClientIp` (rightmost public XFF entry, `Proxy:TrustForwardedFor` true in base appsettings, false in Development); framework ForwardedHeaders never shipped on develop. Cookies use SecurePolicy.Always outside Dev, so nothing relies on forwarded scheme.
+- Upload sweeper uses an exception *filter list* (DbException, RequestFailedException, ...) and lets other exceptions stop the host — deliberate deviation from the S2.1 worker catch-all; flagged non-blocking.
+- `PendingUploadCleanup.cs` is on the TenantFilterBypassTests allow-list.

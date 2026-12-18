@@ -12,3 +12,5 @@
 **Consequences:** New table and background sweeper; limits live in configuration per environment; families see friendly messages, never raw errors.
 
 [All decisions](README.md)
+
+**Addendum (S5.1 review, 2026-12-18) — background workers:** a `BackgroundService` catches unexpected exceptions at the job/run boundary (logging the exception type and ids only) and keeps its loop alive; only `OperationCanceledException` on shutdown ends it. This is the same kind of boundary as the global HTTP exception handler, so it is the one allowed place for a broad catch in background work. Both the Quest generation worker (S2.1) and the upload sweeper (S5.1) follow it.

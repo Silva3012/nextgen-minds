@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-18 by Orchestrator
 
 ## Next action
-S5.1 in progress. Waiting on Ntsika's card for the Azure Monitor package.
+S5.1 PR open; waiting on CI and Ntsika's merge, then staging checks (separate limits per network, telemetry arriving). Next: S5.2 privacy (needs Ntsika's privacy notice text).
 
 ## Slices
 
@@ -41,7 +41,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S4.2 | Skills and badges | BE · FE | M3 | done | `feature/s4.2-skills-badges` | [#30](https://github.com/Silva3012/nextgen-minds/pull/30) | [s4.2-skills-badges](../slices/s4.2-skills-badges/) | D-029 |
 | S4.3 | My projects and PDF export | BE · FE | S4.2 | done | `feature/s4.3-my-projects-pdf` | [#31](https://github.com/Silva3012/nextgen-minds/pull/31) | [s4.3-my-projects-pdf](../slices/s4.3-my-projects-pdf/) | Design screen 8; QuestPDF approved |
 | S4.4 | Parent rates a Quest | BE · FE | M3 | done | `feature/s4.4-parent-rating` | [#32](https://github.com/Silva3012/nextgen-minds/pull/32) | [s4.4-parent-rating](../slices/s4.4-parent-rating/) | |
-| S5.1 | Usage, costs and limits | BE · FE | M4 | backend | `feature/s5.1-usage-limits` | | [s5.1-usage-limits](../slices/s5.1-usage-limits/) | D-030; Azure Monitor package pending |
+| S5.1 | Usage, costs and limits | BE · FE | M4 | pr-open | `feature/s5.1-usage-limits` | | [s5.1-usage-limits](../slices/s5.1-usage-limits/) | D-030; Azure Monitor package approved |
 | S5.2 | Privacy export and delete | BE · FE | S5.1 | todo | | | | Notice text from Ntsika |
 | S5.3 | Launch readiness | BE · FE · infra | S5.2 | todo | | | | Production env approved 2026-12-18 |
 
