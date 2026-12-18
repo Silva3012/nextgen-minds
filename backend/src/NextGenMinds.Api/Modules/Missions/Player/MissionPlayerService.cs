@@ -173,14 +173,19 @@ public sealed partial class MissionPlayerService(
 
         if (inserted == 1 && finished.Count + 1 == keys.Count)
         {
-            await db.QuestAssignments
+            var completed = await db.QuestAssignments
                 .Where(a => a.Id == assignmentId && a.Status == AssignmentStatus.Active)
                 .ExecuteUpdateAsync(
                     set => set
                         .SetProperty(a => a.Status, AssignmentStatus.Completed)
                         .SetProperty(a => a.CompletedAt, now),
                     cancellationToken);
-            await usageEvents.RecordAsync(UsageEventKind.ProjectFinished, assignment.FamilyId, childId, assignmentId, cancellationToken);
+            if (completed == 1)
+            {
+                // Only the request that actually moved the assignment to Completed records the event.
+                await usageEvents.RecordAsync(UsageEventKind.ProjectFinished, assignment.FamilyId, childId, assignmentId, cancellationToken);
+            }
+
             LogCompleted(assignmentId);
         }
 
