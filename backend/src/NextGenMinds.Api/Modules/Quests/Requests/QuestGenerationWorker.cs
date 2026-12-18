@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NextGenMinds.Api.Modules.Insights;
 using NextGenMinds.Api.Shared.Persistence;
 
 namespace NextGenMinds.Api.Modules.Quests.Requests;
@@ -101,6 +102,7 @@ public sealed partial class QuestGenerationWorker(
             // The one place that must catch everything: a bad job may not stop the worker for the jobs behind it.
             LogJobCrashed(questRequestId, exception);
             await MarkFailedAsync(questRequestId, stoppingToken);
+            await ReportCostAsync(questRequestId, stoppingToken);
         }
     }
 
@@ -111,6 +113,20 @@ public sealed partial class QuestGenerationWorker(
             await using var scope = scopeFactory.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<QuestRequestProcessor>()
                 .MarkUnexpectedFailureAsync(questRequestId, stoppingToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogJobCrashed(questRequestId, exception);
+        }
+    }
+
+    /// <summary>A crashed request may still have made paid AI calls: log what it cost so the number is not lost.</summary>
+    private async Task ReportCostAsync(Guid questRequestId, CancellationToken stoppingToken)
+    {
+        try
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IQuestCostReporter>().ReportAsync(questRequestId, null, stoppingToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
