@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace NextGenMinds.Api.Shared.RateLimiting;
 
 /// <summary>
@@ -15,11 +13,4 @@ public sealed class ForwardedClientIpOptions
     /// <c>infra/modules/apps.bicep</c>). Off for local runs and tests, where there is no proxy and the header would be a client's claim.
     /// </summary>
     public bool TrustForwardedFor { get; init; }
-
-    /// <summary>
-    /// How many proxy hops add an entry to the header, counted from the API's side. The address of the client is the entry that
-    /// many places from the right; every entry to its left is the client's own claim and is ignored.
-    /// </summary>
-    [Range(1, 10)]
-    public int ForwardLimit { get; init; } = 1;
 }

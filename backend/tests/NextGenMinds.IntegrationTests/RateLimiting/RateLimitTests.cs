@@ -17,7 +17,7 @@ public sealed class RateLimitTests(RateLimitApiFixture fixture) : IClassFixture<
     /// <summary>A client address no other test uses, set on every client the fixture makes from now on.</summary>
     private string NewAddress()
     {
-        var address = $"10.20.{Interlocked.Increment(ref _next) / 250}.{Interlocked.Increment(ref _next) % 250}";
+        var address = $"198.51.{Interlocked.Increment(ref _next) / 250}.{Interlocked.Increment(ref _next) % 250}";
         _fixture.ClientAddress = address;
         return address;
     }
@@ -176,11 +176,11 @@ public sealed class RateLimitTests(RateLimitApiFixture fixture) : IClassFixture<
 
         for (var i = 0; i < 3; i++)
         {
-            client.Headers["X-Forwarded-For"] = $"203.0.113.{i + 1}, {address}"; // the left entry is the client's own claim
+            client.Headers["X-Forwarded-For"] = $"203.0.113.{i + 1}, {address}, 10.0.0.{i + 1}"; // the left entry is the client's own claim
             Assert.Equal(HttpStatusCode.Unauthorized, (await BadSignInAsync(client)).StatusCode);
         }
 
-        client.Headers["X-Forwarded-For"] = $"198.51.100.77, {address}";
+        client.Headers["X-Forwarded-For"] = $"203.0.113.77, {address}, 10.0.0.9";
         await AssertTooManyAsync(await BadSignInAsync(client));
     }
 

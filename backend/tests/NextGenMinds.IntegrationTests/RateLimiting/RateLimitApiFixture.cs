@@ -4,7 +4,7 @@ namespace NextGenMinds.IntegrationTests.RateLimiting;
 
 /// <summary>
 /// An API with low request limits (three a minute, two PDFs a minute, one render at a time and no queue) that trusts
-/// <c>X-Forwarded-For</c> with one hop, so each test can have its own client address and the spoofing rule can be tested.
+/// <c>X-Forwarded-For</c> so each test can have its own client address and the spoofing rule can be tested.
 /// </summary>
 public sealed class RateLimitApiFixture : QuestRequestApiFixture
 {
@@ -18,7 +18,6 @@ public sealed class RateLimitApiFixture : QuestRequestApiFixture
         ["RateLimits:MaxConcurrentPdfRenders"] = "1",
         ["RateLimits:PdfRenderQueueLimit"] = "0",
         ["Proxy:TrustForwardedFor"] = "true",
-        ["Proxy:ForwardLimit"] = "1",
     };
 
     protected override IReadOnlyDictionary<string, string> Settings => _settings;
