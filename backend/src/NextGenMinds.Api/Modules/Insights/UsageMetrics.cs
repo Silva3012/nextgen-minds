@@ -4,8 +4,8 @@ using NextGenMinds.Api.Modules.Insights.Model;
 namespace NextGenMinds.Api.Modules.Insights;
 
 /// <summary>
-/// The counters behind the usage events, on one <see cref="Meter"/>. Nothing exports them yet: adding an OpenTelemetry
-/// exporter later is configuration only (<c>AddMeter(UsageMetrics.MeterName)</c>), no change here. Tags are the kind only:
+/// The counters behind the usage events, on one <see cref="Meter"/>. Exported to Application Insights when it is
+/// configured (the meter is added by <c>AddMeter(UsageMetrics.MeterName)</c>); without it they are only counted in process. Tags are the kind only:
 /// never a family or a child, so the series stay few.
 /// </summary>
 public sealed class UsageMetrics : IDisposable

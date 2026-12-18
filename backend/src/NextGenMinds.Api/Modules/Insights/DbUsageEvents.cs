@@ -23,6 +23,7 @@ public sealed partial class DbUsageEvents(
         });
         await db.SaveChangesAsync(cancellationToken);
 
+        // Emitted now, before the caller commits: telemetry may count an event the table lacks if that commit fails (D-030).
         LogUsage(kind, familyId);
         metrics.CountEvent(kind);
     }
