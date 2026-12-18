@@ -1,7 +1,6 @@
-using System.Data.Common;
-using Azure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NextGenMinds.Api.Modules.Portfolio;
 using NextGenMinds.Api.Modules.Portfolio.Evidence;
@@ -64,30 +63,55 @@ public sealed class UploadCleanupTests
     }
 
     [Fact]
-    public void IsExpectedFailure_DatabaseStorageAndNetworkTrouble_IsSurvivable()
+    public async Task Sweeper_AnUnexpectedExceptionInARun_IsLoggedTheLoopKeepsGoingAndStopsOnShutdown()
     {
-        Exception[] survivable =
-        [
-            new TestDbException(),
-            new RequestFailedException("storage is down"),
-            new HttpRequestException("no route"),
-            new IOException("reset"),
-            new TimeoutException(),
-        ];
+        // PendingUploadCleanup is not registered, so every run throws InvalidOperationException: a bug-type failure.
+        var services = new ServiceCollection().BuildServiceProvider();
+        var logger = new CountingLogger();
+        using var sweeper = new PendingUploadSweeper(
+            services.GetRequiredService<IServiceScopeFactory>(),
+            Options.Create(new UploadCleanupOptions()),
+            new FastTimeProvider(),
+            logger);
 
-        Assert.All(survivable, exception => Assert.True(PendingUploadSweeper.IsExpectedFailure(exception, CancellationToken.None)));
+        await sweeper.StartAsync(CancellationToken.None);
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (logger.Warnings < 2 && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(20);
+        }
+
+        Assert.True(logger.Warnings >= 2, "the loop should survive a failing run and try again");
+        Assert.False(sweeper.ExecuteTask!.IsCompleted);
+        await sweeper.StopAsync(CancellationToken.None);
+        Assert.True(sweeper.ExecuteTask.IsCompletedSuccessfully);
     }
 
-    [Fact]
-    public void IsExpectedFailure_ABugOrAStoppingHost_IsNotSwallowed()
+    /// <summary>Fires its timers every 10 ms, whatever period was asked for.</summary>
+    private sealed class FastTimeProvider : TimeProvider
     {
-        using var stopping = new CancellationTokenSource();
-        stopping.Cancel();
-
-        Assert.False(PendingUploadSweeper.IsExpectedFailure(new ArgumentNullException("x"), CancellationToken.None));
-        Assert.False(PendingUploadSweeper.IsExpectedFailure(new InvalidOperationException(), CancellationToken.None));
-        Assert.False(PendingUploadSweeper.IsExpectedFailure(new TestDbException(), stopping.Token));
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            base.CreateTimer(callback, state, TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
     }
 
-    private sealed class TestDbException : DbException;
+    private sealed class CountingLogger : ILogger<PendingUploadSweeper>
+    {
+        private int _warnings;
+
+        public int Warnings => Volatile.Read(ref _warnings);
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning)
+            {
+                Interlocked.Increment(ref _warnings);
+            }
+        }
+    }
+
 }

@@ -1,14 +1,11 @@
-using System.Data.Common;
-using Azure;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace NextGenMinds.Api.Modules.Portfolio.Evidence;
 
 /// <summary>
 /// Every <see cref="UploadCleanupOptions.IntervalMinutes"/> minutes, removes uploads that were started and never finished.
-/// A new DI scope per run. A run that fails on the database or on storage is logged and tried again next time; any other
-/// exception is a bug and is allowed to stop the host, where it is noticed.
+/// A new DI scope per run. A run that fails for any reason is logged (exception type only) and tried again next
+/// interval; the loop stays alive, as in <c>QuestGenerationWorker</c>. Only shutdown ends it.
 /// </summary>
 public sealed partial class PendingUploadSweeper(
     IServiceScopeFactory scopeFactory,
@@ -39,17 +36,18 @@ public sealed partial class PendingUploadSweeper(
             await using var scope = scopeFactory.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<PendingUploadCleanup>().RunAsync(stoppingToken);
         }
-        catch (Exception exception) when (IsExpectedFailure(exception, stoppingToken))
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            LogSweepFailed(exception);
+            throw; // Stopping: ExecuteAsync ends the loop.
+        }
+        catch (Exception exception)
+        {
+            // The job boundary of a background worker, the same kind of boundary as the global exception handler: a bad sweep
+            // may not stop the host. Log the type only, never the message (it may carry connection strings or file names).
+            LogSweepFailed(exception.GetType().Name);
         }
     }
 
-    /// <summary>Database, storage and network trouble: the next sweep may well work. Stopping is not a failure.</summary>
-    internal static bool IsExpectedFailure(Exception exception, CancellationToken stoppingToken) =>
-        !stoppingToken.IsCancellationRequested
-        && exception is DbException or DbUpdateException or RequestFailedException or HttpRequestException or IOException or TimeoutException;
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Upload sweep failed; it will run again in the next interval")]
-    private partial void LogSweepFailed(Exception exception);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Upload sweep failed ({ExceptionType}); it will run again in the next interval")]
+    private partial void LogSweepFailed(string exceptionType);
 }
