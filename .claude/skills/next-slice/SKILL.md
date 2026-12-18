@@ -13,7 +13,10 @@ events (slice started, PR opened, decision raised), and update `RUN_STATE.md` af
    dependencies are merged into `develop` and whose decisions are Accepted. If none, report why and STOP.
 4. Create the branch: `git fetch origin && git checkout -b feature/<slice-id>-<short-name> origin/develop`. Create the
    slice folder `docs/slices/<slice-id>-<short-name>/` with `brief.md` and `run-log.md` from `docs/slices/_templates/`,
-   write the brief, link the folder in `RUN_STATE.md`, and commit: `docs: add the <slice-id> brief`.
+   write the brief and any decision file it needs, then **STOP: show Ntsika the brief and the decision text (links plus a
+   short summary) and wait for his explicit OK.** His answers on a decision card are not approval of the wording. Only
+   after the OK (and any edits he asks for): link the folder in `RUN_STATE.md` and commit: `docs: add the <slice-id> brief`.
+   Never commit or delegate to an agent before that OK.
 5. Backend part: delegate to `@agent-backend`. Frontend part: then delegate to `@agent-frontend` with the backend handoff.
 6. Any "Decisions needed" or new dependency: draft `docs/decisions/D-<nnn>-<short-name>.md` from
    `docs/decisions/_TEMPLATE.md` as Proposed (Raised in: this slice), add its row to `docs/decisions/README.md`,
