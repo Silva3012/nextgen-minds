@@ -61,3 +61,30 @@ describe("toQuestRequestError", () => {
         expect(toQuestRequestError(400, {})).toEqual({ kind: "unknown" });
     });
 });
+
+describe("429 limits", () => {
+    const daily = "That's all the new projects for today. Come back tomorrow!";
+    it.each(["daily_limit_reached", "family_daily_limit_reached"])(
+        "shows the come-back-tomorrow text (no title) for %s",
+        (code) => {
+            expect(toQuestRequestError(429, { code })).toEqual({
+                kind: "limit",
+                message: daily,
+            });
+        },
+    );
+    it("shows the slow-down text for too_many_requests", () => {
+        expect(toQuestRequestError(429, { code: "too_many_requests" })).toEqual(
+            {
+                kind: "limit",
+                message: "Slow down a little and try again in a minute.",
+            },
+        );
+    });
+    it("never shows raw JSON when the body is not a problem", () => {
+        expect(toQuestRequestError(429, "<html>")).toEqual({
+            kind: "limit",
+            message: daily,
+        });
+    });
+});

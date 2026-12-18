@@ -8,7 +8,16 @@ export type SignUpErrors = {
     form?: string;
 };
 
-export type SignInError = "invalid_credentials" | "locked_out" | "unknown";
+export type SignInError =
+    "invalid_credentials" | "locked_out" | "too_many_requests" | "unknown";
+
+/** Shown when the API says "too many requests" (HTTP 429, code too_many_requests). Not the PIN lockout. */
+export const slowDownMessage = "Slow down a little and try again in a minute.";
+
+/** True for the rate-limit refusal, which is different from a lockout (423) or a daily limit. */
+export function isTooManyRequests(status: number, body: unknown): boolean {
+    return status === 429 && problemCode(body) === "too_many_requests";
+}
 
 const signUpFields: readonly SignUpField[] = [
     "name",
@@ -61,6 +70,8 @@ function firstMessage(value: unknown): string | undefined {
 
 /** Turns a failed sign-up response into messages the form can show. */
 export function toSignUpErrors(status: number, body: unknown): SignUpErrors {
+    if (isTooManyRequests(status, body))
+        return { fields: {}, emailTaken: false, form: slowDownMessage };
     if (status === 409 && problemCode(body) === "email_taken") {
         return {
             fields: { email: "There is already an account with this email." },
@@ -89,6 +100,7 @@ export function toSignUpErrors(status: number, body: unknown): SignUpErrors {
 /** Turns a failed sign-in response into a kind the form can show. */
 export function toSignInError(status: number, body: unknown): SignInError {
     const code = problemCode(body);
+    if (isTooManyRequests(status, body)) return "too_many_requests";
     if (status === 423 || code === "locked_out") return "locked_out";
     if (status === 401 || code === "invalid_credentials")
         return "invalid_credentials";
@@ -98,5 +110,6 @@ export function toSignInError(status: number, body: unknown): SignInError {
 export const signInMessages: Record<SignInError, string> = {
     invalid_credentials: "That email or password is not right. Try again.",
     locked_out: "Too many tries. Please wait 15 minutes, then try again.",
+    too_many_requests: slowDownMessage,
     unknown: "Something went wrong. Please try again.",
 };

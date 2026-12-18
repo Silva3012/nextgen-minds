@@ -44,3 +44,16 @@ describe("childLoginMessage", () => {
         );
     });
 });
+
+describe("too_many_requests on PIN login", () => {
+    it("is a slow-down message, not the lockout", () => {
+        const error = toChildLoginError(429, { code: "too_many_requests" });
+        expect(error).toEqual({ kind: "too_many_requests" });
+        expect(childLoginMessage(error)).toBe(
+            "Slow down a little and try again in a minute.",
+        );
+        expect(childLoginMessage(error)).not.toBe(
+            childLoginMessage({ kind: "pin_locked" }),
+        );
+    });
+});
