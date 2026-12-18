@@ -103,3 +103,6 @@ Entry format:
 - 2026-12-18 11:35 — M5 — plan approved (production environment included)
 - 2026-12-18 11:45 — S5.1 — slice started — [S5.1](../slices/s5.1-usage-limits/run-log.md)
 - 2026-12-18 12:42 — S5.1 — reviewed (APPROVE), PR opened — [S5.1](../slices/s5.1-usage-limits/run-log.md)
+- 2026-12-18 13:40 — S5.1 — checkpoint: merged into develop (PR #33); board corrected from pr-open to done — [S5.1](../slices/s5.1-usage-limits/run-log.md)
+- 2026-12-18 13:55 — S5.2 — slice started; notice text later (Ntsika) — [S5.2](../slices/s5.2-privacy/run-log.md)
+- 2026-12-18 13:55 — D-031 — accepted (delete immediate, library originals deleted, only AI cost rows kept; export ZIP) — [D-031](../decisions/D-031-family-export-and-delete.md)
