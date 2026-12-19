@@ -8,7 +8,7 @@ type ParentNavLinksProps = { waiting: number; toCheck: number };
 const base =
     "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** Approvals and Check work (each with how many wait) and My children. */
+/** Approvals and Check work (each with how many wait) My children and Settings. */
 export function ParentNavLinks({
     waiting,
     toCheck,
@@ -16,6 +16,7 @@ export function ParentNavLinks({
     const pathname = usePathname();
     const onApprovals = pathname.startsWith("/parent/approvals");
     const onCheckWork = pathname.startsWith("/parent/check-work");
+    const onSettings = pathname.startsWith("/parent/settings");
     const state = (on: boolean) =>
         on ? "bg-surface text-foreground" : "text-muted hover:text-foreground";
     return (
@@ -52,6 +53,13 @@ export function ParentNavLinks({
                 className={`${base} ${state(pathname === "/parent")}`}
             >
                 My children
+            </Link>
+            <Link
+                href="/parent/settings"
+                aria-current={onSettings ? "page" : undefined}
+                className={`${base} ${state(onSettings)}`}
+            >
+                Settings
             </Link>
         </nav>
     );
