@@ -37,3 +37,7 @@ Notes for QA: commit trailers say Opus 5.5 but the agent ran on Sonnet 5.5 (coul
 ## 2026-12-19 — decisions
 - Ntsika: [D-032](../../decisions/D-032-adult-session-recheck.md) **b)** recheck the sign-in every 1 minute (Accepted). Confirmation word stays exact (DELETE, case-sensitive after trim); the frontend capitalises as typed. Fix the commit trailers (agent commits say Opus; the backend agent ran on Sonnet 5.5).
 - Backend asked for the D-032 setting + test; frontend starts after.
+
+## 2026-12-19 — backend follow-up (D-032)
+- `Auth:SecurityStampValidationInterval` (default 00:01:00, options + ValidateOnStart) → `SecurityStampValidatorOptions.ValidationInterval`; `AddFamiliesModule` now takes `IConfiguration`. 2 new integration tests drive the test host's TimeProvider past the real 1-minute interval: copied adult cookie → 401 after delete (`POST /children` now 401, was 500) and after sign-out. 914 unit, 437 integration green. Window is now ≤ ~1 minute. Decisions needed: none.
+- Frontend delegated with both handoffs.

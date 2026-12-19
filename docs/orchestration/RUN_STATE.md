@@ -4,7 +4,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M5 — Harden and launch the pilot
 **Milestone plan approved:** yes (2026-12-18)
-**Slice in flight:** S5.2 (backend: D-032 setting)
+**Slice in flight:** S5.2 (frontend)
 **Last updated:** 2026-12-18 by Orchestrator
 
 ## Next action
@@ -42,7 +42,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S4.3 | My projects and PDF export | BE · FE | S4.2 | done | `feature/s4.3-my-projects-pdf` | [#31](https://github.com/Silva3012/nextgen-minds/pull/31) | [s4.3-my-projects-pdf](../slices/s4.3-my-projects-pdf/) | Design screen 8; QuestPDF approved |
 | S4.4 | Parent rates a Quest | BE · FE | M3 | done | `feature/s4.4-parent-rating` | [#32](https://github.com/Silva3012/nextgen-minds/pull/32) | [s4.4-parent-rating](../slices/s4.4-parent-rating/) | |
 | S5.1 | Usage, costs and limits | BE · FE | M4 | done | `feature/s5.1-usage-limits` | [#33](https://github.com/Silva3012/nextgen-minds/pull/33) | [s5.1-usage-limits](../slices/s5.1-usage-limits/) | D-030; Azure Monitor package approved |
-| S5.2 | Privacy export and delete | BE · FE | S5.1 | backend | `feature/s5.2-privacy` | | [s5.2-privacy](../slices/s5.2-privacy/) | D-031, D-032; notice text from Ntsika later |
+| S5.2 | Privacy export and delete | BE · FE | S5.1 | frontend | `feature/s5.2-privacy` | | [s5.2-privacy](../slices/s5.2-privacy/) | D-031, D-032; notice text from Ntsika later |
 | S5.3 | Launch readiness | BE · FE · infra | S5.2 | todo | | | | Production env approved 2026-12-18 |
 
 (All slices are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
