@@ -41,3 +41,24 @@ Notes for QA: commit trailers say Opus 5.5 but the agent ran on Sonnet 5.5 (coul
 ## 2026-12-19 — backend follow-up (D-032)
 - `Auth:SecurityStampValidationInterval` (default 00:01:00, options + ValidateOnStart) → `SecurityStampValidatorOptions.ValidationInterval`; `AddFamiliesModule` now takes `IConfiguration`. 2 new integration tests drive the test host's TimeProvider past the real 1-minute interval: copied adult cookie → 401 after delete (`POST /children` now 401, was 500) and after sign-out. 914 unit, 437 integration green. Window is now ≤ ~1 minute. Decisions needed: none.
 - Frontend delegated with both handoffs.
+
+## 2026-12-19 — frontend handoff
+Status done; lint, typecheck, Vitest (28 files, 226 tests) and build green; Playwright not run; not clicked through against the live API. Decisions needed: none. Trailers are Sonnet 5.5.
+
+```
+HANDOFF feature/s5.2-privacy — frontend
+Status: done
+What changed:
+- /parent/settings ("Settings" in the parent nav): "Download your family's data" (busy state, "download has started", friendly 429/401/403/other messages, never raw JSON); "Delete your family" lists what is deleted and kept, password + type-DELETE fields (hint, autoCapitalize="characters", spellCheck off, sent as typed), destructive button on the warning token, disabled until both fields are filled.
+- features/privacy/deleteFamily.ts maps password_incorrect and confirmation_mismatch to field messages (both together), 423 → "too many wrong passwords, wait 15 minutes", 429 → S5.1 slow-down message, 401/403/other → form messages. 204 clears every TanStack Query cache (useDeleteFamily) and goes to /goodbye.
+- /goodbye: public page, everything is gone, link home.
+- /privacy renders from features/privacy/privacyNotice.ts via PrivacyNoticeView as text (no markdown library, no dangerouslySetInnerHTML); placeholder wording and CONSENT_VERSION 2026-12-draft kept; new sections: how to download, how to delete, what is kept (anonymous AI cost records, logs up to 30 days, backups up to 7 days).
+- TextField gained optional hint and autoCapitalize (hint wired into aria-describedby).
+- lib/api/schema.d.ts regenerated from the running API.
+Export trade-off: fetch → Blob → temporary link (same as the S5.1 PDF) so 429s and errors stay on Settings with a friendly message; cost: the whole ZIP sits in browser memory until saved. Alternative: plain <a download> streams to disk but loses the messages. Keep for the pilot; revisit if QA sees memory trouble.
+Contract gaps: none.
+Checks: npm run lint, typecheck, test (28 files, 226 tests), build green. Playwright not run (no e2e mentions Settings). New Vitest: deleteFamily.test.ts, fetchExport.test.ts, DeleteSection.test.tsx.
+Decisions needed: none.
+Notes for QA: ZIP name nextgen-minds-family-<date>.zip; >3 exports in 10 min → slow-down message; kid mode / child session show the gate, not Settings; many photos for memory. Delete: wrong password, wrong word (incl. lowercase), both; 5 wrong → 423; success → /goodbye and old sign-in fails; Back after delete must not show the old family. /goodbye and /privacy with no session. Settings at 360 px and laptop, 44 px targets. Working tree is CRLF, index LF: a broad prettier --write flips whole files. npm run api:generate fails on Windows (${OPENAPI_URL:-…} shell syntax); used npx openapi-typescript directly.
+```
+- QA delegated.
