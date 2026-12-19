@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using NextGenMinds.Api.Modules.Families.Auth;
 using NextGenMinds.Api.Modules.Families.Authorization;
 using NextGenMinds.Api.Modules.Families.Children;
@@ -22,7 +23,7 @@ public static class FamiliesModule
     public const string ApplicationName = "NextGenMinds";
     private const string _cookieName = "ngm.adult";
 
-    public static IServiceCollection AddFamiliesModule(this IServiceCollection services)
+    public static IServiceCollection AddFamiliesModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
         services.TryAddSingleton(TimeProvider.System);
@@ -120,6 +121,16 @@ public static class FamiliesModule
                     return Task.CompletedTask;
                 };
             });
+
+        services.AddOptions<AuthOptions>()
+            .Bind(configuration.GetSection(AuthOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        // How often a copied adult cookie is rechecked against the database (D-032); Identity's default is 30 minutes.
+        services.AddOptions<SecurityStampValidatorOptions>()
+            .Configure<IOptions<AuthOptions>>((options, auth) =>
+                options.ValidationInterval = auth.Value.SecurityStampValidationInterval);
 
         // Secure everywhere except local development over http.
         services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)

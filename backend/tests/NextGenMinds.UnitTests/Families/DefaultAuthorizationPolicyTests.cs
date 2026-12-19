@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using NextGenMinds.Api.Modules.Families;
@@ -13,7 +14,7 @@ public sealed class DefaultAuthorizationPolicyTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddHttpContextAccessor();
-        services.AddFamiliesModule();
+        services.AddFamiliesModule(new ConfigurationBuilder().Build());
         await using var provider = services.BuildServiceProvider();
 
         var policy = await provider.GetRequiredService<IAuthorizationPolicyProvider>().GetDefaultPolicyAsync();

@@ -315,6 +315,34 @@ public sealed class FamilyPrivacyTests(QuestRequestApiFixture fixture) : IClassF
     }
 
     [Fact]
+    public async Task Delete_ACopiedAdultCookie_IsRefusedOnceTheRecheckIntervalHasPassed()
+    {
+        var a = await FamilyPrivacySeed.CreateOriginalAsync(_fixture, "Aiko", 41);
+        var parent = await a.ParentAsync(_fixture);
+        var copy = _fixture.CreateClient();
+        copy.Set("ngm.adult", parent.Cookies["ngm.adult"]);
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.PostAsync("/families/me/delete", DeleteBody(a))).StatusCode);
+
+        _fixture.Clock.Advance(TimeSpan.FromMinutes(2));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await copy.GetAsync("/auth/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await copy.PostAsync("/children", new { displayName = "Zed", avatar = "create", ageBand = "9-10", pin = "2486" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task SignOut_ACopiedAdultCookie_IsRefusedOnceTheRecheckIntervalHasPassed()
+    {
+        var (parent, _, _) = await _fixture.SignUpParentAsync();
+        var copy = _fixture.CreateClient();
+        copy.Set("ngm.adult", parent.Cookies["ngm.adult"]);
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.PostAsync("/auth/signout")).StatusCode);
+
+        _fixture.Clock.Advance(TimeSpan.FromMinutes(2));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await copy.GetAsync("/auth/me")).StatusCode);
+    }
+
+    [Fact]
     public async Task Delete_AfterwardsTheOldChildAndKidModeCookiesAreRefusedNeverA500()
     {
         var a = await FamilyPrivacySeed.CreateOriginalAsync(_fixture, "Aiko", 41);

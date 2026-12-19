@@ -37,7 +37,7 @@ builder.Services.AddScoped<HealthService>();
 // The database logger goes first: AddAnthropicAi keeps a logger that is already registered.
 builder.Services.AddInsightsModule();
 builder.Services.AddQuestAiProvider(builder.Configuration, builder.Environment);
-builder.Services.AddFamiliesModule();
+builder.Services.AddFamiliesModule(builder.Configuration);
 builder.Services.AddMissionsModule();
 builder.Services.AddPortfolioModule(builder.Configuration);
 builder.Services.AddQuestsModule(builder.Configuration);
