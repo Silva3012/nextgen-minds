@@ -34,6 +34,26 @@ public sealed partial class QuestRequestProcessor(
             return;
         }
 
+        try
+        {
+            await RunAsync(record, cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // The family may have been deleted while the pipeline ran (S5.2, D-031): its request row is gone, so the Quest cannot
+            // be stored (the foreign key refuses it, and the same save rolls back its usage event). That is not a crash: note the id
+            // and move on. Anything else is a real failure and goes to the worker's job boundary.
+            if (await RequestExistsAsync(record.Id, cancellationToken))
+            {
+                throw;
+            }
+
+            LogRequestGone(record.Id);
+        }
+    }
+
+    private async Task RunAsync(QuestRequestRecord record, CancellationToken cancellationToken)
+    {
         // Read-then-save claim: safe only while one API instance runs the worker (D-019, maxReplicas 1).
         // Make it an atomic conditional update before scaling out.
         record.Status = QuestRequestStatus.Generating;
@@ -90,6 +110,12 @@ public sealed partial class QuestRequestProcessor(
         }
     }
 
+    private async Task<bool> RequestExistsAsync(Guid questRequestId, CancellationToken cancellationToken)
+    {
+        // The failed save left the change tracker dirty; this read does not use it.
+        return await db.QuestRequests.IgnoreQueryFilters().AsNoTracking().AnyAsync(r => r.Id == questRequestId, cancellationToken);
+    }
+
     /// <summary>Marks a request Failed after an unexpected error, unless it already finished.</summary>
     public async Task MarkUnexpectedFailureAsync(Guid questRequestId, CancellationToken cancellationToken)
     {
@@ -118,6 +144,9 @@ public sealed partial class QuestRequestProcessor(
 
         return new QuestRequest(interests, record.Sessions, record.MinutesPerSession);
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Quest request {QuestRequestId} no longer exists (its family was deleted); nothing was stored")]
+    private partial void LogRequestGone(Guid questRequestId);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Quest request {QuestRequestId} is ready")]
     private partial void LogReady(Guid questRequestId);
