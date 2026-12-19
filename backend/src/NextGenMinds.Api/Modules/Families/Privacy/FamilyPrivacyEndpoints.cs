@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.Features;
 using NextGenMinds.Api.Shared.Http;
 using NextGenMinds.Api.Shared.RateLimiting;
 
@@ -16,6 +17,11 @@ public static class FamilyPrivacyEndpoints
             {
                 // It holds children's names and work: never cached.
                 http.Response.Headers.CacheControl = "no-store";
+
+                // ZipArchive copies every file asynchronously, but still writes a few dozen bytes synchronously when it closes an
+                // entry (the "data descriptor") and at the end (the directory). Kestrel refuses that unless it is allowed, and only
+                // for this response.
+                http.Features.GetRequiredFeature<IHttpBodyControlFeature>().AllowSynchronousIO = true;
                 return Results.Stream(
                     output => service.ExportAsync(output, http.RequestAborted),
                     contentType: "application/zip",
@@ -23,7 +29,7 @@ public static class FamilyPrivacyEndpoints
             })
             .RequireRateLimiting(RateLimitPolicies.FamilyExports)
             .WithName("ExportFamily")
-            .Produces(StatusCodes.Status200OK, contentType: "application/zip")
+            .Produces<byte[]>(StatusCodes.Status200OK, "application/zip")
             .Produces(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);

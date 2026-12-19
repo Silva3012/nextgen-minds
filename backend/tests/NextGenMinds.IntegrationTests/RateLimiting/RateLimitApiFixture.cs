@@ -15,6 +15,7 @@ public sealed class RateLimitApiFixture : QuestRequestApiFixture
         ["RateLimits:PinLogin:PermitLimit"] = "3",
         ["RateLimits:QuestRequests:PermitLimit"] = "3",
         ["RateLimits:PdfDownloads:PermitLimit"] = "2",
+        ["RateLimits:FamilyExports:PermitLimit"] = "2",
         ["RateLimits:MaxConcurrentPdfRenders"] = "1",
         ["RateLimits:PdfRenderQueueLimit"] = "0",
         ["Proxy:TrustForwardedFor"] = "true",
