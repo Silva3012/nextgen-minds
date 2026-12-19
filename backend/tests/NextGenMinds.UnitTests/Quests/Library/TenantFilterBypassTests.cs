@@ -4,10 +4,16 @@ namespace NextGenMinds.UnitTests.Quests.Library;
 public sealed class TenantFilterBypassTests
 {
     // Background work runs with no signed-in user: generation looks a request up by id, and the upload sweeper reads every
-    // family's stale Pending evidence.
+    // family's stale Pending evidence. The privacy contributors (S5.2, D-031) export and delete one family's rows by an explicit
+    // FamilyId == familyId predicate, so they do not depend on who is signed in.
     private static readonly string[] _allowed =
     [
+        "Modules/Families/Privacy/FamiliesDataContributor.cs",
+        "Modules/Insights/Privacy/InsightsDataEraser.cs",
+        "Modules/Missions/Privacy/MissionsDataContributor.cs",
         "Modules/Portfolio/Evidence/PendingUploadCleanup.cs",
+        "Modules/Portfolio/Privacy/PortfolioDataContributor.cs",
+        "Modules/Quests/Privacy/QuestsDataContributor.cs",
         "Modules/Quests/Library/QuestLibrary.cs",
         "Modules/Quests/Requests/QuestGenerationWorker.cs",
         "Modules/Quests/Requests/QuestRequestProcessor.cs",
