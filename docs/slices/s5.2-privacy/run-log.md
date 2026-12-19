@@ -9,3 +9,31 @@ Append-only, newest at the bottom. One entry per step: handoff, QA report, revie
 - Ntsika (card): **start now, privacy notice text later**. `/privacy` keeps the placeholder wording, rendered from one content file.
 - Ntsika (cards): library originals deleted with the family; delete is immediate (password + DELETE); only anonymous AI cost rows kept. Recorded as [D-031](../../decisions/D-031-family-export-and-delete.md) (Accepted).
 - Found while writing the brief: telemetry retention is 30 days (Log Analytics), database backups 7 days, no blob soft delete; blobs are named `{familyId}/…`; one adult per family.
+
+## 2026-12-19 — brief and D-031 approved
+- Ntsika: OK on the S5.2 brief and the D-031 wording (no changes). Backend agent still running; frontend starts after its handoff.
+
+## 2026-12-19 — backend handoff
+Status done; 914 unit, 435 integration green. Raised 2 decisions (adult cookie after delete → proposed [D-032](../../decisions/D-032-adult-session-recheck.md); confirmation word case) → slice `blocked` for Ntsika. Contract adds 423 `locked_out` on delete (same lockout as sign-in).
+
+```
+HANDOFF feature/s5.2-privacy — backend
+Status: done
+What changed:
+- Export: GET /families/me/export streams a ZIP (family.json + every Ready evidence file, blob → zip entry → response); missing blob skipped and listed in missingFiles. Rate limited per IP by new config policy FamilyExports (default 3 per 600 s; high in Development).
+- Delete: POST /families/me/delete checks password (same lockout as sign-in) and the word DELETE, deletes blobs under {familyId}/ first, then all rows in one transaction, then signs the adult out and clears child + kid-mode cookies. Reuses the SignIn rate limit.
+- Contributor design: three role interfaces in Shared/Privacy (IFamilyDataExporter, IFamilyDataEraser with Order, IFamilyFileEraser for Portfolio only), coordinated by FamilyPrivacyService in Families; no module reads another's tables; IFamilyChildren gained ListNamesAsync; every IgnoreQueryFilters names FamilyId == familyId (5 files added to TenantFilterBypassTests allow-list).
+- Storage: IEvidenceStorage gained OpenReadAsync and DeleteByPrefixAsync.
+- Worker race: QuestRequestProcessor catches DbUpdateException, rethrows unless the request row is gone; then logs "Quest request {id} no longer exists" and moves on.
+- Delete logs only "Family {FamilyId} deleted: {RowCount} rows, {BlobCount} files"; no usage event.
+Contract changes: GET /families/me/export → 200 application/zip (Content-Disposition nextgen-minds-family-<yyyy-MM-dd>.zip, Cache-Control no-store), 401, 403, 429. POST /families/me/delete {password, confirmation} → 204; 400 fieldCodes password: password_incorrect, confirmation: confirmation_mismatch (both reported together); 401, 403, 429; 423 code locked_out (5th wrong password locks the account, like sign-in). No checked-in OpenAPI doc; frontend regenerates from the running API; a test asserts both operations and DeleteFamilyRequest in /openapi/v1.json.
+Tests: unit for collector, ZIP writer on a forward-only stream, evidence path naming, confirmation word, file name, and a reflection guard (no PIN hash, lock state, blob name, FamilyId or other-family id in exported types). 22 new integration tests (Postgres + Azurite): export A has all of A and nothing of B; missing blob listed; 403 kid mode/child session, 401 no cookie; delete A removes every A row and both blobs, B intact incl. B's copy and rating, AiCallLogs unchanged, library stops offering A's original; same email re-signs up, old sign-in fails; old child/kid-mode cookies refused (never 500); wrong password/word 400 and nothing deleted; lockout 423; trigger-simulated failure between blobs and rows → nothing half-deleted, second delete finishes; retry after files already gone; delete during a generation job leaves no rows, worker survives; logs ids/counts only; OpenAPI; export/delete rate limits. dotnet build 0 warnings; dotnet test 914 unit + 435 integration all passed; dotnet format reports only ENDOFLINE noise from CRLF in the Windows working tree.
+Decisions needed:
+1. Adult cookie stays valid up to 30 min after delete on other devices (Identity security-stamp check interval, accepted in S1.1). It sees empty lists/404s; a POST like /children hits the FK → 500 ProblemDetails; no data recreated. (a) accept and document; (b) set SecurityStampValidatorOptions.ValidationInterval to ~1 min (or zero), one extra user lookup per interval. Recommends (b).
+2. Confirmation word is exact and case-sensitive after trim ("delete" rejected). Case-insensitive instead?
+Notes for QA: commit trailers say Opus 5.5 but the agent ran on Sonnet 5.5 (could not rewrite: uncommitted run-log); ZipArchive writes small chunks synchronously, so the export enables AllowSynchronousIO for that response only (check under real Kestrel with a large ZIP; tests use TestServer); evidence files numbered per mission across photo and voice in created order; only Ready evidence exported, Pending blobs still deleted by prefix; tiny race: a Quest inserted between DELETE quests and DELETE requests hits the FK → delete 500 + rollback, retry succeeds; more edge cases: many evidence files, child session in another browser, concurrent double delete, zero children or zero evidence.
+```
+
+## 2026-12-19 — decisions
+- Ntsika: [D-032](../../decisions/D-032-adult-session-recheck.md) **b)** recheck the sign-in every 1 minute (Accepted). Confirmation word stays exact (DELETE, case-sensitive after trim); the frontend capitalises as typed. Fix the commit trailers (agent commits say Opus; the backend agent ran on Sonnet 5.5).
+- Backend asked for the D-032 setting + test; frontend starts after.

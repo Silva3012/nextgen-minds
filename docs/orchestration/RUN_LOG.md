@@ -106,3 +106,5 @@ Entry format:
 - 2026-12-18 13:40 — S5.1 — checkpoint: merged into develop (PR #33); board corrected from pr-open to done — [S5.1](../slices/s5.1-usage-limits/run-log.md)
 - 2026-12-18 13:55 — S5.2 — slice started; notice text later (Ntsika) — [S5.2](../slices/s5.2-privacy/run-log.md)
 - 2026-12-18 13:55 — D-031 — accepted (delete immediate, library originals deleted, only AI cost rows kept; export ZIP) — [D-031](../decisions/D-031-family-export-and-delete.md)
+- 2026-12-19 — D-032 — proposed (adult session recheck interval), S5.2 blocked — [D-032](../decisions/D-032-adult-session-recheck.md)
+- 2026-12-19 — D-032 — accepted (sign-in rechecked every 1 minute) — [D-032](../decisions/D-032-adult-session-recheck.md)
