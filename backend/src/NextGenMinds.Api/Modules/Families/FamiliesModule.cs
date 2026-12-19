@@ -10,7 +10,9 @@ using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Families.ChildSessions;
 using NextGenMinds.Api.Modules.Families.KidMode;
 using NextGenMinds.Api.Modules.Families.Model;
+using NextGenMinds.Api.Modules.Families.Privacy;
 using NextGenMinds.Api.Shared.Persistence;
+using NextGenMinds.Api.Shared.Privacy;
 using NextGenMinds.Api.Shared.Tenancy;
 
 namespace NextGenMinds.Api.Modules.Families;
@@ -172,6 +174,10 @@ public static class FamiliesModule
         services.AddScoped<IFamilyChildren, FamilyChildren>();
         services.AddScoped<SignUpService>();
         services.AddScoped<AuthService>();
+        services.AddScoped<FamiliesDataContributor>();
+        services.AddScoped<IFamilyDataExporter>(sp => sp.GetRequiredService<FamiliesDataContributor>());
+        services.AddScoped<IFamilyDataEraser>(sp => sp.GetRequiredService<FamiliesDataContributor>());
+        services.AddScoped<FamilyPrivacyService>();
         return services;
     }
 }

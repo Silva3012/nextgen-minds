@@ -11,7 +11,8 @@ public static class PortfolioFileName
     public static string For(string displayName, DateOnly madeOn) =>
         $"portfolio-{Slug(displayName)}-{madeOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.pdf";
 
-    private static string Slug(string name)
+    /// <summary>Lower-case letters, digits and dashes only; <paramref name="fallback"/> when nothing is left.</summary>
+    internal static string Slug(string name, string fallback = _fallbackSlug)
     {
         var slug = new StringBuilder();
         foreach (var ch in name.Normalize(NormalizationForm.FormD))
@@ -36,6 +37,6 @@ public static class PortfolioFileName
         }
 
         var result = slug.ToString().Trim('-');
-        return result.Length == 0 ? _fallbackSlug : result;
+        return result.Length == 0 ? fallback : result;
     }
 }

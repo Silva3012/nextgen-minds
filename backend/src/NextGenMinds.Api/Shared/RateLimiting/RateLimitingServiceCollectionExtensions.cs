@@ -35,6 +35,7 @@ public static class RateLimitingServiceCollectionExtensions
             AddWindowPolicy(limiter, RateLimitPolicies.PinLogin, o => o.PinLogin);
             AddWindowPolicy(limiter, RateLimitPolicies.QuestRequests, o => o.QuestRequests);
             AddWindowPolicy(limiter, RateLimitPolicies.PdfDownloads, o => o.PdfDownloads);
+            AddWindowPolicy(limiter, RateLimitPolicies.FamilyExports, o => o.FamilyExports);
         });
 
         return services;

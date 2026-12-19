@@ -2,6 +2,7 @@ using NextGenMinds.Api.Modules.Families.Auth;
 using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Families.ChildSessions;
 using NextGenMinds.Api.Modules.Families.KidMode;
+using NextGenMinds.Api.Modules.Families.Privacy;
 using NextGenMinds.Api.Shared.Http;
 using NextGenMinds.Api.Shared.RateLimiting;
 
@@ -89,6 +90,7 @@ public static class AuthEndpoints
         MapChildSessionEndpoints(auth);
 
         app.MapChildrenEndpoints();
+        app.MapFamilyPrivacyEndpoints();
 
         return app;
     }

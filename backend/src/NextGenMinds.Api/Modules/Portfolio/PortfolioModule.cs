@@ -2,10 +2,12 @@ using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Portfolio.CheckWork;
 using NextGenMinds.Api.Modules.Portfolio.Evidence;
 using NextGenMinds.Api.Modules.Portfolio.Pdf;
+using NextGenMinds.Api.Modules.Portfolio.Privacy;
 using NextGenMinds.Api.Modules.Portfolio.Progress;
 using NextGenMinds.Api.Modules.Portfolio.Progress.Badges;
 using NextGenMinds.Api.Modules.Portfolio.Projects;
 using NextGenMinds.Api.Modules.Portfolio.Storage;
+using NextGenMinds.Api.Shared.Privacy;
 
 namespace NextGenMinds.Api.Modules.Portfolio;
 
@@ -42,6 +44,11 @@ public static class PortfolioModule
         services.AddScoped<CheckWorkService>();
 
         PdfSettings.Apply();
+        services.AddScoped<PortfolioDataContributor>();
+        services.AddScoped<IFamilyDataExporter>(sp => sp.GetRequiredService<PortfolioDataContributor>());
+        services.AddScoped<IFamilyDataEraser>(sp => sp.GetRequiredService<PortfolioDataContributor>());
+        services.AddScoped<IFamilyFileEraser>(sp => sp.GetRequiredService<PortfolioDataContributor>());
+
         services.AddScoped<PortfolioLoader>();
         services.AddScoped<PortfolioService>();
         services.AddScoped<PortfolioPdfService>();
