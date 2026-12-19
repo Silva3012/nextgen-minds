@@ -95,6 +95,7 @@ If you want a second slice running, the Orchestrator can create a separate workt
 | Gate | When |
 | --- | --- |
 | Milestone plan | Before the first slice of a milestone |
+| Slice brief | Before a slice's brief (and any decision text it adds) is committed or any agent starts on it |
 | Decisions | Any `Proposed` decision in `docs/decisions/` |
 | New dependency | Any NuGet/npm package |
 | Loop limit | A slice fails QA/review 3 times |
