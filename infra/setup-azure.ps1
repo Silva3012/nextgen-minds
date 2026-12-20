@@ -1,4 +1,4 @@
-# NextGen Minds: one-time Azure setup for the staging environment (decision D-016).
+# NextGen Minds: one-time Azure setup for one environment (staging: D-016, production: D-033).
 # PowerShell version of setup-azure.sh, for running on Windows (Windows PowerShell 5.1 or PowerShell 7).
 #
 # Needs the Azure CLI, signed in with `az login`. It is safe to run again: anything that
@@ -10,18 +10,21 @@
 #   5. a Contributor role on the resource group ONLY
 # At the end it prints the three values to add as GitHub secrets.
 #
-# Run:  powershell -ExecutionPolicy Bypass -File .\setup-azure.ps1
+# Run:  powershell -ExecutionPolicy Bypass -File .\setup-azure.ps1                          (staging, the default)
+#       powershell -ExecutionPolicy Bypass -File .\setup-azure.ps1 -Environment production   (production)
 #
 # Note: az filters are done in PowerShell (ConvertFrom-Json), not with --query filters,
 # because Windows passes az arguments through cmd.exe, which mangles quotes and brackets.
 
 [CmdletBinding()]
 param(
+    [ValidateSet('staging', 'production')]
+    [string]$Environment = 'staging',
     [string]$Location = 'southafricanorth',
-    [string]$ResourceGroup = 'rg-nextgenminds-staging',
-    [string]$AppName = 'gh-nextgenminds-staging',
+    [string]$ResourceGroup = "rg-nextgenminds-$Environment",
+    [string]$AppName = "gh-nextgenminds-$Environment",
     [string]$Repo = 'Silva3012/nextgen-minds',
-    [string]$GitHubEnvironment = 'staging',
+    [string]$GitHubEnvironment = $Environment,
     # GitHub now puts immutable ids in the OIDC subject: repo:<owner>@<owner id>/<repo>@<repo id>:...
     # These are the ids of Silva3012 and nextgen-minds (they never change, even on rename).
     [string]$RepoIdSubject = 'Silva3012@111587675/nextgen-minds@1483557480'
@@ -30,6 +33,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $SecretName = 'postgres-admin-password'
+$KvPrefix = if ($Environment -eq 'production') { 'kv-ngm-prd' } else { 'kv-ngm-stg' }
 $PgSku = 'Standard_B1ms'
 
 function Write-Step([string]$Text) { Write-Host ''; Write-Host "==> $Text" -ForegroundColor Cyan }
@@ -69,6 +73,7 @@ if (-not (Get-Command az -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
+Write-Step "Setting up the $Environment environment"
 Write-Step 'Checking your Azure subscription'
 $account = Invoke-AzOptional account show --output json
 if (-not $account) {
@@ -97,14 +102,14 @@ $UserOid = $UserOid.Trim()
 Write-Host 'Signed in.'
 
 # Key Vault names are global, 3-24 chars. Same derivation as setup-azure.sh:
-# kv-ngm-stg-<first 6 hex chars of sha256(subscription id)>.
+# kv-ngm-stg-<first 6 hex chars of sha256(subscription id)>, or kv-ngm-prd-... for production.
 $sha = [System.Security.Cryptography.SHA256]::Create()
 try {
     $hashBytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($SubscriptionId))
 } finally {
     $sha.Dispose()
 }
-$KvName = 'kv-ngm-stg-' + (-join ($hashBytes[0..2] | ForEach-Object { $_.ToString('x2') }))
+$KvName = "$KvPrefix-" + (-join ($hashBytes[0..2] | ForEach-Object { $_.ToString('x2') }))
 
 Write-Step 'Registering Azure resource providers'
 $providers = @(
@@ -138,22 +143,22 @@ if ($skuJson) {
         ForEach-Object { $_.supportedServerSkus } | ForEach-Object { $_.name })
     if ($skuNames -contains $PgSku) { Write-Host "$PgSku is available." }
     else {
-        Write-Warn "$PgSku is NOT offered in $Location for this subscription. The deploy will fail."
-        Write-Warn 'Run again with another region, e.g.:  .\setup-azure.ps1 -Location northeurope'
+        Write-Warn "$PgSku is NOT offered in $Location for this subscription, so the database cannot be created there."
+        Write-Warn 'That is fine for setup: keep this region for everything else and, when you deploy, run the workflow with postgres_location = northeurope (D-018).'
     }
 } else {
     Write-Warn 'Could not check PostgreSQL sizes. Carrying on.'
 }
 
 Write-Step "Creating resource group $ResourceGroup"
-Invoke-Az group create --name $ResourceGroup --location $Location --tags app=nextgenminds env=staging --output none | Out-Null
+Invoke-Az group create --name $ResourceGroup --location $Location --tags app=nextgenminds env=$Environment --output none | Out-Null
 $RgId = (Invoke-Az group show --name $ResourceGroup --query id --output tsv).Trim()
 Write-Host 'Resource group ready.'
 
 Write-Step "Creating Key Vault $KvName"
 $deleted = Invoke-AzOptional keyvault list-deleted --output json
 if ($deleted -and @($deleted | ConvertFrom-Json | Where-Object { $_.name -eq $KvName }).Count -gt 0) {
-    # A vault from an earlier, deleted staging is in soft-delete: bring it back (with its password).
+    # A vault from an earlier, deleted environment is in soft-delete: bring it back (with its password).
     Write-Host "Recovering the soft-deleted Key Vault $KvName."
     Invoke-Az keyvault recover --name $KvName --output none | Out-Null
 }
@@ -164,7 +169,7 @@ if (@($vaults | Where-Object { $_.name -eq $KvName }).Count -eq 0) {
     # --no-self-perms: the access policy for you is set just below, with the id checked above.
     Invoke-Az keyvault create --name $KvName --resource-group $ResourceGroup --location $Location `
         --enable-rbac-authorization false --enabled-for-template-deployment true --no-self-perms `
-        --tags app=nextgenminds env=staging --output none | Out-Null
+        --tags app=nextgenminds env=$Environment --output none | Out-Null
     Write-Host 'Key Vault created.'
 } else {
     Write-Host 'Key Vault already exists.'
@@ -220,8 +225,8 @@ Write-Step 'Creating the federated credentials'
 # Two subjects: the id-based one GitHub sends now, and the classic name-based one,
 # in case the repository's OIDC subject format is switched back.
 $wanted = [ordered]@{
-    'github-staging'     = "repo:${Repo}:environment:${GitHubEnvironment}"
-    'github-staging-ids' = "repo:${RepoIdSubject}:environment:${GitHubEnvironment}"
+    "github-$Environment"       = "repo:${Repo}:environment:${GitHubEnvironment}"
+    "github-$Environment-ids"   = "repo:${RepoIdSubject}:environment:${GitHubEnvironment}"
 }
 $creds = @(Invoke-AzJson ad app federated-credential list --id $AppId)
 foreach ($credName in $wanted.Keys) {
@@ -276,11 +281,21 @@ if ($roles.Count -eq 0) {
 
 Write-Step 'Done'
 Write-Host ''
-Write-Host 'Add these three GitHub secrets (repository secrets, exact names):'
-Write-Host "  https://github.com/$Repo/settings/secrets/actions"
+if ($Environment -eq 'staging') {
+    Write-Host 'Add these three GitHub secrets (repository secrets, exact names):'
+    Write-Host "  https://github.com/$Repo/settings/secrets/actions"
+} else {
+    Write-Host "Add these three GitHub secrets to the '$GitHubEnvironment' ENVIRONMENT, not to the repository (exact names)."
+    Write-Host "Environment secrets override repository secrets of the same name, so $GitHubEnvironment and staging use different identities:"
+    Write-Host "  https://github.com/$Repo/settings/environments  (open '$GitHubEnvironment', then Add environment secret)"
+}
 Write-Host ''
 Write-Host "  AZURE_CLIENT_ID       = $AppId"
 Write-Host "  AZURE_TENANT_ID       = $TenantId"
 Write-Host "  AZURE_SUBSCRIPTION_ID = $SubscriptionId"
 Write-Host ''
 Write-Host "These are IDs, not passwords. The database password stays in Key Vault $KvName."
+if ($Environment -ne 'staging') {
+    Write-Host 'Still to do by hand: put the Anthropic key in that vault, as the secret anthropic-api-key (it asks without showing the key):'
+    Write-Host "  `$k = Read-Host 'Anthropic key' -AsSecureString; az keyvault secret set --vault-name $KvName --name anthropic-api-key --value ([System.Net.NetworkCredential]::new('', `$k).Password) --output none"
+}
