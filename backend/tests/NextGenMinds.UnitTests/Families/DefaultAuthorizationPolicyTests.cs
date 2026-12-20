@@ -1,5 +1,5 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Families.Authorization;

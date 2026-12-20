@@ -428,7 +428,7 @@ public sealed class FamilyPrivacyTests(QuestRequestApiFixture fixture) : IClassF
         Assert.Equal(0, await TotalRowsAsync(a.FamilyId));
     }
 
-[Fact]
+    [Fact]
     public async Task Delete_AStaleChildBrowserRequestingAnEvidenceLinkInsideTheRecheckWindow_IsRefusedAndCreatesNothing()
     {
         var a = await FamilyPrivacySeed.CreateOriginalAsync(_fixture, "Aiko", 41);
