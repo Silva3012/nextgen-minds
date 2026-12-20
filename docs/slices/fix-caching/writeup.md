@@ -79,6 +79,10 @@ And only two endpoints said `no-store`, leaving the rest to browser defaults on 
 - The biggest latency is likely the cold start from scale-to-zero (inference from `infra/modules/apps.bicep`, not
   measured). A production minimum of one API replica belongs to the S5.3 infra work.
 - Static assets (`/_next/static`, `next/font`) were already cached by Next.js; no CDN added.
+- A cached photo was stored by `<img>` without CORS, so a later CORS `fetch` of the same link fails from cache (Azurite
+  and Blob add CORS headers only when asked). The app never fetches read links, only shows them in `<img>`/`<audio>`;
+  the S3.2 e2e test that does now fetches with `cache: "no-store"`. A future feature that fetches photos in script
+  must do the same, or use `crossorigin` on the `<img>`.
 
 ## How to try it
 

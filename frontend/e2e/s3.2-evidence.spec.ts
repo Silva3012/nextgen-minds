@@ -75,7 +75,10 @@ test("a child adds a photo, a voice note and a reflection, then finishes the mis
         const src = await thumbnails.first().getAttribute("src");
         expect(src).toContain("sig=");
         const bytes = await page.evaluate(async (url) => {
-            const res = await fetch(url as string);
+            // The <img> already cached this photo without CORS (links are cacheable now), and a
+            // CORS fetch must not reuse that copy, so skip the cache. The app itself never fetches
+            // read links; it only shows them in <img> and <audio>.
+            const res = await fetch(url as string, { cache: "no-store" });
             const blob = await res.blob();
             const bitmap = await createImageBitmap(blob);
             return {
