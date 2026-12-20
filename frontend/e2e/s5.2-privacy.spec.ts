@@ -274,7 +274,7 @@ test("the download shows a kind message, not raw JSON, when told to slow down", 
     await page.route("**/api/families/me/export", (route) =>
         route.fulfill({
             status: 429,
-            headers: { "Retry-After": "60" },
+            headers: { "Retry-After": "600" },
             contentType: "application/problem+json",
             body: JSON.stringify({
                 title: "Too many",
@@ -301,7 +301,7 @@ test("the download shows a kind message, not raw JSON, when told to slow down", 
         .getByRole("button", { name: "Download my family's data" })
         .click();
     await expect(
-        page.getByRole("alert").getByText(/Slow down a little/),
+        page.getByRole("alert").getByText(/try again in about 10 minutes/),
     ).toBeVisible();
     await expect(page.getByText("too_many_requests")).toHaveCount(0);
     expect(downloaded).toBe(false);

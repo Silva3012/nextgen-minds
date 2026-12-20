@@ -30,5 +30,12 @@ export async function fetchExport(
     } catch {
         body = undefined;
     }
-    return { kind: "message", message: toExportMessage(response.status, body) };
+    return {
+        kind: "message",
+        message: toExportMessage(
+            response.status,
+            body,
+            response.headers.get("Retry-After"),
+        ),
+    };
 }

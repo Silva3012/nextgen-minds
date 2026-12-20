@@ -40,17 +40,58 @@ describe("fetchExport", () => {
         });
     });
 
-    it("asks to slow down on 429 and never shows the body", async () => {
+    it("says how long to wait on 429 from Retry-After and never shows the body", async () => {
         stubFetch(
             Response.json(
                 { code: "too_many_requests", detail: "raw" },
-                { status: 429 },
+                { status: 429, headers: { "Retry-After": "600" } },
             ),
         );
         const outcome = await fetchExport();
         expect(outcome).toEqual({
             kind: "message",
-            message: "Slow down a little and try again in a minute.",
+            message:
+                "You have made a few downloads already. Please try again in about 10 minutes.",
+        });
+    });
+
+    it("says about 10 minutes on 429 when Retry-After is missing or odd", async () => {
+        for (const headers of [undefined, { "Retry-After": "soon" }]) {
+            stubFetch(
+                Response.json(
+                    { code: "too_many_requests" },
+                    { status: 429, headers },
+                ),
+            );
+            const outcome = await fetchExport();
+            expect(outcome).toMatchObject({
+                message: expect.stringContaining("in about 10 minutes."),
+            });
+        }
+    });
+
+    it("rounds a short Retry-After up to whole minutes", async () => {
+        stubFetch(
+            Response.json(
+                { code: "too_many_requests" },
+                { status: 429, headers: { "Retry-After": "61" } },
+            ),
+        );
+        await expect(fetchExport()).resolves.toMatchObject({
+            message: expect.stringContaining("in about 2 minutes."),
+        });
+    });
+
+    it("asks to sign in again on 401 family_gone and never shows the body", async () => {
+        stubFetch(
+            Response.json(
+                { code: "family_gone", detail: "raw" },
+                { status: 401 },
+            ),
+        );
+        await expect(fetchExport()).resolves.toEqual({
+            kind: "message",
+            message: "Please sign in again, then try again.",
         });
     });
 
