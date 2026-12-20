@@ -1,4 +1,8 @@
-# Staging on Azure
+# Staging and production on Azure
+
+This page starts with staging. The [Production](#production-d-033) section is further down.
+
+## Staging
 
 Staging runs on Azure and redeploys every time something is merged into `develop` (decisions D-012 and D-016).
 You set it up once, from a phone, with one script and three GitHub secrets.
@@ -103,3 +107,67 @@ To move it back later, delete the server, set `POSTGRES_LOCATION` to blank, and 
 
 The failed South Africa North attempts left an empty server record (`pg-ngm-staging-4zio7rrflmvmw`) that `az postgres flexible-server list` does not show.
 It costs nothing. To remove it: `az resource delete -g rg-nextgenminds-staging -n pg-ngm-staging-4zio7rrflmvmw --resource-type Microsoft.DBforPostgreSQL/flexibleServers`.
+
+## Production (D-033)
+
+Production is the environment real pilot families use. It is built from the same Bicep as staging (`environmentName=production`),
+lives in its own resource group (`rg-nextgenminds-production`) with its own Key Vault, database, storage, Container Apps, Log Analytics
+and Application Insights, and **only changes when you approve a release**.
+
+### What differs from staging
+
+| | Staging | Production |
+| --- | --- | --- |
+| Deploys | every merge into `develop`, by itself | every push to `main`, after you approve it on GitHub |
+| Resource group, names | `rg-nextgenminds-staging`, `...-staging` | `rg-nextgenminds-production`, `...-production` |
+| GitHub identity | `gh-nextgenminds-staging`, repository secrets | `gh-nextgenminds-production`, secrets of the `production` environment only |
+| Database region | North Europe (D-018) | South Africa North first (POPIA: child data stays in South Africa), North Europe only if Azure has no capacity |
+| API replicas kept running | 0 (wakes slowly after idle) | 1 (always on) |
+| Web replicas kept running | 0 | 0 (wakes in a few seconds; set `webMinReplicas` to 1 in `infra/main.bicep` if that annoys families) |
+| Monthly AI cost cap (D-024) | US$5 | US$10 |
+| Log Analytics cap | 0.15 GB a day | 0.25 GB a day |
+| Database backups | 7 days | 7 days (the cheapest; Azure allows up to 35) |
+
+Why the API stays running in production: Quests are made by a background job inside the API, and a family waiting on a Quest or a
+child opening a mission should not wait 10 to 20 seconds for a cold start. It costs about US$5 to 6 a month. The web app can
+scale to zero because it only serves pages and wakes quickly. These numbers are the `environmentSettings` block at the top of `infra/main.bicep`.
+
+### Your steps, in order
+
+1. **Create the GitHub environment.** Open https://github.com/Silva3012/nextgen-minds/settings/environments, choose **New environment**, name it exactly `production`.
+   - Tick **Required reviewers** and add **Silva3012** (you). This is what makes every release wait for you.
+   - Under **Deployment branches and tags** choose **Selected branches and tags** and add the rule `main`.
+2. **Run the setup script for production** (once; safe to run again). It creates the resource group, the Key Vault with a generated database password (never shown), the `gh-nextgenminds-production` identity, its two federated credentials for the `production` environment, and Contributor on the production resource group only.
+   - Cloud Shell (Bash): `curl -fsSLo setup-azure.sh https://raw.githubusercontent.com/Silva3012/nextgen-minds/develop/infra/setup-azure.sh` then `bash setup-azure.sh production`
+   - Windows PowerShell: download `setup-azure.ps1` as in the staging steps, then `powershell -ExecutionPolicy Bypass -File .\setup-azure.ps1 -Environment production`
+   - It warns that the small database size may not be offered in South Africa North. That is expected (see "Database region" below).
+3. **Add the three secrets to the `production` environment** (not to the repository): on the environment page, **Add environment secret**, with the exact names `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` and the values the script printed. They are ids, not passwords. Environment secrets override the repository ones of the same name, so staging keeps using its own.
+4. **Put the Anthropic key in the production Key Vault** as the secret `anthropic-api-key`. The script printed the vault name and a command that asks for the key without showing it. A deploy fails until this secret exists.
+5. **Release.** Open a pull request from `develop` into `main` and merge it. That starts **Deploy production**. It builds the images, then stops at **Review deployments**: open the run in the Actions tab, choose **Review deployments**, tick `production`, **Approve and deploy**.
+6. **Check it.** The run's Summary shows the web address. The smoke test checks `/` and `/api/health` (API and database must both be Healthy).
+7. The packages `nextgen-minds-api` and `nextgen-minds-web` are already public from staging. If the first run says a package is not public, make it public as in "First deploy" above.
+
+### Database region
+
+The deploy tries **South Africa North** for the database. If Azure answers `RegionalAllocationFailed` (as it did for staging on 2026-12-08), open Actions, **Deploy production**, **Run workflow** and set `postgres_location` to `northeurope` (and, if needed, `postgres_zone` to `1`, `2`, `3`, or `postgres_sku` to `Standard_B1s`).
+The data would then live in Europe, so **tell the lawyer** before real families sign up (D-018).
+Once the server exists, every later deploy keeps its region, size and zone by itself; these inputs only matter for the first creation.
+A failed attempt can leave a half-made server record: remove it as in "If the database can't be created" above, with `rg-nextgenminds-production`.
+
+### What production costs
+
+About US$21 to 27 a month (roughly R380 to R490) on top of staging's US$16 to 20: the PostgreSQL B1ms server and its disk, plus about US$5 to 6 for the always-on API. Container Apps, Log Analytics and Application Insights should mostly stay inside the free monthly grants at pilot traffic. The AI cap adds at most US$10 in a bad month. This is an estimate from list prices.
+
+### Roll back
+
+The images for every release stay in GHCR, tagged with the commit.
+
+1. Open Actions, **Deploy production**, and pick the last run that was good.
+2. **Re-run all jobs**, then approve it like any release. That deploys the old commit's images again.
+3. Then revert the bad change on `main` with a pull request, so the next push does not bring it back.
+
+Database changes are not undone by a rollback: migrations only go forward. If the bad release changed the database, fix it forward instead (a new release) and ask an engineer first.
+
+### Reading the pilot's ratings
+
+Families rate finished projects (stars and a comment). The evals runner can export them for the eval set: see "Export the pilot's ratings" in `backend/evals/README.md`. It needs a temporary firewall rule for your own address on the production database, and you delete it afterwards.

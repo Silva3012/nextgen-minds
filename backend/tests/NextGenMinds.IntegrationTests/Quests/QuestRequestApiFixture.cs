@@ -66,7 +66,7 @@ public class QuestRequestApiFixture : IAsyncLifetime
         _factory.CreateClient().Dispose(); // starts the host, which applies the migrations
     }
 
-    public async Task DisposeAsync()
+    public virtual async Task DisposeAsync()
     {
         await _factory.DisposeAsync();
         await _postgres.DisposeAsync();

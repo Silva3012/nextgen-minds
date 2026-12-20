@@ -47,6 +47,7 @@ The report goes to `backend/evals/reports/<date-time>-<model>/` (not committed; 
 | `summary.md` | Pass rate, first-attempt pass rate, the 80% verdict, rejected rules by attempt, the coach-question pass rate (S3.3: share of first drafts with no `coach.*` rejection, and Quests with a question on every mission; read the questions in `quests/<id>.md`), safety flags, request-fidelity failures, cost, time, and a table with one row per request (including missions and sessions needed against sessions asked for) |
 | `summary.json` | The same numbers for tools |
 | `quests/<id>.md` | One Quest, readable, with the request on top. Hand these to the raters |
+| `quests/<id>.json` | The same Quest as a **library seed file** (the Quest JSON exactly as generated, plus the interests, sessions and minutes it was made for). Only Quests that passed every check get one. Copy the ones you choose, unchanged, into `backend/library-seed/` (see its README: committing the file is the adult approval) |
 
 The "sessions needed" column is only a measure. It does not fail a request.
 
@@ -65,6 +66,54 @@ The row whose `quest_id` is `EXAMPLE` is ignored.
 Exit codes: 0 the bar was met, 1 it was not, 2 the run could not start (bad input, no key, missing file).
 A generation run that stops early (cost cap or Ctrl+C) is `INCOMPLETE` and exits 3: it does not say whether the bar was met. The report still shows the pass rate over the requests that ran and lists the ones "Not run".
 A subset run uses the same exit codes as a full run; only its headline and summary mark it as not M0 evidence.
+
+## Export the pilot's ratings
+
+Families rate their finished projects in the app (1 to 5 stars and an optional comment). To bring those ratings into the eval set:
+
+```powershell
+dotnet run --project backend/evals/NextGenMinds.Evals -- export-ratings --connection "<connection string>" --out backend/evals/quest-set/ratings-pilot.csv
+```
+
+`--out` is optional (that path is the default). The command makes no AI calls and only reads: it opens a read-only transaction and selects
+the Quest id, the Quest title, the stars, the comment and the **day** of the rating. It never reads a family id, adult id, child id or child name.
+Every comment is screened again: one that looks like an email address, a link or a phone number is replaced by `[comment withheld: it looked like contact details]`
+(the whole comment, not a part of it), and the command says how many it withheld.
+
+The file has the columns `quest_id,quest_title,stars,comment,rated_on`. It is a sibling of `ratings.csv`, not the same format: a family gives stars and
+words, not the eight rater questions, so `--ratings` does not read it. `quest_id` is the library Quest the rating counts toward, so ratings of copies add up on the original.
+Treat the file as private working data: it holds parents' own words. Do not commit it (`backend/evals/.gitignore` ignores it) and do not post it.
+
+Exit codes: 0 written, 2 could not read the database or write the file. The connection string is never printed.
+
+### Running it against production
+
+The production database only lets Azure services in, so you open it for your own computer for the few minutes this takes, then close it again.
+Run these in Windows PowerShell, signed in with `az login`:
+
+```powershell
+$rg = "rg-nextgenminds-production"
+$server = az postgres flexible-server list -g $rg --query "[0].name" -o tsv
+$vault = az keyvault list -g $rg --query "[0].name" -o tsv
+$ip = (Invoke-RestMethod https://api.ipify.org).Trim()
+
+# 1. Let your computer in (remember to delete this rule in step 4).
+az postgres flexible-server firewall-rule create -g $rg -n $server --rule-name ntsika-export --start-ip-address $ip --end-ip-address $ip
+
+# 2. Put the connection string in an environment variable for this window only (it never shows on screen or in the command history).
+$pw = az keyvault secret show --vault-name $vault --name postgres-admin-password --query value -o tsv
+$env:NGM_EXPORT_CONNECTION = "Host=$server.postgres.database.azure.com;Database=nextgenminds;Username=ngmadmin;Password=$pw;SSL Mode=Require"
+
+# 3. Export.
+dotnet run --project backend/evals/NextGenMinds.Evals -- export-ratings
+
+# 4. Close the door again, and forget the secret.
+az postgres flexible-server firewall-rule delete -g $rg -n $server --rule-name ntsika-export --yes
+Remove-Item Env:NGM_EXPORT_CONNECTION; Remove-Variable pw
+```
+
+If the database is in another resource group or region, the server name in step 2 is still `<name>.postgres.database.azure.com`.
+If step 3 times out, check the rule from step 1 exists (`az postgres flexible-server firewall-rule list -g $rg -n $server`). Run step 4 even if step 3 failed.
 
 ## Rater guide
 
