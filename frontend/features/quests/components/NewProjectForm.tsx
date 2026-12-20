@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TextField } from "@/components/TextField";
 import { FormMessage } from "@/features/families/components/FormMessage";
 import { useInterests } from "../hooks/useInterests";
+import { InterestsSkeleton } from "./InterestsSkeleton";
 import { useNewProjectFlow } from "../hooks/useNewProjectFlow";
 import {
     DEFAULT_MINUTES,
@@ -102,9 +103,7 @@ export function NewProjectForm() {
                         </button>
                     </div>
                 ) : (
-                    <p role="status" className="text-muted">
-                        Getting interests…
-                    </p>
+                    <InterestsSkeleton />
                 )}
                 <p
                     role="status"

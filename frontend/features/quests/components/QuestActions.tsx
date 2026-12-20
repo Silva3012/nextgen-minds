@@ -81,7 +81,7 @@ export function QuestActions({
                 onClick={() => send.mutate()}
                 className={primary}
             >
-                Send to my parent
+                {send.isPending ? "Sending…" : "Send to my parent"}
             </button>
             <button
                 type="button"
@@ -98,7 +98,10 @@ export function QuestActions({
                 }
                 className={secondary}
             >
-                Give me a new idea
+                {/* Only an accepted new idea keeps the label: a refused one (e.g. the daily limit) says why below. */}
+                {regenerate.isPending || regenerate.data?.ok === true
+                    ? "Getting a new idea…"
+                    : "Give me a new idea"}
             </button>
             <p role="status" className="min-h-5 text-sm text-warning">
                 {problem ?? ""}

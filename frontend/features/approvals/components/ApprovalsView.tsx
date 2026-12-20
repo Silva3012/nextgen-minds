@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CardListSkeleton } from "@/components/CardListSkeleton";
 import {
     noteForOutcome,
     waitingText,
@@ -60,6 +61,7 @@ export function ApprovalsView() {
                 failed={query.isError}
                 approvals={approvals}
                 busy={answer.isPending}
+                answering={answer.isPending ? answer.variables : undefined}
                 onRetry={() => void query.refetch()}
                 onAnswer={onAnswer}
             />
@@ -72,6 +74,7 @@ type BodyProps = {
     failed: boolean;
     approvals: PendingApproval[];
     busy: boolean;
+    answering: { questId: string; answer: Answer } | undefined;
     onRetry: () => void;
     onAnswer: (questId: string, childName: string, which: Answer) => void;
 };
@@ -81,15 +84,11 @@ function Body({
     failed,
     approvals,
     busy,
+    answering,
     onRetry,
     onAnswer,
 }: BodyProps) {
-    if (pending)
-        return (
-            <p role="status" className="text-muted">
-                Getting your projects…
-            </p>
-        );
+    if (pending) return <CardListSkeleton label="Getting your projects" />;
     if (failed)
         return (
             <section className="flex max-w-[560px] flex-col items-start gap-3 rounded-card bg-surface p-7">
@@ -117,6 +116,11 @@ function Body({
                     key={approval.questId}
                     approval={approval}
                     disabled={busy}
+                    answering={
+                        answering?.questId === approval.questId
+                            ? answering.answer
+                            : undefined
+                    }
                     onAnswer={(which) =>
                         onAnswer(approval.questId, approval.childName, which)
                     }

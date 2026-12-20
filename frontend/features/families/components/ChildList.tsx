@@ -5,6 +5,7 @@ import { useChildren } from "../hooks/useChildren";
 import { ChildLevelsLine } from "@/features/portfolio/progress/components/ChildLevelsLine";
 import { PdfDownloadLink } from "@/features/portfolio/projects/components/PdfDownloadLink";
 import { ChildAvatar } from "./ChildAvatar";
+import { ChildTilesSkeleton } from "./ChildTilesSkeleton";
 import { SetPinForm } from "./SetPinForm";
 
 export function ChildList() {
@@ -12,7 +13,7 @@ export function ChildList() {
     const [openId, setOpenId] = useState<string>();
     const [savedName, setSavedName] = useState<string>();
 
-    if (isPending) return <p className="text-muted">Loading your children…</p>;
+    if (isPending) return <ChildTilesSkeleton />;
     if (isError)
         return (
             <div className="flex flex-col items-start gap-2">

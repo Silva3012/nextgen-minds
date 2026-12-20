@@ -65,7 +65,7 @@ export function ReflectionField({
                     onClick={() => save.mutate(value)}
                     className={primarySmallButton}
                 >
-                    Save
+                    {save.isPending ? "Saving…" : "Save"}
                 </button>
                 <span id="reflect-note" className="text-sm text-muted">
                     {value.length} / {maxReflectionLength}
