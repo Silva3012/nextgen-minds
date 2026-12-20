@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-20 by Orchestrator
 
 ## Next action
-S5.3 in progress (D-033). Waiting on Ntsika's card: which Quests seed the library. PR #36 (export order fix) open. Ntsika: check S5.1 on staging (limits per network, telemetry).
+S5.3 PR #39 open. Waiting on Ntsika: accept D-034 (seeded library Quests), merge #39, re-run the eval and pick seed Quests, then set up production (infra/README.md). Ntsika: check S5.1 on staging (limits per network, telemetry).
 
 ## Slices
 
@@ -43,7 +43,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S4.4 | Parent rates a Quest | BE · FE | M3 | done | `feature/s4.4-parent-rating` | [#32](https://github.com/Silva3012/nextgen-minds/pull/32) | [s4.4-parent-rating](../slices/s4.4-parent-rating/) | |
 | S5.1 | Usage, costs and limits | BE · FE | M4 | done | `feature/s5.1-usage-limits` | [#33](https://github.com/Silva3012/nextgen-minds/pull/33) | [s5.1-usage-limits](../slices/s5.1-usage-limits/) | D-030; Azure Monitor package approved |
 | S5.2 | Privacy export and delete | BE · FE | S5.1 | done | `feature/s5.2-privacy` | [#35](https://github.com/Silva3012/nextgen-minds/pull/35) | [s5.2-privacy](../slices/s5.2-privacy/) | D-031, D-032; notice text from Ntsika later |
-| S5.3 | Launch readiness | BE · FE · infra | S5.2 | backend | `feature/s5.3-launch-readiness` | | [s5.3-launch-readiness](../slices/s5.3-launch-readiness/) | Production env approved 2026-12-18 |
+| S5.3 | Launch readiness | BE · FE · infra | S5.2 | pr-open | `feature/s5.3-launch-readiness` | #39 | [s5.3-launch-readiness](../slices/s5.3-launch-readiness/) | Production env approved 2026-12-18 |
 
 (All slices are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)
 

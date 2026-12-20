@@ -110,3 +110,4 @@ Entry format:
 - 2026-12-19 — D-032 — accepted (sign-in rechecked every 1 minute) — [D-032](../decisions/D-032-adult-session-recheck.md)
 - 2026-12-20 11:23 — S5.2 — merged into develop (PR #35) — [S5.2](../slices/s5.2-privacy/run-log.md)
 - 2026-12-20 11:35 — S5.3 — slice started (D-033) — [S5.3](../slices/s5.3-launch-readiness/run-log.md)
+- 2026-12-20 — S5.3 — PR #39 opened; D-034 proposed — [S5.3](../slices/s5.3-launch-readiness/run-log.md)
