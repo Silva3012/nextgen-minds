@@ -84,7 +84,7 @@ public sealed class FamilyPrivacyTests(QuestRequestApiFixture fixture) : IClassF
         }
 
         var json = Encoding.UTF8.GetString(files["family.json"]);
-        return (JsonDocument.Parse(json).RootElement, files, json + "\n" + string.Join('\n', files.Keys));
+        return (JsonElement.Parse(json), files, json + "\n" + string.Join('\n', files.Keys));
     }
 
     private async Task<(FamilyPrivacySeed A, FamilyPrivacySeed B)> TwoFamiliesAsync()

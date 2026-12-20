@@ -64,7 +64,7 @@ public sealed class ZipFamilyExportWriterTests
         await fileStream.CopyToAsync(copy);
         Assert.Equal(photo, copy.ToArray());
         using var json = new StreamReader(zip.GetEntry("family.json")!.Open(), Encoding.UTF8);
-        var root = JsonDocument.Parse(await json.ReadToEndAsync()).RootElement;
+        var root = JsonElement.Parse(await json.ReadToEndAsync());
         Assert.Equal("evidence/sipho/juice-lab/mix-2.jpg", root.GetProperty("missingFiles")[0].GetString());
     }
 }

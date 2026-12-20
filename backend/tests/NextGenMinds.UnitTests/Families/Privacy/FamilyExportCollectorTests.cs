@@ -11,7 +11,7 @@ public sealed class FamilyExportCollectorTests
     private static ExportChild Child(string name, int day) =>
         new(Guid.NewGuid(), name, "fox", "9-12", new DateTimeOffset(2026, 12, day, 8, 0, 0, TimeSpan.Zero));
 
-    private static JsonElement Parse(FamilyExportCollector collector) => JsonDocument.Parse(collector.ToJson(_at)).RootElement;
+    private static JsonElement Parse(FamilyExportCollector collector) => JsonElement.Parse(collector.ToJson(_at));
 
     [Fact]
     public void ToJson_Empty_HasVersionTimeChildrenAndMissingFiles()
