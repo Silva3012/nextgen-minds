@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M5 — Harden and launch the pilot
 **Milestone plan approved:** yes (2026-12-18)
-**Slice in flight:** S5.2 (qa)
+**Slice in flight:** S5.2 (changes, QA loop 1)
 **Last updated:** 2026-12-18 by Orchestrator
 
 ## Next action
-S5.2 backend and frontend done (D-031, D-032); QA running. Privacy notice text comes later from Ntsika (placeholder kept, rendered from one content file). Ntsika: check S5.1 on staging (limits per network, telemetry in Application Insights).
+S5.2 backend and frontend done (D-031, D-032); QA loop 1 FAIL: stale child browser can create rows after delete; backend fixing. Privacy notice text comes later from Ntsika (placeholder kept, rendered from one content file). Ntsika: check S5.1 on staging (limits per network, telemetry in Application Insights).
 
 ## Slices
 
@@ -42,7 +42,7 @@ Folder: `docs/slices/<slice-id>-<short-name>/` (brief, run log, write-up), linke
 | S4.3 | My projects and PDF export | BE · FE | S4.2 | done | `feature/s4.3-my-projects-pdf` | [#31](https://github.com/Silva3012/nextgen-minds/pull/31) | [s4.3-my-projects-pdf](../slices/s4.3-my-projects-pdf/) | Design screen 8; QuestPDF approved |
 | S4.4 | Parent rates a Quest | BE · FE | M3 | done | `feature/s4.4-parent-rating` | [#32](https://github.com/Silva3012/nextgen-minds/pull/32) | [s4.4-parent-rating](../slices/s4.4-parent-rating/) | |
 | S5.1 | Usage, costs and limits | BE · FE | M4 | done | `feature/s5.1-usage-limits` | [#33](https://github.com/Silva3012/nextgen-minds/pull/33) | [s5.1-usage-limits](../slices/s5.1-usage-limits/) | D-030; Azure Monitor package approved |
-| S5.2 | Privacy export and delete | BE · FE | S5.1 | qa | `feature/s5.2-privacy` | | [s5.2-privacy](../slices/s5.2-privacy/) | D-031, D-032; notice text from Ntsika later |
+| S5.2 | Privacy export and delete | BE · FE | S5.1 | changes | `feature/s5.2-privacy` | | [s5.2-privacy](../slices/s5.2-privacy/) | D-031, D-032; notice text from Ntsika later |
 | S5.3 | Launch readiness | BE · FE · infra | S5.2 | todo | | | | Production env approved 2026-12-18 |
 
 (All slices are listed in `docs/IMPLEMENTATION_PLAN.md` and added here when their milestone starts.)

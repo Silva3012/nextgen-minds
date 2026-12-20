@@ -62,3 +62,31 @@ Decisions needed: none.
 Notes for QA: ZIP name nextgen-minds-family-<date>.zip; >3 exports in 10 min → slow-down message; kid mode / child session show the gate, not Settings; many photos for memory. Delete: wrong password, wrong word (incl. lowercase), both; 5 wrong → 423; success → /goodbye and old sign-in fails; Back after delete must not show the old family. /goodbye and /privacy with no session. Settings at 360 px and laptop, 44 px targets. Working tree is CRLF, index LF: a broad prettier --write flips whole files. npm run api:generate fails on Windows (${OPENAPI_URL:-…} shell syntax); used npx openapi-typescript directly.
 ```
 - QA delegated.
+
+## 2026-12-20 — QA report (loop 1): FAIL
+- Everything in the brief passes except one backend defect. Checks:
+  - live export under real Kestrel: 15 files, 36 MB, streams (working set 181 → 197 MB), 27 s against Azurite
+  - zero children and zero evidence
+  - rate limit gives 429 with `Retry-After: 600`
+  - 401 and 403 for no session, child session and kid mode
+  - field codes, lockout 423, three concurrent deletes all 204
+  - D-032 copied cookie gives 401 after 65 s
+  - /privacy and /goodbye open with no session
+  - Settings at 360 and 1280 px with 44 px targets
+- Tests added:
+  - `frontend/e2e/s5.2-privacy.spec.ts`: 3 tests covering the public pages, download → delete → goodbye (ZIP parsed, JPEG checked) and the 429 message
+  - a skipped integration test pinning the defect
+  - a seed clock advance that fixes a flake (photo and audio had the same `CreatedAt` after the D-032 tests moved the shared clock)
+  - Commits `a5ef562` and `b084627`.
+- Results:
+  - build: 0 warnings
+  - unit: 914 passed
+  - integration: 437 passed, 1 skipped (the defect)
+  - Vitest: 226 passed
+  - Playwright: 21 passed (needs `PW_CHROMIUM_PATH` locally)
+- **Defect 1 (backend, medium):** a stale child browser on another device can still call `POST /quest-requests` inside the D-032 window (≤ 1 min after delete). It gets 202, and the worker creates an orphan `QuestRequest` (with the "noticed" text), a `Quest` and a `UsageEvent` for the deleted family. No one can export or delete those rows. Expected: refuse (401 or 404) any child request whose family or child no longer exists. Pinned by `Delete_AStaleChildBrowserInsideTheRecheckWindow_CannotCreateNewRowsForTheDeletedFamily`; remove its Skip when fixed.
+- Notes, not defects:
+  - The export 429 says "try again in a minute", but `Retry-After` is 600 s (copy reused from S5.1).
+  - The rate limiter runs before authorization, so anonymous calls to export use up the per-IP permits.
+  - The export holds the whole ZIP in browser memory (as handed off).
+- Routed: defect 1 → backend; export 429 wording → frontend (copy only).
