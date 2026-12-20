@@ -395,8 +395,8 @@ public sealed class FamilyPrivacyTests(QuestRequestApiFixture fixture) : IClassF
 
     // QA defect (S5.2): inside the one-minute D-032 window a child browser that still holds both cookies can create a Quest request
     // for the deleted family (202), and the worker then makes a Quest and a usage event for it: rows nobody can delete or export.
-    // Remove the Skip when the request endpoint refuses a child whose family is gone.
-    [Fact(Skip = "QA defect S5.2: POST /quest-requests from a stale child browser recreates rows for a deleted family inside the 1-minute window")]
+    // FamilyMustExistInterceptor refuses any save that adds rows for a family that is gone, so the request is refused with 401.
+    [Fact]
     public async Task Delete_AStaleChildBrowserInsideTheRecheckWindow_CannotCreateNewRowsForTheDeletedFamily()
     {
         var a = await FamilyPrivacySeed.CreateOriginalAsync(_fixture, "Aiko", 41);
@@ -405,9 +405,35 @@ public sealed class FamilyPrivacyTests(QuestRequestApiFixture fixture) : IClassF
 
         var response = await a.Child.Client.PostAsync("/quest-requests", QuestRequestApiFixture.ValidBody(["football"], "stale noticed text"));
 
-        Assert.True((int)response.StatusCode is >= 400 and < 500, $"answered {(int)response.StatusCode}");
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("family_gone", (await CookieClient.ReadAsync(response)).GetProperty("code").GetString());
         await Task.Delay(500); // let a worker that was wrongly queued finish
         Assert.Equal(0, await TotalRowsAsync(a.FamilyId));
+    }
+
+    [Fact]
+    public async Task Delete_AStaleAdultCookieAddingAChildInsideTheRecheckWindow_Returns401AndCreatesNothing()
+    {
+        var a = await FamilyPrivacySeed.CreateOriginalAsync(_fixture, "Aiko", 41);
+        var parent = await a.ParentAsync(_fixture);
+        var copy = _fixture.CreateClient();
+        copy.Set("ngm.adult", parent.Cookies["ngm.adult"]);
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.PostAsync("/families/me/delete", DeleteBody(a))).StatusCode);
+
+        // No clock advance: the copy still passes the cookie recheck, so only the save guard stands in the way.
+        var response = await copy.PostAsync("/children", new { displayName = "Zed", avatar = "create", ageBand = "9-10", pin = "2486" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("family_gone", (await CookieClient.ReadAsync(response)).GetProperty("code").GetString());
+        Assert.Equal(0, await TotalRowsAsync(a.FamilyId));
+    }
+
+    [Fact]
+    public async Task SignUp_StillCreatesAFamilyAndItsAdultInOneSave()
+    {
+        var response = await _fixture.CreateClient().PostAsync("/auth/signup", new { name = "Parent", email = $"guard-{Guid.NewGuid():N}@example.com", password = "a long enough pass", consent = true });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
     [Theory]

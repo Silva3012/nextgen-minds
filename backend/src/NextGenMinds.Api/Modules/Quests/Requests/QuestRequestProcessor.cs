@@ -8,6 +8,7 @@ using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Shared.Ai;
 using NextGenMinds.Api.Shared.Outcomes;
 using NextGenMinds.Api.Shared.Persistence;
+using NextGenMinds.Api.Shared.Tenancy;
 
 namespace NextGenMinds.Api.Modules.Quests.Requests;
 
@@ -37,6 +38,11 @@ public sealed partial class QuestRequestProcessor(
         try
         {
             await RunAsync(record, cancellationToken);
+        }
+        catch (FamilyNoLongerExistsException)
+        {
+            // The family was deleted while the pipeline ran and the save guard refused the Quest (S5.2). Nothing was stored.
+            LogRequestGone(record.Id);
         }
         catch (DbUpdateException)
         {

@@ -11,6 +11,7 @@ using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Families.ChildSessions;
 using NextGenMinds.Api.Modules.Families.KidMode;
 using NextGenMinds.Api.Modules.Families.Model;
+using NextGenMinds.Api.Modules.Families.Persistence;
 using NextGenMinds.Api.Modules.Families.Privacy;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.Privacy;
@@ -28,6 +29,10 @@ public static class FamiliesModule
         services.AddHttpContextAccessor();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
+
+        // A save that would create rows for a deleted family is refused with 401 (D-032 window); see FamilyMustExistInterceptor.
+        services.AddSingleton<FamilyMustExistInterceptor>();
+        services.AddExceptionHandler<FamilyNoLongerExistsHandler>();
 
         // Cookie keys live in PostgreSQL so sign-ins survive restarts and scale-to-zero (D-020).
         services.AddDataProtection()

@@ -2,6 +2,7 @@ using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Families.Children;
+using NextGenMinds.Api.Modules.Families.Persistence;
 using NextGenMinds.Api.Modules.Insights;
 using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Missions.Player;
@@ -26,7 +27,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>((sp, options) =>
-    options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Postgres")));
+    options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Postgres"))
+        .AddInterceptors(sp.GetRequiredService<FamilyMustExistInterceptor>()));
 builder.Services.AddOptions<DatabaseOptions>()
     .Bind(builder.Configuration.GetSection(DatabaseOptions.SectionName))
     .ValidateOnStart();
