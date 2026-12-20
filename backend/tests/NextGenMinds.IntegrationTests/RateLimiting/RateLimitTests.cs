@@ -110,6 +110,36 @@ public sealed class RateLimitTests(RateLimitApiFixture fixture) : IClassFixture<
     }
 
     [Fact]
+    public async Task FamilyExports_ThirdInTheWindow_Returns429TooManyRequests()
+    {
+        NewAddress();
+        var (parent, _, _) = await _fixture.SignUpParentAsync();
+
+        for (var i = 0; i < 2; i++)
+        {
+            var ok = await parent.GetAsync("/families/me/export");
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+            Assert.Equal("application/zip", ok.Content.Headers.ContentType?.MediaType);
+        }
+
+        await AssertTooManyAsync(await parent.GetAsync("/families/me/export"));
+    }
+
+    [Fact]
+    public async Task DeleteFamily_SharesTheSignInAllowance_AndALimitedTryDeletesNothing()
+    {
+        NewAddress();
+        var (parent, _, password) = await _fixture.SignUpParentAsync(); // the sign-up took one of the three
+        var wrong = new { password = "not the password", confirmation = "DELETE" };
+        Assert.Equal(HttpStatusCode.BadRequest, (await parent.PostAsync("/families/me/delete", wrong)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await parent.PostAsync("/families/me/delete", wrong)).StatusCode);
+
+        await AssertTooManyAsync(await parent.PostAsync("/families/me/delete", new { password, confirmation = "DELETE" }));
+
+        Assert.Equal(HttpStatusCode.OK, (await parent.GetAsync("/auth/me")).StatusCode);
+    }
+
+    [Fact]
     public async Task PdfDownloads_ThirdInAMinute_Returns429TooManyRequests()
     {
         NewAddress();

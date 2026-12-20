@@ -2,6 +2,7 @@ using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using NextGenMinds.Api.Modules.Families;
 using NextGenMinds.Api.Modules.Families.Children;
+using NextGenMinds.Api.Modules.Families.Persistence;
 using NextGenMinds.Api.Modules.Insights;
 using NextGenMinds.Api.Modules.Missions;
 using NextGenMinds.Api.Modules.Missions.Player;
@@ -26,7 +27,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>((sp, options) =>
-    options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Postgres")));
+    options.UseNpgsql(sp.GetRequiredService<IConfiguration>().GetConnectionString("Postgres"))
+        .AddInterceptors(sp.GetRequiredService<FamilyMustExistInterceptor>()));
 builder.Services.AddOptions<DatabaseOptions>()
     .Bind(builder.Configuration.GetSection(DatabaseOptions.SectionName))
     .ValidateOnStart();
@@ -37,7 +39,7 @@ builder.Services.AddScoped<HealthService>();
 // The database logger goes first: AddAnthropicAi keeps a logger that is already registered.
 builder.Services.AddInsightsModule();
 builder.Services.AddQuestAiProvider(builder.Configuration, builder.Environment);
-builder.Services.AddFamiliesModule();
+builder.Services.AddFamiliesModule(builder.Configuration);
 builder.Services.AddMissionsModule();
 builder.Services.AddPortfolioModule(builder.Configuration);
 builder.Services.AddQuestsModule(builder.Configuration);

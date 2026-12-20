@@ -30,6 +30,10 @@ public sealed class RateLimitOptions
     [ValidateObjectMembers]
     public WindowLimitOptions PdfDownloads { get; init; } = new() { PermitLimit = 5, WindowSeconds = 60 };
 
+    /// <summary>"Download my family's data" (S5.2): a ZIP of every photo, so a few per ten minutes is plenty.</summary>
+    [ValidateObjectMembers]
+    public WindowLimitOptions FamilyExports { get; init; } = new() { PermitLimit = 3, WindowSeconds = 600 };
+
     /// <summary>How many PDFs one API instance renders at once. Rendering is CPU- and memory-heavy.</summary>
     [Range(1, 64)]
     public int MaxConcurrentPdfRenders { get; init; } = 2;

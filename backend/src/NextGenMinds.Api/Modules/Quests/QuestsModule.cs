@@ -4,12 +4,14 @@ using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Modules.Quests.Generation.Development;
 using NextGenMinds.Api.Modules.Quests.Library;
+using NextGenMinds.Api.Modules.Quests.Privacy;
 using NextGenMinds.Api.Modules.Quests.Ratings;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Modules.Quests.Validation;
 using NextGenMinds.Api.Modules.Quests.Validation.Rules;
 using NextGenMinds.Api.Shared.Ai;
+using NextGenMinds.Api.Shared.Privacy;
 using NextGenMinds.Api.Shared.Safety;
 
 namespace NextGenMinds.Api.Modules.Quests;
@@ -76,6 +78,9 @@ public static class QuestsModule
         services.AddScoped<DailyRequestLimit>();
         services.AddScoped<QuestLibraryService>();
         services.AddScoped<QuestRequestProcessor>();
+        services.AddScoped<QuestsDataContributor>();
+        services.AddScoped<IFamilyDataExporter>(sp => sp.GetRequiredService<QuestsDataContributor>());
+        services.AddScoped<IFamilyDataEraser>(sp => sp.GetRequiredService<QuestsDataContributor>());
         services.AddHostedService<QuestGenerationWorker>();
         return services;
     }

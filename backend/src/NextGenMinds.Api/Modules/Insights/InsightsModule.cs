@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using NextGenMinds.Api.Modules.Insights.Privacy;
 using NextGenMinds.Api.Shared.Ai;
+using NextGenMinds.Api.Shared.Privacy;
 
 namespace NextGenMinds.Api.Modules.Insights;
 
@@ -14,6 +16,7 @@ public static class InsightsModule
         services.AddSingleton<UsageMetrics>();
         services.AddScoped<IUsageEvents, DbUsageEvents>();
         services.AddScoped<IQuestCostReporter, QuestCostReporter>();
+        services.AddScoped<IFamilyDataEraser, InsightsDataEraser>();
         return services;
     }
 }

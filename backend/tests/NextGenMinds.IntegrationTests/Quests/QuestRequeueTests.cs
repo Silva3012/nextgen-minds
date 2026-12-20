@@ -23,11 +23,13 @@ public sealed class QuestRequeueTests : IAsyncLifetime
 
     private async Task InsertRequestAsync(Guid id, string status)
     {
+        // The family must exist: a Quest is never saved for a family that is gone (FamilyMustExistInterceptor).
         await using var source = NpgsqlDataSource.Create(_postgres.GetConnectionString());
         await source.CreateCommand(
             $"""
+            WITH family AS (INSERT INTO families."Families" ("Id","CreatedAt") VALUES (gen_random_uuid(), now()) RETURNING "Id")
             INSERT INTO quests."QuestRequests" ("Id","FamilyId","ChildId","Interests","NoticedText","UsedFreeText","Sessions","MinutesPerSession","Status","FailureCode","QuestId","CreatedAt","UpdatedAt")
-            VALUES ('{id}', gen_random_uuid(), gen_random_uuid(), ARRAY['space'], NULL, false, 6, 45, '{status}', NULL, NULL, now(), now());
+            SELECT '{id}', "Id", gen_random_uuid(), ARRAY['space'], NULL, false, 6, 45, '{status}', NULL, NULL, now(), now() FROM family;
             """).ExecuteNonQueryAsync();
     }
 

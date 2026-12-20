@@ -4,13 +4,17 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using NextGenMinds.Api.Modules.Families.Auth;
 using NextGenMinds.Api.Modules.Families.Authorization;
 using NextGenMinds.Api.Modules.Families.Children;
 using NextGenMinds.Api.Modules.Families.ChildSessions;
 using NextGenMinds.Api.Modules.Families.KidMode;
 using NextGenMinds.Api.Modules.Families.Model;
+using NextGenMinds.Api.Modules.Families.Persistence;
+using NextGenMinds.Api.Modules.Families.Privacy;
 using NextGenMinds.Api.Shared.Persistence;
+using NextGenMinds.Api.Shared.Privacy;
 using NextGenMinds.Api.Shared.Tenancy;
 
 namespace NextGenMinds.Api.Modules.Families;
@@ -20,11 +24,15 @@ public static class FamiliesModule
     public const string ApplicationName = "NextGenMinds";
     private const string _cookieName = "ngm.adult";
 
-    public static IServiceCollection AddFamiliesModule(this IServiceCollection services)
+    public static IServiceCollection AddFamiliesModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
+
+        // A save that would create rows for a deleted family is refused with 401 (D-032 window); see FamilyMustExistInterceptor.
+        services.AddSingleton<FamilyMustExistInterceptor>();
+        services.AddExceptionHandler<FamilyNoLongerExistsHandler>();
 
         // Cookie keys live in PostgreSQL so sign-ins survive restarts and scale-to-zero (D-020).
         services.AddDataProtection()
@@ -119,6 +127,16 @@ public static class FamiliesModule
                 };
             });
 
+        services.AddOptions<AuthOptions>()
+            .Bind(configuration.GetSection(AuthOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        // How often a copied adult cookie is rechecked against the database (D-032); Identity's default is 30 minutes.
+        services.AddOptions<SecurityStampValidatorOptions>()
+            .Configure<IOptions<AuthOptions>>((options, auth) =>
+                options.ValidationInterval = auth.Value.SecurityStampValidationInterval);
+
         // Secure everywhere except local development over http.
         services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
             .Configure<IWebHostEnvironment>((options, environment) =>
@@ -172,6 +190,10 @@ public static class FamiliesModule
         services.AddScoped<IFamilyChildren, FamilyChildren>();
         services.AddScoped<SignUpService>();
         services.AddScoped<AuthService>();
+        services.AddScoped<FamiliesDataContributor>();
+        services.AddScoped<IFamilyDataExporter>(sp => sp.GetRequiredService<FamiliesDataContributor>());
+        services.AddScoped<IFamilyDataEraser>(sp => sp.GetRequiredService<FamiliesDataContributor>());
+        services.AddScoped<FamilyPrivacyService>();
         return services;
     }
 }

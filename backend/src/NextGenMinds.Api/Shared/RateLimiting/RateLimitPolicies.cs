@@ -7,4 +7,5 @@ public static class RateLimitPolicies
     public const string PinLogin = "pin-login";
     public const string QuestRequests = "quest-requests";
     public const string PdfDownloads = "pdf-downloads";
+    public const string FamilyExports = "family-exports";
 }

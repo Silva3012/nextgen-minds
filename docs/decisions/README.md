@@ -40,3 +40,5 @@ File name: `D-<nnn>-<short-name>.md`, numbered in order. A decision raised durin
 | D-028 | [Evidence uploads](D-028-evidence-uploads.md) | Direct-to-Blob uploads with short-lived SAS; Finish needs a photo or voice note | Accepted |
 | D-029 | [Skill levels and badges](D-029-skill-levels-and-badges.md) | One level per pillar from parent-confirmed missions; badges derived by rules, not stored | Accepted |
 | D-030 | [Usage events and request limits](D-030-usage-and-limits.md) | Usage events table + logs; 10 requests per family per day; IP rate limits; upload sweeper and file checks | Accepted |
+| D-031 | [Family export and delete](D-031-family-export-and-delete.md) | Delete is immediate (password + DELETE) and removes everything incl. library originals; only anonymous AI cost rows stay; export is one ZIP | Accepted |
+| D-032 | [Adult session recheck](D-032-adult-session-recheck.md) | How often a parent's sign-in cookie is rechecked, so a deleted or signed-out session stops working on other devices: every 1 minute | Accepted |

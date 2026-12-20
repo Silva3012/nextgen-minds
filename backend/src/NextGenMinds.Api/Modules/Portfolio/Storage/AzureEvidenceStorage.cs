@@ -107,6 +107,40 @@ public sealed class AzureEvidenceStorage : IEvidenceStorage, IDisposable
     public async Task DeleteAsync(string blobName, CancellationToken cancellationToken) =>
         await _container.GetBlobClient(blobName).DeleteIfExistsAsync(cancellationToken: cancellationToken);
 
+    public async Task<Stream?> OpenReadAsync(string blobName, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var response = await _container.GetBlobClient(blobName).DownloadStreamingAsync(cancellationToken: cancellationToken);
+            return response.Value.Content;
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
+        {
+            return null;
+        }
+    }
+
+    public async Task<int> DeleteByPrefixAsync(string prefix, CancellationToken cancellationToken)
+    {
+        var deleted = 0;
+        try
+        {
+            await foreach (var blob in _container.GetBlobsAsync(BlobTraits.None, BlobStates.None, prefix, cancellationToken))
+            {
+                if (await _container.GetBlobClient(blob.Name).DeleteIfExistsAsync(cancellationToken: cancellationToken))
+                {
+                    deleted++;
+                }
+            }
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
+        {
+            // No container yet, so nothing was ever uploaded.
+        }
+
+        return deleted;
+    }
+
     public void Dispose() => _prepareLock.Dispose();
 
     /// <summary>Creates the private container if it is missing, and (development only) the CORS rules the browser needs. Once per process.</summary>

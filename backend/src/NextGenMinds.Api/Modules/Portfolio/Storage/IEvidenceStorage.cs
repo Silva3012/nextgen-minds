@@ -27,4 +27,16 @@ public interface IEvidenceStorage
 
     /// <summary>Deletes a blob. Succeeds when it is already gone.</summary>
     Task DeleteAsync(string blobName, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A stream that reads a whole blob as it is pulled (nothing is buffered), for copying into a response. Null when there is no
+    /// such blob. The caller disposes the stream.
+    /// </summary>
+    Task<Stream?> OpenReadAsync(string blobName, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes every blob whose name starts with <paramref name="prefix"/> and returns how many it deleted. Safe to run again: blobs
+    /// that are already gone are skipped, and a container that does not exist holds none.
+    /// </summary>
+    Task<int> DeleteByPrefixAsync(string prefix, CancellationToken cancellationToken);
 }
