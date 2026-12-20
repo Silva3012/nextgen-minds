@@ -82,7 +82,7 @@ Every comment is screened again: one that looks like an email address, a link or
 
 The file has the columns `quest_id,quest_title,stars,comment,rated_on`. It is a sibling of `ratings.csv`, not the same format: a family gives stars and
 words, not the eight rater questions, so `--ratings` does not read it. `quest_id` is the library Quest the rating counts toward, so ratings of copies add up on the original.
-Treat the file as private working data: it holds parents' own words. Do not commit it (`backend/evals/.gitignore` ignores it) and do not post it.
+Treat the file as private working data: it holds parents' own words, and a Quest title can echo a child's "something I noticed" words (a family detail can end up there). Do not commit it (`backend/evals/.gitignore` ignores it) and do not post it.
 
 Exit codes: 0 written, 2 could not read the database or write the file. The connection string is never printed.
 

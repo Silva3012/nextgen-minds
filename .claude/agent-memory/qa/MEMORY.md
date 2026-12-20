@@ -2,3 +2,4 @@
 - [Missions slice QA notes](missions_qa.md) — S3.1: coverage map, speech stub in e2e, Vitest beforeEach-return gotcha
 - [Evidence slice QA notes](evidence_qa.md) — S3.2: coverage map, fresh-Azurite recipe, CI Azurite flag risk
 - [Coach question QA notes](coach_qa.md) — S3.3: coverage map, "address" false positive pinned, no-new-AI-path guard
+- [Launch readiness QA notes](launch_qa.md) — S5.3: full-journey e2e, local seed check recipe, Bicep name diff

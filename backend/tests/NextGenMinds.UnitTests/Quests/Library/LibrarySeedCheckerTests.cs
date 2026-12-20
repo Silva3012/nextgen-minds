@@ -58,6 +58,17 @@ public sealed class LibrarySeedCheckerTests
     }
 
     [Fact]
+    public void Check_TheJuiceLabFixture_KeepsTheIdsItWasFirstLoadedWith()
+    {
+        // Pinned: a loaded seed is recognised by these ids. If this fails, every seed file already in a database would
+        // be inserted again as a duplicate library Quest.
+        var result = _checker.Check(ValidFile().ToJsonString());
+
+        Assert.Equal(Guid.Parse("4027ed54-6312-f715-5f3f-60ffc17812f8"), result.Value.QuestId);
+        Assert.Equal(Guid.Parse("b87e82b5-d1ea-c315-7dae-8b72380e88a1"), result.Value.RequestId);
+    }
+
+    [Fact]
     public void Check_ADifferentQuest_GivesADifferentId()
     {
         var file = ValidFile();

@@ -163,8 +163,10 @@ About US$21 to 27 a month (roughly R380 to R490) on top of staging's US$16 to 20
 The images for every release stay in GHCR, tagged with the commit.
 
 1. Open Actions, **Deploy production**, and pick the last run that was good.
-2. **Re-run all jobs**, then approve it like any release. That deploys the old commit's images again.
+2. Open its **deploy** job and choose **Re-run this job** (not "Re-run all jobs", which builds and pushes the images again). Approve it like any release. That deploys the old commit's images, which are still in GHCR.
 3. Then revert the bad change on `main` with a pull request, so the next push does not bring it back.
+
+GitHub only re-runs runs from the last 30 days. For an older release, skip steps 1 and 2: open the revert pull request into `main` straight away; merging it deploys the reverted code like any release.
 
 Database changes are not undone by a rollback: migrations only go forward. If the bad release changed the database, fix it forward instead (a new release) and ask an engineer first.
 

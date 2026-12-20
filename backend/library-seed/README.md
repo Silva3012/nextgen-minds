@@ -13,7 +13,7 @@ only brand-new AI ones. **This folder holds only this README until Ntsika picks 
    who approved what and when.
 4. On the next deploy, the API loads the files at start (`LibrarySeed:Enabled` is on in staging and production).
 
-A family that uses a library Quest still gets its own copy as a Draft and still needs **its own parent's approval**.
+A family that uses a library Quest still gets its own copy as a Draft and still needs **its own parent's approval**. (Decision: [D-034](../../docs/decisions/D-034-seeded-library-quests.md).)
 
 ## File format
 

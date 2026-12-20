@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Validation;
@@ -61,9 +62,13 @@ internal sealed class LibrarySeedChecker(
 
         // The stored text is the Quest written back with the same options the parser reads with, as generation stores it.
         var content = JsonSerializer.Serialize(quest, QuestJson.Options);
+
+        // The ids come from the file's own "quest" JSON in compact form, not from the re-serialised Quest, so a later change
+        // to the Quest record or the serializer options never gives a loaded file a new id (which would seed it twice).
+        var seedKey = JsonNode.Parse(file.Quest.GetRawText())!.ToJsonString(); // Non-null: the validator above parsed it.
         return Result<SeedCandidate, IReadOnlyList<string>>.Success(new SeedCandidate(
-            IdFrom("quest", content),
-            IdFrom("request", content),
+            IdFrom("quest", seedKey),
+            IdFrom("request", seedKey),
             [.. file.Interests],
             file.Sessions,
             file.MinutesPerSession,

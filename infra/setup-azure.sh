@@ -36,6 +36,15 @@ SECRET_NAME="postgres-admin-password"
 PG_SKU="Standard_B1ms"
 # -----------------------------------------------------------------------------
 
+# A variable left exported from an earlier run in the same shell would win over the argument above. Refuse rather than
+# set up production on staging's resource group or identity (or the other way round).
+for target in "$RG" "$APP_NAME" "$GH_ENV"; do
+  case "$target" in
+    *"$ENVIRONMENT"*) ;;
+    *) echo "'$target' does not name the $ENVIRONMENT environment. Unset RG, APP_NAME and GH_ENV, then run this again." >&2; exit 1 ;;
+  esac
+done
+
 step() { printf '\n==> %s\n' "$1"; }
 warn() { printf 'WARNING: %s\n' "$1" >&2; }
 
