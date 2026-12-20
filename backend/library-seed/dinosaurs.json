@@ -1,0 +1,249 @@
+{
+  "interests": [
+    "dinosaurs"
+  ],
+  "sessions": 4,
+  "minutesPerSession": 30,
+  "ageBand": "9-12",
+  "quest": {
+    "schemaVersion": 2,
+    "title": "Dinosaur Dig Lab",
+    "drivingQuestion": "How can a dig site tell us about dinosaurs?",
+    "ageBand": "9-12",
+    "language": "en",
+    "interests": [
+      "dinosaurs"
+    ],
+    "sessions": 4,
+    "minutesPerSession": 30,
+    "materials": [
+      {
+        "item": "paper",
+        "estimatedCostZar": 10
+      },
+      {
+        "item": "crayon",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "pencil",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "notebook",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "sand",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "tray",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "sieve",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "stone",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "spoon",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "cardboard",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "cardboard box",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "tape",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "ruler",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "leaf",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "water",
+        "estimatedCostZar": 0
+      }
+    ],
+    "estimatedTotalCostZar": 10,
+    "adultSteps": [
+      "Check that the tray and sieve are clean before starting.",
+      "Cut any cardboard pieces the child needs.",
+      "Help set up a safe space on a table or the floor.",
+      "Watch the show with family members in the room."
+    ],
+    "safetyNotes": [
+      "An adult should check the tools before you start.",
+      "Keep sand on the tray.",
+      "Wash your hands after playing with sand.",
+      "Only work with people you live with at home."
+    ],
+    "missions": [
+      {
+        "key": "m1",
+        "order": 1,
+        "pillar": "Create",
+        "title": "Draw a Dinosaur Home",
+        "steps": [
+          "Look at pictures of dinosaur fossils in a book.",
+          "Draw your own dinosaur on paper with a pencil.",
+          "Colour your dinosaur. Colour its home too.",
+          "Write a label that tells the name of your dinosaur."
+        ],
+        "evidencePrompt": "Add a photo of your dinosaur picture to your portfolio.",
+        "skills": [
+          "observation",
+          "drawing"
+        ],
+        "minutes": 15,
+        "coachQuestion": "What clues in the fossil pictures helped you decide how your dinosaur looked?"
+      },
+      {
+        "key": "m2",
+        "order": 2,
+        "pillar": "Discover",
+        "title": "Test the Dig Tools",
+        "steps": [
+          "Fill a tray with sand and make it flat.",
+          "Hide five stones in the sand as fossils.",
+          "Dig with a spoon for one minute.",
+          "Count how many stones you find.",
+          "Repeat with the sieve.",
+          "Write both counts in your notebook."
+        ],
+        "evidencePrompt": "Record a short audio clip explaining your dig results for your portfolio.",
+        "skills": [
+          "fair-testing",
+          "measuring"
+        ],
+        "minutes": 15,
+        "coachQuestion": "Why do you think one tool found more stones than the other?"
+      },
+      {
+        "key": "m3",
+        "order": 3,
+        "pillar": "Engineer",
+        "title": "Roll a Dinosaur Down a Ramp",
+        "steps": [
+          "Design a dinosaur model on paper first.",
+          "Build the dinosaur from cardboard using tape.",
+          "Make a ramp from a cardboard box.",
+          "Roll your dinosaur down the ramp five times.",
+          "Measure how far it travels each time with a ruler.",
+          "Change one thing on the dinosaur to improve it.",
+          "Test again. Measure the new distance."
+        ],
+        "evidencePrompt": "Add a photo of your rolling dinosaur to your portfolio.",
+        "skills": [
+          "design",
+          "testing",
+          "measuring"
+        ],
+        "minutes": 30,
+        "coachQuestion": "What would happen if you made the ramp steeper?"
+      },
+      {
+        "key": "m4",
+        "order": 4,
+        "pillar": "Build",
+        "title": "Plan a Dig Tour",
+        "steps": [
+          "Choose a name for your dig site tour.",
+          "Decide what price you will charge per visitor.",
+          "Write a list of three things visitors will find.",
+          "Count how many visitors you can host in one hour.",
+          "Make a simple price sign with a pencil."
+        ],
+        "evidencePrompt": "Add a photo of your price sign to your portfolio.",
+        "skills": [
+          "pricing",
+          "planning"
+        ],
+        "minutes": 15,
+        "coachQuestion": "Why would some visitors pay more for a dig tour than others?"
+      },
+      {
+        "key": "m5",
+        "order": 5,
+        "pillar": "Discover",
+        "title": "Make Fossil Prints",
+        "steps": [
+          "Put a leaf face down in a tray of damp sand.",
+          "Press a stone on top to make a print.",
+          "Lift the stone and look at the print.",
+          "Pour water into the print. Watch what happens.",
+          "Draw what you see in your notebook."
+        ],
+        "evidencePrompt": "Record a short audio clip describing what you observed for your portfolio.",
+        "skills": [
+          "observation",
+          "prediction"
+        ],
+        "minutes": 15,
+        "coachQuestion": "How could the print tell scientists what a plant looked like long ago?"
+      },
+      {
+        "key": "m6",
+        "order": 6,
+        "pillar": "Engineer",
+        "title": "Build a Digging Tool",
+        "steps": [
+          "Plan a tool that lifts sand without breaking stones.",
+          "Build your tool using a spoon. Add cardboard to it.",
+          "Test your tool in the tray of sand.",
+          "Time how long it takes to uncover one stone.",
+          "Improve your tool. Test it again."
+        ],
+        "evidencePrompt": "Add a photo of your digging tool to your portfolio.",
+        "skills": [
+          "design",
+          "testing",
+          "improving"
+        ],
+        "minutes": 15,
+        "coachQuestion": "What change helped your tool uncover stones faster?"
+      },
+      {
+        "key": "m7",
+        "order": 7,
+        "pillar": "Show",
+        "title": "Show Your Dig",
+        "steps": [
+          "Set up your dig tray and dinosaur work.",
+          "Pick one piece of work from this Quest to show.",
+          "Tell your family what you found in your tests.",
+          "Let family members ask you one question."
+        ],
+        "evidencePrompt": "Record a short audio clip of you explaining your favourite work for your portfolio.",
+        "skills": [
+          "presenting",
+          "explaining"
+        ],
+        "minutes": 15,
+        "coachQuestion": "Why did you choose this work to show your family?"
+      }
+    ],
+    "show": {
+      "audience": "Family at home",
+      "format": "A short talk beside your dig tray and dinosaur work."
+    }
+  },
+  "source": {
+    "evalRequestId": "dinosaurs",
+    "model": "claude-haiku-5-5",
+    "generatedAtUtc": "2026-12-20T12:30:29.7784665+00:00"
+  }
+}

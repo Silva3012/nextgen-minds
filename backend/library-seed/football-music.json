@@ -1,0 +1,241 @@
+{
+  "interests": [
+    "football",
+    "music"
+  ],
+  "sessions": 6,
+  "minutesPerSession": 45,
+  "ageBand": "9-12",
+  "quest": {
+    "schemaVersion": 2,
+    "title": "Goal Beat Makers",
+    "drivingQuestion": "How can you use football to make music?",
+    "ageBand": "9-12",
+    "language": "en",
+    "interests": [
+      "football",
+      "music"
+    ],
+    "sessions": 6,
+    "minutesPerSession": 45,
+    "materials": [
+      {
+        "item": "cardboard box",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "cardboard",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "paper",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "marker",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "ruler",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "sock",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "newspaper",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "plastic bottle",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "bottle cap",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "coin",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "tape",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "masking tape",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "pen",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "scissors",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "index card",
+        "estimatedCostZar": 3
+      }
+    ],
+    "estimatedTotalCostZar": 3,
+    "adultSteps": [
+      "Check the floor is clear before anyone rolls or bounces a ball.",
+      "Help your child with scissors if they need it.",
+      "Sit with your child during the family show."
+    ],
+    "safetyNotes": [
+      "Use scissors only with an adult nearby.",
+      "Keep coins and bottle caps away from small children.",
+      "Check the floor is clear before rolling or bouncing balls."
+    ],
+    "missions": [
+      {
+        "key": "m1",
+        "order": 1,
+        "pillar": "Create",
+        "title": "Design your team crest",
+        "steps": [
+          "Draw a team crest on a sheet of paper.",
+          "Use markers to add colour and a team name.",
+          "Label each part with a short note."
+        ],
+        "evidencePrompt": "Add a photo of your poster to your portfolio.",
+        "skills": [
+          "design",
+          "visual-thinking"
+        ],
+        "minutes": 30,
+        "coachQuestion": "Why did you choose these colours for your team crest?"
+      },
+      {
+        "key": "m2",
+        "order": 2,
+        "pillar": "Discover",
+        "title": "Bounce test with different balls",
+        "steps": [
+          "Make one ball from paper.",
+          "Make one ball from a sock.",
+          "Make one ball from newspaper.",
+          "Drop each ball from the same height onto the floor.",
+          "Measure each bounce with a ruler.",
+          "Write your results on paper."
+        ],
+        "evidencePrompt": "Record a short audio clip explaining your bounce results for your portfolio.",
+        "skills": [
+          "fair-testing",
+          "measuring"
+        ],
+        "minutes": 30,
+        "coachQuestion": "What would change if you dropped the balls from twice the height?"
+      },
+      {
+        "key": "m3",
+        "order": 3,
+        "pillar": "Engineer",
+        "title": "Build a music shaker",
+        "steps": [
+          "Put five coins inside a clean plastic bottle.",
+          "Screw the bottle cap on tightly.",
+          "Shake the bottle and listen to the sound.",
+          "Change the coins or the bottle to make a new sound."
+        ],
+        "evidencePrompt": "Record a short audio clip of your shaker for your portfolio.",
+        "skills": [
+          "design",
+          "testing"
+        ],
+        "minutes": 30,
+        "coachQuestion": "How could you change the shaker so it sounds lower?"
+      },
+      {
+        "key": "m4",
+        "order": 4,
+        "pillar": "Build",
+        "title": "Sell match tickets at home",
+        "steps": [
+          "Cut 10 tickets from index cards.",
+          "Write a ticket price in rand on each one.",
+          "Make a short sign that says what the ticket buys.",
+          "Sell your tickets to family members at home.",
+          "Count how much money you made."
+        ],
+        "evidencePrompt": "Add a photo of your ticket plan to your portfolio.",
+        "skills": [
+          "pricing",
+          "planning"
+        ],
+        "minutes": 30,
+        "coachQuestion": "How would your plan change if the price doubled?"
+      },
+      {
+        "key": "m5",
+        "order": 5,
+        "pillar": "Engineer",
+        "title": "Test and improve a goal",
+        "steps": [
+          "Build a small goal from cardboard and tape.",
+          "Roll a sock ball at your goal five times.",
+          "Count how many times the ball goes in.",
+          "Change one part of the goal and test again."
+        ],
+        "evidencePrompt": "Add a photo of your goal to your portfolio.",
+        "skills": [
+          "test-and-improve",
+          "fair-testing"
+        ],
+        "minutes": 30,
+        "coachQuestion": "What change helped the ball go into the goal more often?"
+      },
+      {
+        "key": "m6",
+        "order": 6,
+        "pillar": "Create",
+        "title": "Make a football sound loop",
+        "steps": [
+          "Choose three sounds from your shaker and bottle.",
+          "Decide the order you will play them.",
+          "Practise your loop three times on your own."
+        ],
+        "evidencePrompt": "Record a short audio clip of your loop for your portfolio.",
+        "skills": [
+          "rhythm",
+          "sequencing"
+        ],
+        "minutes": 30,
+        "coachQuestion": "Why did you put the loudest sound in that part of the loop?"
+      },
+      {
+        "key": "m7",
+        "order": 7,
+        "pillar": "Show",
+        "title": "Show your Quest to family",
+        "steps": [
+          "Gather your family in one room.",
+          "Show your poster to your family first.",
+          "Show your bounce results next.",
+          "Play your loop for them.",
+          "Tell them one thing you changed."
+        ],
+        "evidencePrompt": "Add a photo of your finished work to your portfolio.",
+        "skills": [
+          "presenting",
+          "reflection"
+        ],
+        "minutes": 10,
+        "coachQuestion": "What did your family notice about your work?"
+      }
+    ],
+    "show": {
+      "audience": "Family at home",
+      "format": "A short in-person show of your finished work with no recording."
+    }
+  },
+  "source": {
+    "evalRequestId": "football-music",
+    "model": "claude-haiku-5-5",
+    "generatedAtUtc": "2026-12-20T12:30:29.7784665+00:00"
+  }
+}
