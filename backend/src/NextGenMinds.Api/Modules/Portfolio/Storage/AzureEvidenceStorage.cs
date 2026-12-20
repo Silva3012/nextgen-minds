@@ -43,11 +43,13 @@ public sealed class AzureEvidenceStorage : IEvidenceStorage, IDisposable
 
     public Uri CreateReadUrl(string blobName, DateTimeOffset now)
     {
-        var sas = new BlobSasBuilder(BlobSasPermissions.Read, now + _linkLifetime)
+        // Same window, same URL: see ReadLinkWindow. The cache header rides in the link (rscc), so stored blobs need no change.
+        var sas = new BlobSasBuilder(BlobSasPermissions.Read, ReadLinkWindow.ExpiresAt(now))
         {
             BlobContainerName = _container.Name,
             BlobName = blobName,
             Resource = "b",
+            CacheControl = ReadLinkWindow.CacheControl,
         };
         return _container.GetBlobClient(blobName).GenerateSasUri(sas);
     }

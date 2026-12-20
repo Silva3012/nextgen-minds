@@ -6,7 +6,7 @@ public interface IEvidenceStorage
     /// <summary>A link the browser may PUT one blob to: create and write only, valid for five minutes.</summary>
     Task<UploadGrant> CreateUploadUrlAsync(string blobName, DateTimeOffset now, CancellationToken cancellationToken);
 
-    /// <summary>A link that reads one blob: read only, valid for five minutes.</summary>
+    /// <summary>A link that reads one blob: read only, valid for five to ten minutes, the same URL within one five-minute window.</summary>
     Uri CreateReadUrl(string blobName, DateTimeOffset now);
 
     /// <summary>The real size and type of a stored blob, or null when there is no such blob.</summary>
