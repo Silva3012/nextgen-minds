@@ -90,3 +90,40 @@ Notes for QA: ZIP name nextgen-minds-family-<date>.zip; >3 exports in 10 min →
   - The rate limiter runs before authorization, so anonymous calls to export use up the per-IP permits.
   - The export holds the whole ZIP in browser memory (as handed off).
 - Routed: defect 1 → backend; export 429 wording → frontend (copy only).
+
+## 2026-12-20 — backend fix (QA loop 1, defect 1)
+- **Central guard.** `FamilyMustExistInterceptor` is an EF `SaveChangesInterceptor` in Families/Persistence, registered on the one DbContext.
+  - On any save that adds an `ITenantOwned` row, it checks with one PK lookup that the family still exists.
+  - If the family is gone, it throws `FamilyNoLongerExistsException` and nothing is written.
+  - Sign-up is excluded, because the family is created in the same save.
+- **HTTP answer.** `FamilyNoLongerExistsHandler` (an `IExceptionHandler`) returns 401 ProblemDetails with `code: family_gone`.
+  - 401 was chosen over 404 because the account is gone; it matches the recheck a minute later.
+  - A stale `POST /children` now gets 401, not the FK 500.
+- **Worker.** `QuestRequestProcessor` also catches the exception and logs "no longer exists".
+- **Raw-SQL inserts.** `MissionProgress` and `Reflections` bypass EF, but they need the assignment rows the delete removed, so a stale call gets 404.
+- **Residual risk.** A delete committing in the milliseconds between the check and the insert can still leave one orphan. Closing that fully would need per-table FKs to Families, which needs its own decision and migration.
+- **Cost.**
+  - Saves that add tenant rows pay one PK lookup.
+  - Reads, updates and deletes pay nothing.
+  - Rejected: a per-request lookup (cross-region round trip on every call) and an in-memory tombstone (not replica-safe).
+- **Contract.** Tenant-row writes can return 401 `family_gone`. OpenAPI is unchanged.
+- **Tests.**
+  - Defect test un-skipped.
+  - New: stale adult `POST /children` gets 401 and creates nothing.
+  - New: sign-up still saves family + adult together.
+  - `QuestRequeueTests` now seeds a real family.
+  - Totals: unit 914, integration 440, 0 skipped; build 0 warnings.
+- Frontend asked to fix the export 429 wording; QA loop 2 after that.
+
+## 2026-12-20 — frontend fix (QA loop 1, 429 wording)
+- **429 wording.** An export 429 reads `Retry-After`: "Please try again in about 10 minutes."
+  - The wait is rounded up to whole minutes.
+  - If the header is missing or invalid, it falls back to 10 minutes.
+  - The S5.1 `slowDownMessage` is unchanged elsewhere.
+- **401 `family_gone`.** Already handled: callers branch on status 401 before reading the body. A new test pins this for export.
+- **Checks.**
+  - Vitest: 229 tests passed.
+  - Lint, typecheck and build: clean.
+  - Playwright spec updated to expect the new text, not run.
+- Commit `84384a3`. Decisions needed: none.
+- QA loop 2 delegated.
