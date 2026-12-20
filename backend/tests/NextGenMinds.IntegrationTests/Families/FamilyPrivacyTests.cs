@@ -428,6 +428,72 @@ public sealed class FamilyPrivacyTests(QuestRequestApiFixture fixture) : IClassF
         Assert.Equal(0, await TotalRowsAsync(a.FamilyId));
     }
 
+[Fact]
+    public async Task Delete_AStaleChildBrowserRequestingAnEvidenceLinkInsideTheRecheckWindow_IsRefusedAndCreatesNothing()
+    {
+        var a = await FamilyPrivacySeed.CreateOriginalAsync(_fixture, "Aiko", 41);
+        var parent = await a.ParentAsync(_fixture);
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.PostAsync("/families/me/delete", DeleteBody(a))).StatusCode);
+
+        var response = await new Portfolio.EvidenceClient(_fixture).RequestUploadAsync(a.Child.Client, a.AssignmentId, a.MissionKeys[0]);
+
+        Assert.True((int)response.StatusCode is 401 or 404, $"answered {(int)response.StatusCode}");
+        Assert.Equal(0, await TotalRowsAsync(a.FamilyId));
+    }
+
+    [Fact]
+    public async Task Delete_AStaleChildBrowserConfirmingAnUploadStartedBeforeTheDelete_IsRefusedAndCreatesNothing()
+    {
+        var child = await _fixture.NewChildAsync("Aiko");
+        var (_, assignmentId) = await _fixture.NewAssignmentAsync(child);
+        var lookup = await child.Client.GetAsync($"/assignments/{assignmentId}");
+        var key = (await CookieClient.ReadAsync(lookup)).GetProperty("missions").EnumerateArray().First().GetProperty("key").GetString()!;
+        var familyId = await _fixture.ScalarAsync<Guid>($"""SELECT "FamilyId" FROM families."Children" WHERE "Id" = '{child.ChildId}'""");
+        var evidence = new Portfolio.EvidenceClient(_fixture);
+        var requested = await evidence.RequestUploadAsync(child.Client, assignmentId, key);
+        Assert.Equal(HttpStatusCode.Created, requested.StatusCode);
+        var upload = await CookieClient.ReadAsync(requested);
+        Assert.Equal(HttpStatusCode.Created, (await Portfolio.EvidenceClient.PutAsync(upload, Portfolio.EvidenceClient.Bytes(1500))).StatusCode);
+        var parent = _fixture.CreateClient();
+        (await parent.PostAsync("/auth/signin", new { email = child.Email, password = child.Password })).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.PostAsync("/families/me/delete", new { password = child.Password, confirmation = "DELETE" })).StatusCode);
+
+        var response = await Portfolio.EvidenceClient.ConfirmAsync(child.Client, upload.GetProperty("evidenceId").GetGuid());
+
+        Assert.True((int)response.StatusCode is 401 or 404, $"answered {(int)response.StatusCode}");
+        Assert.Equal(0, await TotalRowsAsync(familyId));
+    }
+
+    [Fact]
+    public async Task Delete_WhileAQuestIsBeingGenerated_LeavesNoRowsAndTheWorkerKeepsWorking()
+    {
+        var a = await FamilyPrivacySeed.CreateOriginalAsync(_fixture, "Aiko", 41);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _fixture.Generator.Behavior = async request =>
+        {
+            started.TrySetResult();
+            await release.Task;
+            return await _fixture.Generator.Default(request);
+        };
+        var accepted = await a.Child.Client.PostAsync("/quest-requests", QuestRequestApiFixture.ValidBody(["football"], "mid generation text"));
+        Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var parent = await a.ParentAsync(_fixture);
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.PostAsync("/families/me/delete", DeleteBody(a))).StatusCode);
+
+        release.SetResult();
+        await Task.Delay(1500); // let the worker reach its save
+        Assert.Equal(0, await TotalRowsAsync(a.FamilyId));
+
+        // The worker is still alive: another family gets a Quest generated.
+        _fixture.Generator.Behavior = null;
+        var b = await _fixture.NewChildAsync("Bongani");
+        var next = await b.Client.PostAsync("/quest-requests", QuestRequestApiFixture.ValidBody(["football"]));
+        Assert.Equal(HttpStatusCode.Accepted, next.StatusCode);
+        await QuestRequestApiFixture.WaitUntilFinishedAsync(b.Client, (await CookieClient.ReadAsync(next)).GetProperty("id").GetGuid());
+    }
+
     [Fact]
     public async Task SignUp_StillCreatesAFamilyAndItsAdultInOneSave()
     {
