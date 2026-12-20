@@ -127,3 +127,10 @@ Notes for QA: ZIP name nextgen-minds-family-<date>.zip; >3 exports in 10 min →
   - Playwright spec updated to expect the new text, not run.
 - Commit `84384a3`. Decisions needed: none.
 - QA loop 2 delegated.
+
+## 2026-12-20 — QA loop 2 stopped; PR without review
+- Ntsika asked to move on with the PR and stop the QA agent. QA loop 2 continues in a cloud session on the pushed branch.
+- Of loop 2's unfinished work, I kept the 3 integration tests (evidence link, upload confirm, mid-generation save after delete); the full test run was still going when Ntsika asked to push, and its result is logged below. I dropped its unrun Playwright test.
+- Fixed the trailers on QA's two loop 1 commits. They said Opus, but QA runs on Sonnet 5.5.
+- Rebased onto origin/develop (#34).
+- The Reviewer was not run before the PR. The write-up says so.
