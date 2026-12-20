@@ -8,7 +8,7 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 **Last updated:** 2026-12-20 by Orchestrator
 
 ## Next action
-S5.3 PR #39 open. Waiting on Ntsika: accept D-034 (seeded library Quests), merge #39, re-run the eval and pick seed Quests, then set up production (infra/README.md). Ntsika: check S5.1 on staging (limits per network, telemetry).
+S5.3 PR #39 open. Waiting on Ntsika: merge #39, re-run the eval and pick seed Quests, then set up production (infra/README.md). Ntsika: check S5.1 on staging (limits per network, telemetry).
 
 ## Slices
 

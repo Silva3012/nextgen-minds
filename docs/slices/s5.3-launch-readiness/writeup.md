@@ -5,7 +5,7 @@
 | Milestone | M5 — Harden and launch the pilot |
 | Branch / PR | `feature/s5.3-launch-readiness` / #39 |
 | User story | As Ntsika, I can release the pilot to real families on a production environment that only changes when I approve a release, with a library that already has good Quests in it, and one test that proves the whole journey still works. |
-| Relevant decisions | [D-016](../../decisions/D-016-staging-hosting.md), [D-018](../../decisions/D-018-staging-database-region.md), [D-025](../../decisions/README.md), [D-033](../../decisions/D-033-production-environment.md), [D-034](../../decisions/D-034-seeded-library-quests.md) (Proposed) |
+| Relevant decisions | [D-016](../../decisions/D-016-staging-hosting.md), [D-018](../../decisions/D-018-staging-database-region.md), [D-025](../../decisions/README.md), [D-033](../../decisions/D-033-production-environment.md), [D-034](../../decisions/D-034-seeded-library-quests.md) |
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
 | Depends on | S5.1, S5.2 |
 
@@ -88,7 +88,6 @@ sequenceDiagram
 ## Known limitations and follow-ups
 
 - `backend/library-seed/` ships empty: Ntsika re-runs the eval and picks Quests (card answer "re-run eval, you pick").
-- D-034 is Proposed until Ntsika accepts it.
 - The PowerShell setup script was not parsed here (no pwsh in the cloud container); it mirrors the bash one.
 - Ratings CSV can carry a Quest title that echoes a child's "something I noticed" text: it stays on Ntsika's machine (evals README).
 - Staging gets two new env vars on its next deploy (one new revision, no renames).
