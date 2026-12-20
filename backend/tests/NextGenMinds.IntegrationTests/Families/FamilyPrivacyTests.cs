@@ -393,6 +393,23 @@ public sealed class FamilyPrivacyTests(QuestRequestApiFixture fixture) : IClassF
         Assert.True((int)(await kidMode.PostAsync("/families/me/delete", DeleteBody(a))).StatusCode < 500);
     }
 
+    // QA defect (S5.2): inside the one-minute D-032 window a child browser that still holds both cookies can create a Quest request
+    // for the deleted family (202), and the worker then makes a Quest and a usage event for it: rows nobody can delete or export.
+    // Remove the Skip when the request endpoint refuses a child whose family is gone.
+    [Fact(Skip = "QA defect S5.2: POST /quest-requests from a stale child browser recreates rows for a deleted family inside the 1-minute window")]
+    public async Task Delete_AStaleChildBrowserInsideTheRecheckWindow_CannotCreateNewRowsForTheDeletedFamily()
+    {
+        var a = await FamilyPrivacySeed.CreateOriginalAsync(_fixture, "Aiko", 41);
+        var parent = await a.ParentAsync(_fixture);
+        Assert.Equal(HttpStatusCode.NoContent, (await parent.PostAsync("/families/me/delete", DeleteBody(a))).StatusCode);
+
+        var response = await a.Child.Client.PostAsync("/quest-requests", QuestRequestApiFixture.ValidBody(["football"], "stale noticed text"));
+
+        Assert.True((int)response.StatusCode is >= 400 and < 500, $"answered {(int)response.StatusCode}");
+        await Task.Delay(500); // let a worker that was wrongly queued finish
+        Assert.Equal(0, await TotalRowsAsync(a.FamilyId));
+    }
+
     [Theory]
     [InlineData("wrong password", "DELETE", "password", "password_incorrect")]
     [InlineData("", "DELETE", "password", "password_incorrect")]

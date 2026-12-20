@@ -99,6 +99,9 @@ internal sealed class FamilyPrivacySeed
         var photo = EvidenceClient.Bytes(1500, fill);
         var audio = EvidenceClient.AudioBytes("audio/webm", 1200, fill);
         var photoId = await evidence.AddAsync(child.Client, assignmentId, keys[0], bytes: photo);
+        // The fixture clock is frozen (and can sit in the future after the D-032 tests move it), so two uploads would share a
+        // CreatedAt and the export's "created order" numbering would flip between runs. Move it so photo is always first.
+        fixture.Clock.Advance(TimeSpan.FromSeconds(1));
         var audioId = await evidence.AddAsync(child.Client, assignmentId, keys[0], "Audio", "audio/webm", audio);
 
         var reflection = $"The {child.Name} test found that paper turns brown";
