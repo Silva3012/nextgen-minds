@@ -14,6 +14,11 @@ param skuName string = 'Standard_B1ms'
 @description('Availability zone (1, 2 or 3), or empty to let Azure pick. A zone with spare capacity can get past RegionalAllocationFailed. Fixed once the server exists.')
 param availabilityZone string = ''
 
+@description('Days Azure keeps point-in-time backups (7 to 35). The 7-day default is the cheapest.')
+@minValue(7)
+@maxValue(35)
+param backupRetentionDays int = 7
+
 @description('Fixed admin login.')
 param adminLogin string = 'ngmadmin'
 
@@ -40,7 +45,7 @@ resource server 'Microsoft.DBforPostgreSQL/flexibleServers@2025-08-01' = {
       autoGrow: 'Disabled'
     }
     backup: {
-      backupRetentionDays: 7
+      backupRetentionDays: backupRetentionDays
       geoRedundantBackup: 'Disabled'
     }
     highAvailability: {
