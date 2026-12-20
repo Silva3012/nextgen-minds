@@ -11,5 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="NextGenMinds.UnitTests" />
+    <InternalsVisibleTo Include="NextGenMinds.IntegrationTests" />
   </ItemGroup>
 </Project>

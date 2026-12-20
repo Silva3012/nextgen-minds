@@ -11,6 +11,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/NextGenMinds.Api/NextGenMinds.Api.csproj" />
+    <!-- Aliased: the runner has its own top-level Program, which would clash with the API's. Used by the ratings export test only. -->
+    <ProjectReference Include="../../evals/NextGenMinds.Evals/NextGenMinds.Evals.csproj" Aliases="evals" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

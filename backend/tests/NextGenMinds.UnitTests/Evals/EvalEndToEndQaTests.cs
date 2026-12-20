@@ -210,7 +210,8 @@ public sealed class EvalEndToEndQaTests : IDisposable
         Assert.Equal(5, json.GetProperty("requestsPlanned").GetInt32());
         Assert.Equal(["r2", "r3", "r4", "r5"], json.GetProperty("skippedRequestIds").EnumerateArray().Select(e => e.GetString()!).ToArray());
         Assert.Contains("cancelled", json.GetProperty("stoppedBecause").GetString(), StringComparison.Ordinal);
-        Assert.Single(Directory.GetFiles(Path.Combine(folder, "quests")));
+        Assert.Single(Directory.GetFiles(Path.Combine(folder, "quests"), "*.md")); // the one Quest that ran, plus its seed file
+        Assert.Single(Directory.GetFiles(Path.Combine(folder, "quests"), "*.json"));
         Assert.Equal(3, code); // INCOMPLETE: a stopped run never claims the bar was met
         Assert.Equal("INCOMPLETE", json.GetProperty("verdict").GetString());
         Assert.Contains("were not run", _output.ToString(), StringComparison.Ordinal);
