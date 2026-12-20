@@ -4,11 +4,11 @@ Updated by the Orchestrator after every step. Read this first in every new sessi
 
 **Current milestone:** M5 — Harden and launch the pilot
 **Milestone plan approved:** yes (2026-12-18)
-**Slice in flight:** S5.2 (pr-open; QA loop 2 in the cloud, review not run)
+**Slice in flight:** S5.2 (pr-open; QA loop 2 PASS, Reviewer APPROVE)
 **Last updated:** 2026-12-18 by Orchestrator
 
 ## Next action
-S5.2 backend and frontend done (D-031, D-032); QA loop 1 FAIL fixed; PR opened at Ntsika's request with QA loop 2 continuing in the cloud and the Reviewer not yet run. Privacy notice text comes later from Ntsika (placeholder kept, rendered from one content file). Ntsika: check S5.1 on staging (limits per network, telemetry in Application Insights).
+S5.2 backend and frontend done (D-031, D-032); QA loop 1 FAIL fixed; PR opened at Ntsika's request; QA loop 2 passed and the Reviewer approved afterwards in a cloud session. Privacy notice text comes later from Ntsika (placeholder kept, rendered from one content file). Ntsika: check S5.1 on staging (limits per network, telemetry in Application Insights).
 
 ## Slices
 

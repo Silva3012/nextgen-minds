@@ -9,7 +9,7 @@
 | Brief / run log | [brief.md](brief.md) · [run-log.md](run-log.md) |
 | Depends on | S5.1 |
 
-> **Status when this was written:** QA loop 1 failed on one backend defect, which is now fixed and covered by tests. QA loop 2 was stopped part-way (Ntsika, 2026-12-20) and continues in a cloud session on the pushed branch. The Reviewer has not run yet. Read this with that in mind.
+> **Status:** QA loop 1 failed on one backend defect, which is now fixed and covered by tests. QA loop 2 passed and the Reviewer approved (2026-12-20, cloud session); see the run log.
 
 ## What was built
 
@@ -150,7 +150,7 @@ D-031 records Ntsika's choices:
   - Account edits.
   - A grace period.
   - Purging telemetry or backups early.
-- **Process gaps at write-up time:** QA loop 2 is unfinished (continuing in the cloud), and the Reviewer has not run. Both should finish before merge.
+- **Process:** QA loop 2 and the Reviewer were finished in a cloud session after the PR was opened (both passed). The Reviewer's one should-fix (export relies on module registration order) is noted under the run log's review entry.
 - **Delete race:** a millisecond race can leave one orphan row (see Trade-offs). Suggested follow-up: FKs from tenant tables to `Families`.
 - **Rate limit order:** the export rate limit runs before authorisation, so anonymous calls also use up an IP's permits.
 - **Windows tooling:**

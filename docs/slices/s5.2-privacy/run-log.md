@@ -134,3 +134,14 @@ Notes for QA: ZIP name nextgen-minds-family-<date>.zip; >3 exports in 10 min →
 - Fixed the trailers on QA's two loop 1 commits. They said Opus, but QA runs on Sonnet 5.5.
 - Rebased onto origin/develop (#34).
 - The Reviewer was not run before the PR. The write-up says so.
+
+## 2026-12-20 — CI fix, full test run, review and QA loop 2 (cloud session)
+- **CI fix.** The backend check failed on CA2026 in three new test files (the CI runner's SDK is newer). Changed `JsonDocument.Parse(...).RootElement` to `JsonElement.Parse(...)`. Commit `9258a86`.
+- **Full backend run on the PR head.** Build 0 warnings; 914 unit and 443 integration tests passed (includes the 3 loop-2 integration tests).
+- **Review: APPROVE.** One should-fix and four nits:
+  1. Should-fix: exporters run in DI registration order, and a child section added before the Families exporter calls `AddChild` is dropped. It works today only because Families is registered first. Fix: buffer child sections by id regardless of order, or run the Families exporter first explicitly.
+  2. Nit: Portfolio export reads child names and projects through the signed-in user's tenant filter, not the `familyId` argument.
+  3. Nit: 423 `locked_out` on delete is not in the brief's contract (it matches sign-in; the frontend handles it).
+  4. Nit: stored Quest JSON that fails to parse is exported as `null` with no log.
+  5. Nit: the write-up could say at what size a plain link download beats holding the ZIP in memory.
+- **QA loop 2: PASS.** Every criterion mapped to a passing test; loop 1's defect (stale browser creating rows) and the 429 wording are both fixed. Lint, typecheck and build clean; Vitest 229 passed; Playwright 21 of 21 passed. No tests added.
