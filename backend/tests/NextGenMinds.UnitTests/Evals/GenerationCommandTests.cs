@@ -74,7 +74,7 @@ public sealed class GenerationCommandTests : IDisposable
         Assert.Contains("PASS", text, StringComparison.Ordinal);
         var folder = Assert.Single(Directory.GetDirectories(ReportsRoot));
         Assert.EndsWith("20261210-090000-claude-haiku-5-5", folder, StringComparison.Ordinal);
-        Assert.Equal(["a.md", "b.md", "c.md"], Directory.GetFiles(Path.Combine(folder, "quests")).Select(Path.GetFileName).Order().ToList());
+        Assert.Equal(["a.json", "a.md", "b.json", "b.md", "c.json", "c.md"], Directory.GetFiles(Path.Combine(folder, "quests")).Select(Path.GetFileName).Order().ToList());
     }
 
     [Fact]

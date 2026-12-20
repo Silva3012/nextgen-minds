@@ -17,6 +17,8 @@
     <!-- Versioned prompts and the Quest schema live outside src/ and are copied next to the API (and the console tool). -->
     <None Include="../../prompts/**/*.md" Link="prompts/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../schemas/*.schema.json" Link="schemas/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Approved library Quests (S5.3). Folder holds only a README until Ntsika commits a Quest, so the pattern can match nothing. -->
+    <None Include="../../library-seed/*.json" Link="library-seed/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="NextGenMinds.UnitTests" />

@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# NextGen Minds: one-time Azure setup for the staging environment (decision D-016).
+# NextGen Minds: one-time Azure setup for one environment (staging: D-016, production: D-033).
+#
+#   bash setup-azure.sh              # staging (default)
+#   bash setup-azure.sh production   # production
 #
 # Run it in Azure Cloud Shell (Bash). It is safe to run again: anything that
 # already exists is left alone. It creates:
@@ -12,12 +15,20 @@
 
 set -euo pipefail
 
+# ---- Which environment ------------------------------------------------------
+ENVIRONMENT="${1:-${ENVIRONMENT:-staging}}"
+case "$ENVIRONMENT" in
+  staging)    KV_PREFIX="kv-ngm-stg" ;;
+  production) KV_PREFIX="kv-ngm-prd" ;;
+  *) echo "Unknown environment '$ENVIRONMENT'. Use: bash setup-azure.sh [staging|production]" >&2; exit 1 ;;
+esac
+
 # ---- Settings (override by exporting a variable before running) -------------
 LOCATION="${LOCATION:-southafricanorth}"
-RG="${RG:-rg-nextgenminds-staging}"
-APP_NAME="${APP_NAME:-gh-nextgenminds-staging}"
+RG="${RG:-rg-nextgenminds-${ENVIRONMENT}}"
+APP_NAME="${APP_NAME:-gh-nextgenminds-${ENVIRONMENT}}"
 REPO="${REPO:-Silva3012/nextgen-minds}"
-GH_ENV="${GH_ENV:-staging}"
+GH_ENV="${GH_ENV:-${ENVIRONMENT}}"
 # GitHub now puts immutable ids in the OIDC subject: repo:<owner>@<owner id>/<repo>@<repo id>:...
 # These are the ids of Silva3012 and nextgen-minds (they never change, even on rename).
 REPO_ID_SUBJECT="${REPO_ID_SUBJECT:-Silva3012@111587675/nextgen-minds@1483557480}"
@@ -25,9 +36,19 @@ SECRET_NAME="postgres-admin-password"
 PG_SKU="Standard_B1ms"
 # -----------------------------------------------------------------------------
 
+# A variable left exported from an earlier run in the same shell would win over the argument above. Refuse rather than
+# set up production on staging's resource group or identity (or the other way round).
+for target in "$RG" "$APP_NAME" "$GH_ENV"; do
+  case "$target" in
+    *"$ENVIRONMENT"*) ;;
+    *) echo "'$target' does not name the $ENVIRONMENT environment. Unset RG, APP_NAME and GH_ENV, then run this again." >&2; exit 1 ;;
+  esac
+done
+
 step() { printf '\n==> %s\n' "$1"; }
 warn() { printf 'WARNING: %s\n' "$1" >&2; }
 
+step "Setting up the $ENVIRONMENT environment"
 step "Checking your Azure subscription"
 if ! SUBSCRIPTION_ID="$(az account show --query id -o tsv 2>/dev/null)" || [ -z "$SUBSCRIPTION_ID" ]; then
   echo "No active Azure subscription. Sign in and pick one, then run this again." >&2
@@ -55,9 +76,9 @@ fi
 echo "Signed in."
 
 # Key Vault names are global, 3-24 chars. Derive one from the subscription id so
-# re-runs find the same vault: kv-ngm-stg-<6 hex chars> (17 chars).
+# re-runs find the same vault: kv-ngm-stg-<6 hex chars> or kv-ngm-prd-<6 hex chars> (17 chars).
 KV_SUFFIX="$(printf '%s' "$SUBSCRIPTION_ID" | sha256sum | cut -c1-6)"
-KV_NAME="kv-ngm-stg-${KV_SUFFIX}"
+KV_NAME="${KV_PREFIX}-${KV_SUFFIX}"
 
 step "Registering Azure resource providers"
 PROVIDERS=(
@@ -92,8 +113,8 @@ if skus="$(az postgres flexible-server list-skus --location "$LOCATION" \
   if grep -qx "$PG_SKU" <<<"$skus"; then
     echo "$PG_SKU is available."
   else
-    warn "$PG_SKU is NOT offered in $LOCATION for this subscription. The deploy will fail."
-    warn "Run again with another region, e.g.:  LOCATION=northeurope bash setup-azure.sh"
+    warn "$PG_SKU is NOT offered in $LOCATION for this subscription, so the database cannot be created there."
+    warn "That is fine for setup: keep this region for everything else and, when you deploy, run the workflow with postgres_location = northeurope (D-018)."
   fi
 else
   warn "Could not check PostgreSQL sizes. Carrying on."
@@ -101,13 +122,13 @@ fi
 
 step "Creating resource group $RG"
 az group create --name "$RG" --location "$LOCATION" \
-  --tags app=nextgenminds env=staging --output none
+  --tags app=nextgenminds env=${ENVIRONMENT} --output none
 RG_ID="$(az group show --name "$RG" --query id -o tsv)"
 echo "Resource group ready."
 
 step "Creating Key Vault $KV_NAME"
 if [ -n "$(az keyvault list-deleted --query "[?name=='$KV_NAME'].name" -o tsv 2>/dev/null)" ]; then
-  # A vault from an earlier, deleted staging is in soft-delete; bring it back
+  # A vault from an earlier, deleted environment is in soft-delete; bring it back
   # (with its password) instead of failing on the name.
   echo "Recovering the soft-deleted Key Vault $KV_NAME."
   az keyvault recover --name "$KV_NAME" --output none
@@ -118,7 +139,7 @@ if [ -z "$(az keyvault list --resource-group "$RG" --query "[?name=='$KV_NAME'].
   # --no-self-perms: the access policy for you is set just below, with the id checked above.
   az keyvault create --name "$KV_NAME" --resource-group "$RG" --location "$LOCATION" \
     --enable-rbac-authorization false --enabled-for-template-deployment true --no-self-perms \
-    --tags app=nextgenminds env=staging --output none
+    --tags app=nextgenminds env=${ENVIRONMENT} --output none
   echo "Key Vault created."
 else
   echo "Key Vault already exists."
@@ -168,8 +189,8 @@ step "Creating the federated credentials"
 # Two subjects: the id-based one GitHub sends now, and the classic name-based one,
 # in case the repository's OIDC subject format is switched back.
 EXISTING_CREDS="$(az ad app federated-credential list --id "$APP_ID" --query "[].name" -o tsv)"
-for pair in "github-staging|repo:${REPO}:environment:${GH_ENV}" \
-            "github-staging-ids|repo:${REPO_ID_SUBJECT}:environment:${GH_ENV}"; do
+for pair in "github-${ENVIRONMENT}|repo:${REPO}:environment:${GH_ENV}" \
+            "github-${ENVIRONMENT}-ids|repo:${REPO_ID_SUBJECT}:environment:${GH_ENV}"; do
   cred_name="${pair%%|*}"
   subject="${pair#*|}"
   if grep -qx "$cred_name" <<<"$EXISTING_CREDS"; then
@@ -210,6 +231,7 @@ else
 fi
 
 step "Done"
+if [ "$ENVIRONMENT" = "staging" ]; then
 cat <<OUT
 
 Add these three GitHub secrets (repository secrets, exact names):
@@ -221,3 +243,19 @@ Add these three GitHub secrets (repository secrets, exact names):
 
 These are IDs, not passwords. The database password stays in Key Vault ${KV_NAME}.
 OUT
+else
+cat <<OUT
+
+Add these three GitHub secrets to the '${GH_ENV}' ENVIRONMENT, not to the repository (exact names).
+Environment secrets override repository secrets of the same name, so ${GH_ENV} and staging use different identities:
+  https://github.com/${REPO}/settings/environments  (open '${GH_ENV}', then Add environment secret)
+
+  AZURE_CLIENT_ID       = ${APP_ID}
+  AZURE_TENANT_ID       = ${TENANT_ID}
+  AZURE_SUBSCRIPTION_ID = ${SUBSCRIPTION_ID}
+
+These are IDs, not passwords. The database password stays in Key Vault ${KV_NAME}.
+Still to do by hand: put the Anthropic key in that vault, as the secret 'anthropic-api-key':
+  read -rsp "Paste the key (nothing shows): " K; echo; az keyvault secret set --vault-name ${KV_NAME} --name anthropic-api-key --value "\$K" --output none; unset K
+OUT
+fi

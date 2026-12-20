@@ -1,8 +1,16 @@
-// NextGen Minds staging (decision D-016). Deploys into an existing resource group.
+// NextGen Minds environments (staging: D-016, production: D-033). Deploys into an existing resource group.
+// The same template builds both; environmentName is part of every resource name and tag.
 // The Key Vault and its 'postgres-admin-password' secret are created by infra/setup-azure.sh.
 // The 'anthropic-api-key' secret is set by hand (see the S2.1 write-up); a deploy fails until it exists.
 
 targetScope = 'resourceGroup'
+
+@description('Which environment this deploys. It is part of every resource name, so staging names stay exactly as they were.')
+@allowed([
+  'staging'
+  'production'
+])
+param environmentName string = 'staging'
 
 @description('Azure region. Defaults to the resource group region.')
 param location string = resourceGroup().location
@@ -25,18 +33,41 @@ param postgresSku string = 'Standard_B1ms'
 @description('PostgreSQL availability zone (1, 2 or 3), or empty to let Azure pick.')
 param postgresZone string = ''
 
+// Per-environment settings. Staging values are what staging has always used (do not change them: a change redeploys staging).
+// Production: real families, so the API stays running (in-process Quest generation and cleanup jobs live there,
+// and no child waits for a cold start), the monthly AI cap is higher and the log cap leaves room for real traffic.
+var environmentSettings = {
+  staging: {
+    aspNetCoreEnvironment: 'Staging'
+    questMonthlyCostCapUsd: 5
+    apiMinReplicas: 0
+    webMinReplicas: 0
+    logDailyQuotaGb: '0.15'
+    postgresBackupRetentionDays: 7
+  }
+  production: {
+    aspNetCoreEnvironment: 'Production'
+    questMonthlyCostCapUsd: 10
+    apiMinReplicas: 1
+    webMinReplicas: 0
+    logDailyQuotaGb: '0.25'
+    postgresBackupRetentionDays: 7
+  }
+}
+var settings = environmentSettings[environmentName]
+
 var tags = {
   app: 'nextgenminds'
-  env: 'staging'
+  env: environmentName
 }
 var suffix = uniqueString(resourceGroup().id)
 var postgresRegion = empty(postgresLocation) ? location : postgresLocation
 // The region is part of the name: Azure won't reuse a name in a different region, even for a server that failed to create.
-var postgresServerName = 'pg-ngm-staging-${uniqueString(resourceGroup().id, postgresRegion)}'
+var postgresServerName = 'pg-ngm-${environmentName}-${uniqueString(resourceGroup().id, postgresRegion)}'
 
 // ---- Monitoring -------------------------------------------------------------
 resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
-  name: 'log-ngm-staging'
+  name: 'log-ngm-${environmentName}'
   location: location
   tags: tags
   properties: {
@@ -45,14 +76,14 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
     }
     retentionInDays: 30
     workspaceCapping: {
-      dailyQuotaGb: json('0.15')
+      dailyQuotaGb: json(settings.logDailyQuotaGb)
     }
   }
 }
 
 // The API sends telemetry here through its connection string (env var on the API container app).
 resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
-  name: 'appi-ngm-staging'
+  name: 'appi-ngm-${environmentName}'
   location: location
   kind: 'web'
   tags: tags
@@ -117,6 +148,7 @@ module database 'modules/database.bicep' = {
     location: postgresRegion
     tags: tags
     serverName: postgresServerName
+    backupRetentionDays: settings.postgresBackupRetentionDays
     skuName: postgresSku
     availabilityZone: postgresZone
     postgresAdminPassword: keyVault.getSecret('postgres-admin-password')
@@ -138,6 +170,11 @@ module apps 'modules/apps.bicep' = {
     postgresAdminPassword: keyVault.getSecret('postgres-admin-password')
     anthropicApiKey: keyVault.getSecret('anthropic-api-key')
     storageAccountName: storage.name
+    environmentName: environmentName
+    aspNetCoreEnvironment: settings.aspNetCoreEnvironment
+    questMonthlyCostCapUsd: settings.questMonthlyCostCapUsd
+    apiMinReplicas: settings.apiMinReplicas
+    webMinReplicas: settings.webMinReplicas
   }
 }
 

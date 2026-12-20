@@ -9,6 +9,28 @@ using NextGenMinds.Api.Shared.Ai;
 using NextGenMinds.Api.Shared.Ai.Anthropic;
 using NextGenMinds.Evals;
 
+if (args.Length > 0 && args[0] == ExportRatingsArguments.CommandName)
+{
+    var export = ExportRatingsArguments.Parse(args[1..], Environment.GetEnvironmentVariable(ExportRatingsArguments.ConnectionVariable));
+    if (export.IsFailure)
+    {
+        await Console.Error.WriteLineAsync($"{export.Error}{Environment.NewLine}{ExportRatingsArguments.Usage}");
+        return 2;
+    }
+
+    using var exportCancellation = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) =>
+    {
+        e.Cancel = true;
+        exportCancellation.Cancel();
+    };
+
+    var outPath = export.Value.OutPath
+        ?? Path.Combine(EvalPaths.FindEvalsRoot(Directory.GetCurrentDirectory()), "quest-set", "ratings-pilot.csv");
+    return await new ExportRatingsCommand(new PostgresPilotRatingSource(export.Value.Connection), Console.Out, Console.Error)
+        .ExecuteAsync(outPath, exportCancellation.Token);
+}
+
 var parsed = EvalArguments.Parse(args);
 if (parsed.IsFailure)
 {

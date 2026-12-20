@@ -188,6 +188,7 @@ public static class FamiliesModule
         services.AddSingleton<IPasswordHasher<Child>, PasswordHasher<Child>>();
         services.AddScoped<ChildrenService>();
         services.AddScoped<IFamilyChildren, FamilyChildren>();
+        services.AddScoped<ILibraryOwner, LibraryOwner>();
         services.AddScoped<SignUpService>();
         services.AddScoped<AuthService>();
         services.AddScoped<FamiliesDataContributor>();

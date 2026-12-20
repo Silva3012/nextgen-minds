@@ -80,3 +80,9 @@ S5.1 additions (2026-12-18):
 - Client IP: own middleware `UseForwardedClientIp` (rightmost public XFF entry, `Proxy:TrustForwardedFor` true in base appsettings, false in Development); framework ForwardedHeaders never shipped on develop. Cookies use SecurePolicy.Always outside Dev, so nothing relies on forwarded scheme.
 - Upload sweeper uses an exception *filter list* (DbException, RequestFailedException, ...) and lets other exceptions stop the host — deliberate deviation from the S2.1 worker catch-all; flagged non-blocking.
 - `PendingUploadCleanup.cs` is on the TenantFilterBypassTests allow-list.
+
+S5.3 additions (2026-12-20):
+- Library seed: system owner family (fixed ids in `Families/LibraryOwner.cs`, no adult/child row) owns seeded originals; Quests calls `ILibraryOwner`. Seeder (`Quests/Library/Seed/QuestLibrarySeeder.cs`) is on the TenantFilterBypassTests allow-list; flagged BLOCKING that this needs a recorded decision (extends D-025) like earlier bypasses got D-031.
+- Seed ids = SHA-256 of re-serialised Quest content: a Quest model/serializer change would re-seed duplicates (flagged non-blocking).
+- Infra: `environmentSettings` map in `infra/main.bicep`; staging names unchanged by inspection (no az/bicep CLI in the sandbox to build). Production rollback = re-run an old Deploy production run; GitHub refuses re-runs older than 30 days (flagged).
+- Slice folders may lack handoff/QA files at review time; the caller relays QA results.

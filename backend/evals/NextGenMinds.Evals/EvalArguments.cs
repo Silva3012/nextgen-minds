@@ -8,7 +8,7 @@ internal static class EvalArguments
 {
     public const string Usage =
         "Usage: dotnet run --project backend/evals/NextGenMinds.Evals -- [--limit N] [--only id1,id2] [--max-cost-usd 0.50] | --ratings <ratings.csv>"
-        + " (optional: --requests <file>, --out <reports folder>)";
+        + " (optional: --requests <file>, --out <reports folder>) | export-ratings --connection <connection string> [--out <file.csv>]";
 
     private static readonly string[] _known = ["only", "limit", "max-cost-usd", "ratings", "requests", "out"];
 

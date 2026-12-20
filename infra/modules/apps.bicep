@@ -21,13 +21,29 @@ param postgresAdminPassword string
 @secure()
 param anthropicApiKey string
 
+@description('staging or production. Part of the Container Apps environment and app names.')
+param environmentName string
+
+@description('Value of ASPNETCORE_ENVIRONMENT for the API (Staging or Production).')
+param aspNetCoreEnvironment string
+
+@description('API replicas kept running. 0 = scale to zero (staging); 1 = always on (production).')
+@minValue(0)
+@maxValue(1)
+param apiMinReplicas int = 0
+
+@description('Web replicas kept running. 0 = scale to zero.')
+@minValue(0)
+@maxValue(1)
+param webMinReplicas int = 0
+
 @description('Most the Anthropic calls may cost in one UTC month, in US dollars (D-024). New Quest requests are refused above it.')
 param questMonthlyCostCapUsd int = 5
 
-var apiAppName = 'ca-ngm-api-staging'
-var webAppName = 'ca-ngm-web-staging'
+var apiAppName = 'ca-ngm-api-${environmentName}'
+var webAppName = 'ca-ngm-web-${environmentName}'
 
-// Only staging requires TLS to the database; local Docker uses SSL Mode=Disable.
+// Both deployed environments require TLS to the database; local Docker uses SSL Mode=Disable.
 var postgresConnection = 'Host=${postgresHost};Database=${postgresDatabase};Username=${postgresAdminLogin};Password=${postgresAdminPassword};SSL Mode=Require'
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
@@ -43,7 +59,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' exis
 }
 
 resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
-  name: 'cae-ngm-staging'
+  name: 'cae-ngm-${environmentName}'
   location: location
   tags: tags
   properties: {
@@ -110,9 +126,12 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
           env: [
             { name: 'ConnectionStrings__Postgres', secretRef: 'postgres-connection' }
             { name: 'ConnectionStrings__Blob', secretRef: 'blob-connection' }
-            { name: 'ASPNETCORE_ENVIRONMENT', value: 'Staging' }
+            { name: 'ASPNETCORE_ENVIRONMENT', value: aspNetCoreEnvironment }
             { name: 'ASPNETCORE_HTTP_PORTS', value: '8080' }
-            // Staging always uses the real generator; "Fake" is refused outside Development.
+            // A single API instance applies migrations at startup (D-021) and seeds the Quest library (S5.3).
+            { name: 'Database__MigrateOnStartup', value: 'true' }
+            { name: 'LibrarySeed__Enabled', value: 'true' }
+            // Deployed environments always use the real generator; "Fake" is refused outside Development.
             { name: 'Ai__Provider', value: 'Anthropic' }
             { name: 'Ai__Anthropic__ApiKey', secretRef: 'anthropic-api-key' }
             { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsightsConnectionString }
@@ -121,7 +140,7 @@ resource api 'Microsoft.App/containerApps@2025-01-01' = {
         }
       ]
       scale: {
-        minReplicas: 0
+        minReplicas: apiMinReplicas
         maxReplicas: 1
       }
     }
@@ -159,7 +178,7 @@ resource web 'Microsoft.App/containerApps@2025-01-01' = {
         }
       ]
       scale: {
-        minReplicas: 0
+        minReplicas: webMinReplicas
         maxReplicas: 1
       }
     }

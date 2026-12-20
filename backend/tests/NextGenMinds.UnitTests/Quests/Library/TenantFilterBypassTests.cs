@@ -5,7 +5,8 @@ public sealed class TenantFilterBypassTests
 {
     // Background work runs with no signed-in user: generation looks a request up by id, and the upload sweeper reads every
     // family's stale Pending evidence. The privacy contributors (S5.2, D-031) export and delete one family's rows by an explicit
-    // FamilyId == familyId predicate, so they do not depend on who is signed in.
+    // FamilyId == familyId predicate, so they do not depend on who is signed in. The library seeder (S5.3) runs at start with nobody signed in and checks across families
+    // whether a seed Quest is already stored.
     private static readonly string[] _allowed =
     [
         "Modules/Families/Privacy/FamiliesDataContributor.cs",
@@ -15,6 +16,7 @@ public sealed class TenantFilterBypassTests
         "Modules/Portfolio/Privacy/PortfolioDataContributor.cs",
         "Modules/Quests/Privacy/QuestsDataContributor.cs",
         "Modules/Quests/Library/QuestLibrary.cs",
+        "Modules/Quests/Library/Seed/QuestLibrarySeeder.cs",
         "Modules/Quests/Requests/QuestGenerationWorker.cs",
         "Modules/Quests/Requests/QuestRequestProcessor.cs",
     ];

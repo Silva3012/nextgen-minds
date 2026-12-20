@@ -4,6 +4,7 @@ using NextGenMinds.Api.Modules.Quests.Approval;
 using NextGenMinds.Api.Modules.Quests.Generation;
 using NextGenMinds.Api.Modules.Quests.Generation.Development;
 using NextGenMinds.Api.Modules.Quests.Library;
+using NextGenMinds.Api.Modules.Quests.Library.Seed;
 using NextGenMinds.Api.Modules.Quests.Privacy;
 using NextGenMinds.Api.Modules.Quests.Ratings;
 using NextGenMinds.Api.Modules.Quests.Requests;
@@ -77,6 +78,13 @@ public static class QuestsModule
         services.AddScoped<QuestLibrary>();
         services.AddScoped<DailyRequestLimit>();
         services.AddScoped<QuestLibraryService>();
+        services.AddOptions<LibrarySeedOptions>()
+            .Bind(configuration.GetSection(LibrarySeedOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<LibrarySeedChecker>();
+        services.AddScoped<QuestLibrarySeeder>();
+        services.AddHostedService<LibrarySeedWorker>();
         services.AddScoped<QuestRequestProcessor>();
         services.AddScoped<QuestsDataContributor>();
         services.AddScoped<IFamilyDataExporter>(sp => sp.GetRequiredService<QuestsDataContributor>());
