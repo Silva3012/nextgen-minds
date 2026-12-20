@@ -18,6 +18,7 @@ using NextGenMinds.Api.Modules.Quests.Ratings;
 using NextGenMinds.Api.Modules.Quests.Requests;
 using NextGenMinds.Api.Modules.Quests.Review;
 using NextGenMinds.Api.Shared.Health;
+using NextGenMinds.Api.Shared.Http;
 using NextGenMinds.Api.Shared.Persistence;
 using NextGenMinds.Api.Shared.RateLimiting;
 using OpenTelemetry.Metrics;
@@ -60,6 +61,8 @@ await app.MigrateDatabaseIfEnabledAsync();
 
 // First: everything after it (rate limits, logs) should see the client's address, not the ingress's.
 app.UseForwardedClientIp();
+// Before anything that can answer, so errors and 429s are covered too.
+app.UseNoStoreByDefault();
 app.UseExceptionHandler();
 // Before authentication, so a flood of bad sign-ins is refused cheaply.
 app.UseRateLimiter();
