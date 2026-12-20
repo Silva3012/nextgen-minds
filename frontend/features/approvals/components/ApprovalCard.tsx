@@ -14,6 +14,8 @@ const secondary =
 type ApprovalCardProps = {
     approval: PendingApproval;
     disabled: boolean;
+    /** The answer being sent for this card, if any: its button says so while it is on its way. */
+    answering?: Answer;
     onAnswer: (answer: Answer) => void;
 };
 
@@ -21,6 +23,7 @@ type ApprovalCardProps = {
 export function ApprovalCard({
     approval,
     disabled,
+    answering,
     onAnswer,
 }: Readonly<ApprovalCardProps>) {
     return (
@@ -57,7 +60,7 @@ export function ApprovalCard({
                     onClick={() => onAnswer("approve")}
                     className={primary}
                 >
-                    Approve
+                    {answering === "approve" ? "Approving…" : "Approve"}
                 </button>
                 <button
                     type="button"
@@ -65,7 +68,7 @@ export function ApprovalCard({
                     onClick={() => onAnswer("reject")}
                     className={secondary}
                 >
-                    Ask for a new idea
+                    {answering === "reject" ? "Asking…" : "Ask for a new idea"}
                 </button>
             </div>
         </article>

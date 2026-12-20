@@ -16,6 +16,9 @@ export function SignOutButton() {
         });
     }
 
+    // Stays busy after success too, until the next page has loaded.
+    const leaving = signOut.isPending || signOut.isSuccess;
+
     return (
         <span className="flex items-center gap-3">
             {signOut.isError ? (
@@ -26,10 +29,10 @@ export function SignOutButton() {
             <button
                 type="button"
                 onClick={onClick}
-                disabled={signOut.isPending}
+                disabled={leaving}
                 className="h-11 rounded-full border border-input-border px-5 text-[15px] font-semibold hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
             >
-                Sign out
+                {leaving ? "Signing out…" : "Sign out"}
             </button>
         </span>
     );

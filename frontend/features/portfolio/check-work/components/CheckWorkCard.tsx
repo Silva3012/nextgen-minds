@@ -7,6 +7,8 @@ type CheckWorkCardProps = {
     item: CheckWorkItem;
     id: string;
     disabled: boolean;
+    /** True while this card's confirm is on its way. */
+    confirming?: boolean;
     onConfirm: () => void;
 };
 
@@ -15,6 +17,7 @@ export function CheckWorkCard({
     item,
     id,
     disabled,
+    confirming = false,
     onConfirm,
 }: Readonly<CheckWorkCardProps>) {
     const tag = pillarTag(item.pillar);
@@ -64,7 +67,7 @@ export function CheckWorkCard({
                     onClick={onConfirm}
                     className="inline-flex h-[52px] items-center justify-center rounded-full bg-accent px-8 text-base font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    Confirm
+                    {confirming ? "Confirming…" : "Confirm"}
                 </button>
             </div>
         </article>

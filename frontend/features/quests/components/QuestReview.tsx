@@ -7,6 +7,7 @@ import { useQuest } from "../hooks/useQuest";
 import { headerText } from "../questView";
 import { MissionList } from "./MissionList";
 import { QuestActions } from "./QuestActions";
+import { QuestReviewSkeleton } from "./QuestReviewSkeleton";
 import { QuestSidePanel } from "./QuestSidePanel";
 
 const linkButton =
@@ -24,7 +25,7 @@ export function QuestReview({ questId }: Readonly<{ questId: string }>) {
     }, [signedOut, router]);
 
     if (signedOut) return <Message title="Let's log you in again" />;
-    if (query.isPending) return <Message title="Getting your project…" />;
+    if (query.isPending) return <QuestReviewSkeleton />;
     if (query.isError && !outcome)
         return (
             <Message title="We can't open it right now">

@@ -30,7 +30,9 @@ export function StartMissionsButton({
                 onClick={() => start.mutate()}
                 className="flex h-[52px] w-full items-center justify-center rounded-full bg-accent px-6 text-base font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
             >
-                Start missions
+                {start.isPending || start.data?.kind === "found"
+                    ? "Opening…"
+                    : "Start missions"}
             </button>
             <p role="status" className="min-h-5 text-sm text-warning">
                 {failed ? "We can't open the missions. Please try again." : ""}

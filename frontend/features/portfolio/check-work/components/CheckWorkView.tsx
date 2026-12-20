@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CardListSkeleton } from "@/components/CardListSkeleton";
 import {
     itemKey,
     noteForConfirm,
@@ -70,6 +71,7 @@ export function CheckWorkView() {
                 failed={query.isError}
                 items={items}
                 busy={confirm.isPending}
+                confirming={confirm.isPending ? confirm.variables : undefined}
                 onRetry={() => void query.refetch()}
                 onConfirm={onConfirm}
             />
@@ -82,17 +84,21 @@ type BodyProps = {
     failed: boolean;
     items: CheckWorkItem[];
     busy: boolean;
+    confirming: { assignmentId: string; missionKey: string } | undefined;
     onRetry: () => void;
     onConfirm: (item: CheckWorkItem) => void;
 };
 
-function Body({ pending, failed, items, busy, onRetry, onConfirm }: BodyProps) {
-    if (pending)
-        return (
-            <p role="status" className="text-muted">
-                Getting the work to check…
-            </p>
-        );
+function Body({
+    pending,
+    failed,
+    items,
+    busy,
+    confirming,
+    onRetry,
+    onConfirm,
+}: BodyProps) {
+    if (pending) return <CardListSkeleton label="Getting the work to check" />;
     if (failed)
         return (
             <section className="flex max-w-[560px] flex-col items-start gap-3 rounded-card bg-surface p-7">
@@ -120,6 +126,10 @@ function Body({ pending, failed, items, busy, onRetry, onConfirm }: BodyProps) {
                     id={`check-${itemKey(item)}`}
                     item={item}
                     disabled={busy}
+                    confirming={
+                        confirming?.assignmentId === item.assignmentId &&
+                        confirming.missionKey === item.missionKey
+                    }
                     onConfirm={() => onConfirm(item)}
                 />
             ))}

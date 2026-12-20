@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useChildChoices } from "../hooks/useChildChoices";
 import { ChildPicker } from "./ChildPicker";
+import { ChildPickerSkeleton } from "./ChildPickerSkeleton";
 import { PinForm } from "./PinForm";
 
 const buttonClass =
@@ -13,12 +14,7 @@ export function ChildLogin() {
     const { data, isPending, isError, refetch } = useChildChoices();
     const [chosenId, setChosenId] = useState<string>();
 
-    if (isPending)
-        return (
-            <p role="status" className="text-muted">
-                Getting ready…
-            </p>
-        );
+    if (isPending) return <ChildPickerSkeleton />;
     if (isError)
         return (
             <div className="flex flex-col items-center gap-3">
