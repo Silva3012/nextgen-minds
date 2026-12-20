@@ -145,3 +145,8 @@ Notes for QA: ZIP name nextgen-minds-family-<date>.zip; >3 exports in 10 min →
   4. Nit: stored Quest JSON that fails to parse is exported as `null` with no log.
   5. Nit: the write-up could say at what size a plain link download beats holding the ZIP in memory.
 - **QA loop 2: PASS.** Every criterion mapped to a passing test; loop 1's defect (stale browser creating rows) and the 429 wording are both fixed. Lint, typecheck and build clean; Vitest 229 passed; Playwright 21 of 21 passed. No tests added.
+
+## 2026-12-20 — follow-up fix (Reviewer should-fix)
+- Branch `fix/export-child-order`. `FamilyExportCollector` now keeps child sections by child id in whatever order the modules call it, and joins them to the child when `family.json` is written. The export no longer depends on Families being registered first.
+- Sections for a child that is never listed are still left out, but are counted and logged with the export (ids and counts only). Throwing would cut off a ZIP that is already streaming with a 200.
+- Adding the same child twice now throws. Tests: 3 new unit tests and 1 changed. 917 unit tests passed, and 30 FamilyPrivacy integration tests passed.
