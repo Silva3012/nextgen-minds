@@ -86,12 +86,47 @@ public sealed class FamilyExportCollectorTests
     }
 
     [Fact]
-    public void AddChildSection_ForAChildNobodyAdded_IsIgnored()
+    public void AddChildSection_ForAChildNobodyAdded_IsLeftOutAndCounted()
     {
         var collector = new FamilyExportCollector();
 
         collector.AddChildSection(Guid.NewGuid(), "quests", new object());
 
         Assert.Equal(0, Parse(collector).GetProperty("children").GetArrayLength());
+        Assert.Equal(1, collector.UnlistedChildSectionCount);
+    }
+
+    [Fact]
+    public void ToJson_ChildSectionAddedBeforeTheChild_IsKept()
+    {
+        var collector = new FamilyExportCollector();
+        var child = Child("Sipho", 1);
+        collector.AddChildSection(child.Id, "quests", new[] { new { Title = "Juice lab" } });
+        collector.AddChild(child);
+
+        var entry = Parse(collector).GetProperty("children")[0];
+
+        Assert.Equal("Juice lab", entry.GetProperty("quests")[0].GetProperty("title").GetString());
+        Assert.Equal(0, collector.UnlistedChildSectionCount);
+    }
+
+    [Fact]
+    public void AddChildSection_SameNameTwiceBeforeTheChild_Throws()
+    {
+        var collector = new FamilyExportCollector();
+        var childId = Guid.NewGuid();
+        collector.AddChildSection(childId, "quests", new object());
+
+        Assert.Throws<InvalidOperationException>(() => collector.AddChildSection(childId, "quests", new object()));
+    }
+
+    [Fact]
+    public void AddChild_SameChildTwice_Throws()
+    {
+        var collector = new FamilyExportCollector();
+        var child = Child("Sipho", 1);
+        collector.AddChild(child);
+
+        Assert.Throws<InvalidOperationException>(() => collector.AddChild(child));
     }
 }

@@ -12,7 +12,7 @@ public interface IFamilyExportWriter
     /// <summary>Lists a child in <c>family.json</c>. Only Families calls this.</summary>
     void AddChild(ExportChild child);
 
-    /// <summary>A property of one child's entry in <c>family.json</c>. A child that was never added is ignored.</summary>
+    /// <summary>A property of one child's entry in <c>family.json</c>. Can come before or after <see cref="AddChild"/>; a child that is never added is left out.</summary>
     void AddChildSection(Guid childId, string name, object? value);
 
     /// <summary>Streams <paramref name="content"/> into the ZIP as <paramref name="path"/> (forward slashes). Never buffers the whole file.</summary>

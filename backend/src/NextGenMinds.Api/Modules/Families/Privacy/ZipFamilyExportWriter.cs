@@ -23,6 +23,8 @@ public sealed class ZipFamilyExportWriter : IFamilyExportWriter, IAsyncDisposabl
 
     public int MissingFileCount => _collector.MissingFileCount;
 
+    public int UnlistedChildSectionCount => _collector.UnlistedChildSectionCount;
+
     /// <summary>Starts a ZIP on <paramref name="output"/>, which stays open after the writer is disposed. Needs no seeking.</summary>
     public static async Task<ZipFamilyExportWriter> CreateAsync(Stream output, CancellationToken cancellationToken) =>
         new(await ZipArchive.CreateAsync(output, ZipArchiveMode.Create, leaveOpen: true, entryNameEncoding: null, cancellationToken));

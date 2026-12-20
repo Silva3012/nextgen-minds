@@ -40,7 +40,7 @@ public sealed partial class FamilyPrivacyService(
         }
 
         await writer.WriteFamilyJsonAsync(timeProvider.GetUtcNow(), cancellationToken);
-        LogExported(familyId, writer.ChildCount, writer.FileCount, writer.MissingFileCount);
+        LogExported(familyId, writer.ChildCount, writer.FileCount, writer.MissingFileCount, writer.UnlistedChildSectionCount);
     }
 
     public async Task<Result<DeletedFamily, DeleteFamilyFailure>> DeleteAsync(
@@ -111,8 +111,8 @@ public sealed partial class FamilyPrivacyService(
         return Result<DeletedFamily, DeleteFamilyFailure>.Success(new DeletedFamily(rowCount, fileCount));
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Family {FamilyId} exported: {ChildCount} children, {FileCount} files, {MissingCount} missing")]
-    private partial void LogExported(Guid familyId, int childCount, int fileCount, int missingCount);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Family {FamilyId} exported: {ChildCount} children, {FileCount} files, {MissingCount} missing, {UnlistedCount} sections for unlisted children")]
+    private partial void LogExported(Guid familyId, int childCount, int fileCount, int missingCount, int unlistedCount);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Family {FamilyId} deleted: {RowCount} rows, {BlobCount} files")]
     private partial void LogDeleted(Guid familyId, int rowCount, int blobCount);
