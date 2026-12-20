@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef } from "react";
+import { LoadingRegion } from "@/components/LoadingRegion";
+import { Skeleton } from "@/components/Skeleton";
 import { photoHint, canAddMore } from "../evidenceView";
 import { problemOf } from "../evidenceProblems";
 import { useMissionEvidence } from "../hooks/useMissionEvidence";
@@ -33,9 +35,16 @@ export function EvidencePanel({
 
     if (query.isPending)
         return (
-            <p role="status" className="text-sm text-muted">
-                Getting your work…
-            </p>
+            <LoadingRegion
+                label="Getting your work"
+                className="flex flex-col gap-4"
+            >
+                <div className="grid grid-cols-2 gap-3">
+                    <Skeleton className="h-[52px] rounded-full" />
+                    <Skeleton className="h-[52px] rounded-full" />
+                </div>
+                <Skeleton className="h-24" />
+            </LoadingRegion>
         );
     if (query.isError)
         return (

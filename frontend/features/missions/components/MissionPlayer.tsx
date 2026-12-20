@@ -8,6 +8,7 @@ import { useAssignment } from "../hooks/useAssignment";
 import { useFinishMission } from "../hooks/useFinishMission";
 import { currentMission, headerText, inOrder } from "../missionView";
 import { FinishPanel } from "./FinishPanel";
+import { MissionPlayerSkeleton } from "./MissionPlayerSkeleton";
 import { MissionBody } from "./MissionBody";
 import { PillarStrip } from "./PillarStrip";
 import { PlayerMessage, linkButton } from "./PlayerMessage";
@@ -28,7 +29,7 @@ export function MissionPlayer({
     }, [signedOut, router]);
 
     if (signedOut) return <PlayerMessage title="Let's log you in again" />;
-    if (query.isPending) return <PlayerMessage title="Getting your mission…" />;
+    if (query.isPending) return <MissionPlayerSkeleton />;
     if (query.isError && !outcome)
         return (
             <PlayerMessage title="We can't open it right now">

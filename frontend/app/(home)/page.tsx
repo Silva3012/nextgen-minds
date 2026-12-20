@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { getChildSession } from "@/features/child-session/api/getChildSession";
-import { ChildHome } from "@/features/child-session/components/ChildHome";
-import { getCurrentAssignment } from "@/features/missions/api/getCurrentAssignment";
-import { getMyProgress } from "@/features/portfolio/progress/api/getMyProgress";
+import { ChildHomeData } from "@/features/child-session/components/ChildHomeData";
+import { ChildHomeSkeleton } from "@/features/child-session/components/ChildHomeSkeleton";
 import { getHealthView } from "@/features/health/api/getHealth";
 import { HealthStatus } from "@/features/health/components/HealthStatus";
 
@@ -10,19 +10,15 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
     const child = await getChildSession();
-    if (child) {
-        const [current, progress] = await Promise.all([
-            getCurrentAssignment(),
-            getMyProgress(),
-        ]);
+    if (child)
+        // The layout already fetched the session (cached per request), so the greeting shows at once.
         return (
-            <ChildHome
-                displayName={child.displayName}
-                current={current}
-                progress={progress}
-            />
+            <Suspense
+                fallback={<ChildHomeSkeleton displayName={child.displayName} />}
+            >
+                <ChildHomeData displayName={child.displayName} />
+            </Suspense>
         );
-    }
 
     const view = await getHealthView();
     return (
