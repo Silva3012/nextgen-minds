@@ -117,7 +117,7 @@ export function RatingForm({
                     disabled={save.isPending}
                     className="inline-flex h-11 items-center justify-center rounded-full bg-accent px-8 font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    Save
+                    {save.isPending ? "Saving…" : "Save"}
                 </button>
             </div>
         </form>

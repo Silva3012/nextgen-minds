@@ -18,6 +18,9 @@ export function LetChildLogInButton() {
         });
     }
 
+    // Stays busy after success too, until the next page has loaded.
+    const leaving = kidMode.isPending || kidMode.isSuccess;
+
     return (
         <span className="flex flex-wrap items-center gap-3">
             {kidMode.isError ? (
@@ -28,10 +31,10 @@ export function LetChildLogInButton() {
             <button
                 type="button"
                 onClick={onClick}
-                disabled={kidMode.isPending}
+                disabled={leaving}
                 className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
             >
-                Let a child log in
+                {leaving ? "Starting…" : "Let a child log in"}
             </button>
         </span>
     );

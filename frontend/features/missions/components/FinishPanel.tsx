@@ -40,7 +40,7 @@ export function FinishPanel({
                 onClick={onFinish}
                 className="flex h-[52px] items-center justify-center rounded-full bg-accent px-6 text-base font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
             >
-                Finish mission
+                {pending ? "Finishing…" : "Finish mission"}
             </button>
             <p
                 id="finish-note"

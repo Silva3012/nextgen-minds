@@ -53,7 +53,9 @@ export function EvidenceList({
                             onClick={() => onRemove(item.evidenceId)}
                             className={smallButton}
                         >
-                            Remove
+                            {removing === item.evidenceId
+                                ? "Removing…"
+                                : "Remove"}
                         </button>
                     </li>
                 );
