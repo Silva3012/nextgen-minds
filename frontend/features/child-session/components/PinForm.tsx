@@ -23,8 +23,11 @@ export function PinForm({ childId, displayName }: PinFormProps) {
         setPin((current) => addDigit(current, digit));
     }
 
+    // Stays busy after a right PIN too, until Home has loaded.
+    const busy = start.isPending || start.data?.ok === true;
+
     function submit() {
-        if (!complete || start.isPending) return;
+        if (!complete || busy) return;
         start.mutate(
             { childId, pin },
             {
@@ -71,15 +74,15 @@ export function PinForm({ childId, displayName }: PinFormProps) {
                 onDigit={onDigit}
                 onDelete={() => setPin(deleteDigit)}
                 onSubmit={submit}
-                canSubmit={complete && !start.isPending}
-                disabled={start.isPending}
+                canSubmit={complete && !busy}
+                disabled={busy}
             />
             <button
                 type="submit"
-                disabled={!complete || start.isPending}
+                disabled={!complete || busy}
                 className="h-[52px] w-full max-w-[300px] rounded-full bg-accent text-base font-bold text-on-accent hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
             >
-                {start.isPending ? "Checking…" : "Let’s go"}
+                {busy ? "Checking…" : "Let’s go"}
             </button>
         </form>
     );

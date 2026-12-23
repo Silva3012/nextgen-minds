@@ -19,13 +19,19 @@ export function SignUpForm() {
     const outcome = signUp.data;
     const errors = outcome && !outcome.ok ? outcome.errors : undefined;
 
+    // Stays busy after success too, until the parent area has loaded.
+    const busy = signUp.isPending || outcome?.ok === true;
+
     function onSubmit(event: FormEvent) {
         event.preventDefault();
         signUp.mutate(
             { name, email, password, consent },
             {
                 onSuccess: (result) => {
-                    if (result.ok) router.push("/parent");
+                    if (!result.ok) return;
+                    router.push("/parent");
+                    // Drops pages the router fetched while signed out (see SignInForm).
+                    router.refresh();
                 },
             },
         );
@@ -133,8 +139,8 @@ export function SignUpForm() {
                     again.
                 </FormMessage>
             ) : null}
-            <PrimaryButton disabled={signUp.isPending}>
-                {signUp.isPending ? "Creating…" : "Create account"}
+            <PrimaryButton disabled={busy}>
+                {busy ? "Creating…" : "Create account"}
             </PrimaryButton>
         </form>
     );

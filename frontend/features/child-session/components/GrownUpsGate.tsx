@@ -20,6 +20,9 @@ export function GrownUpsGate({ kidMode = false }: GrownUpsGateProps) {
     const failure =
         signIn.data && !signIn.data.ok ? signIn.data.error : undefined;
 
+    // Stays busy after success too, until the parent area has loaded.
+    const busy = signIn.isPending || signIn.data?.ok === true;
+
     function onSubmit(event: FormEvent) {
         event.preventDefault();
         signIn.mutate(
@@ -68,8 +71,8 @@ export function GrownUpsGate({ kidMode = false }: GrownUpsGateProps) {
                     again.
                 </FormMessage>
             ) : null}
-            <PrimaryButton disabled={signIn.isPending}>
-                {signIn.isPending ? "Checking…" : "Open parent area"}
+            <PrimaryButton disabled={busy}>
+                {busy ? "Checking…" : "Open parent area"}
             </PrimaryButton>
         </form>
     );

@@ -18,13 +18,20 @@ export function SignInForm() {
     const failure =
         signIn.data && !signIn.data.ok ? signIn.data.error : undefined;
 
+    // Stays busy after success too, until the parent area has loaded.
+    const busy = signIn.isPending || signIn.data?.ok === true;
+
     function onSubmit(event: FormEvent) {
         event.preventDefault();
         signIn.mutate(
             { email, password },
             {
                 onSuccess: (result) => {
-                    if (result.ok) router.push("/parent");
+                    // Refresh too: it drops pages the router fetched while signed out. Without it, a
+                    // cached "go to sign in" for /parent sends the parent back here, and round they go.
+                    if (!result.ok) return;
+                    router.push("/parent");
+                    router.refresh();
                 },
             },
         );
@@ -62,8 +69,8 @@ export function SignInForm() {
                     again.
                 </FormMessage>
             ) : null}
-            <PrimaryButton disabled={signIn.isPending}>
-                {signIn.isPending ? "Signing in…" : "Sign in"}
+            <PrimaryButton disabled={busy}>
+                {busy ? "Signing in…" : "Sign in"}
             </PrimaryButton>
             <p className="text-sm text-muted">
                 New here?{" "}
