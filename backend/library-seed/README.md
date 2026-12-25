@@ -1,7 +1,18 @@
 # Library seed
 
 Approved Quests that are in the Quest library from day one, so the first families are offered good projects and not
-only brand-new AI ones. **This folder holds only this README until Ntsika picks Quests.**
+only brand-new AI ones.
+
+**In the library now** (eval run 2026-12-20, `claude-haiku-5-5`, generator v3, safety review v2):
+
+| File | Quest | Interests | Sessions |
+| --- | --- | --- | --- |
+| `dinosaurs.json` | Dinosaur Dig Lab | dinosaurs | 4 x 30 min |
+| `football-music.json` | Goal Beat Makers | football, music | 6 x 45 min |
+| `space-robots.json` | Space Robot Quest | space, robots | 5 x 40 min |
+
+Only an eval request whose interests are keys from the fixed list (see "File format") can become a seed file. Most requests in
+`backend/evals/quest-set/requests.json` use free words ("baking cakes", "my dog"), so their Quests are refused here.
 
 ## How a Quest gets in
 

@@ -1,0 +1,260 @@
+{
+  "interests": [
+    "space",
+    "robots"
+  ],
+  "sessions": 5,
+  "minutesPerSession": 40,
+  "ageBand": "9-12",
+  "quest": {
+    "schemaVersion": 2,
+    "title": "Space Robot Quest",
+    "drivingQuestion": "How can we explore space and robots with things from home?",
+    "ageBand": "9-12",
+    "language": "en",
+    "interests": [
+      "space",
+      "robots"
+    ],
+    "sessions": 5,
+    "minutesPerSession": 40,
+    "materials": [
+      {
+        "item": "cardboard box",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "cardboard",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "paper",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "tape",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "scissors",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "marker",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "pencil",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "ruler",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "straw",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "string",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "bottle cap",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "plastic bottle",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "stone",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "notebook",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "pen",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "coin",
+        "estimatedCostZar": 0
+      },
+      {
+        "item": "glue stick",
+        "estimatedCostZar": 12
+      },
+      {
+        "item": "balloon",
+        "estimatedCostZar": 8
+      },
+      {
+        "item": "index card",
+        "estimatedCostZar": 10
+      },
+      {
+        "item": "magnet",
+        "estimatedCostZar": 15
+      }
+    ],
+    "estimatedTotalCostZar": 45,
+    "adultSteps": [
+      "Help your child choose a safe, flat space for the car test.",
+      "Check the balloon and string before the car test starts.",
+      "Watch scissors use during the patch and robot missions.",
+      "Stay nearby during the outdoor shadow test.",
+      "Invite family to a short show at home.",
+      "Keep the show in person. No recording is needed."
+    ],
+    "safetyNotes": [
+      "Check for allergies before anyone tastes anything.",
+      "Adults should supervise all scissors use.",
+      "Keep balloons away from the mouth. Never chew balloon pieces.",
+      "Run the car test on a flat floor with no people walking nearby.",
+      "Do the shadow test outdoors only with an adult nearby.",
+      "Stay in the shade when you wait for shadow lines."
+    ],
+    "missions": [
+      {
+        "key": "m1",
+        "order": 1,
+        "pillar": "Create",
+        "title": "Design your space mission patch.",
+        "steps": [
+          "Draw a round patch on paper.",
+          "Pick three space things for your patch.",
+          "Colour your patch with markers.",
+          "Cut out your patch with scissors.",
+          "Tape the patch onto a cardboard base."
+        ],
+        "evidencePrompt": "Add a photo of your patch to your portfolio.",
+        "skills": [
+          "design",
+          "symbols"
+        ],
+        "minutes": 40,
+        "coachQuestion": "Why did you pick these three space things for your patch?"
+      },
+      {
+        "key": "m2",
+        "order": 2,
+        "pillar": "Discover",
+        "title": "Test how a shadow changes.",
+        "steps": [
+          "Place a stone in sunlight on a sheet of paper.",
+          "Trace its shadow with a pencil.",
+          "Measure the shadow length with a ruler.",
+          "Trace the shadow again every ten minutes.",
+          "Compare your shadow lines. Notice what changed."
+        ],
+        "evidencePrompt": "Add a photo of your shadow tracing to your portfolio.",
+        "skills": [
+          "observing",
+          "measuring",
+          "fair-testing"
+        ],
+        "minutes": 40,
+        "coachQuestion": "What would change if the sun was lower in the sky?"
+      },
+      {
+        "key": "m3",
+        "order": 3,
+        "pillar": "Engineer",
+        "title": "Build a balloon rocket car.",
+        "steps": [
+          "Tape a straw along the top of a cardboard car.",
+          "Thread the string through the straw.",
+          "Pull the string tight across the room.",
+          "Blow up the balloon. Pinch its neck shut.",
+          "Tape the balloon to the car with its opening facing back.",
+          "Release the neck. Watch how far the car moves.",
+          "Test three times. Measure each distance with a ruler.",
+          "Change one part. Test again. Compare your results."
+        ],
+        "evidencePrompt": "Add a photo of your balloon car to your portfolio.",
+        "skills": [
+          "building",
+          "testing",
+          "improving"
+        ],
+        "minutes": 40,
+        "coachQuestion": "How could you change the balloon to make the car go farther?"
+      },
+      {
+        "key": "m4",
+        "order": 4,
+        "pillar": "Build",
+        "title": "Plan a robot card shop.",
+        "steps": [
+          "Plan five robot cards to sell.",
+          "Draw one robot on each index card.",
+          "Write a price in rand on each card.",
+          "Make a simple price list in your notebook.",
+          "Set up a pretend shop table at home.",
+          "Explain each card\u0027s price to a family member."
+        ],
+        "evidencePrompt": "Add a photo of your price list to your portfolio.",
+        "skills": [
+          "pricing",
+          "planning",
+          "customers"
+        ],
+        "minutes": 40,
+        "coachQuestion": "How would the price change if a card took longer to draw?"
+      },
+      {
+        "key": "m5",
+        "order": 5,
+        "pillar": "Engineer",
+        "title": "Build a cardboard robot.",
+        "steps": [
+          "Choose a cardboard box as the robot body.",
+          "Tape plastic bottle arms to the body.",
+          "Glue bottle caps on for buttons.",
+          "Tape one magnet to an arm.",
+          "Test what the magnet can move.",
+          "Test your robot. Note one thing to improve."
+        ],
+        "evidencePrompt": "Record a short audio clip explaining your robot for your portfolio.",
+        "skills": [
+          "building",
+          "design",
+          "testing"
+        ],
+        "minutes": 30,
+        "coachQuestion": "What would your robot do differently if its arms were longer?"
+      },
+      {
+        "key": "m6",
+        "order": 6,
+        "pillar": "Show",
+        "title": "Show your work to family.",
+        "steps": [
+          "Gather your patch. Gather your robot. Gather your price list.",
+          "Tell family one thing you made.",
+          "Explain how your work was made.",
+          "Answer one question from your family."
+        ],
+        "evidencePrompt": "Add a photo of your finished work to your portfolio.",
+        "skills": [
+          "presenting",
+          "explaining"
+        ],
+        "minutes": 10,
+        "coachQuestion": "What was the best thing you learned from making your work?"
+      }
+    ],
+    "show": {
+      "audience": "Family at home",
+      "format": "A short in-person talk with your finished work on a table."
+    }
+  },
+  "source": {
+    "evalRequestId": "space-robots",
+    "model": "claude-haiku-5-5",
+    "generatedAtUtc": "2026-12-20T12:30:29.7784665+00:00"
+  }
+}
